@@ -14,7 +14,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +46,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.sysadmindoc.ruledeck.R
 import com.opentasker.core.accessibility.ShiroiKumaAccessibilityService
 import com.sysadmindoc.ruledeck.core.logging.AppLogger
-import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
+import com.sysadmindoc.ruledeck.ui.components.Button
 import com.sysadmindoc.ruledeck.ui.theme.RuleDeckTheme
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 import com.sysadmindoc.ruledeck.ui.theme.UiRole
@@ -243,29 +242,28 @@ private fun SetupWarningPanel(onLater: () -> Unit, onAllReady: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(role(UiRole.SCHEME_SCRIM).copy(alpha = 0.72f))
+            .background(role(UiRole.SCHEME_SCRIM).copy(alpha = 0.42f))
             .systemBarsPadding(),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(0.94f)
-                .fillMaxHeight(0.92f)
-                .background(role(UiRole.DIALOG_GROUND), RoundedCornerShape(24.dp))
-                .border(2.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(24.dp))
-                .padding(18.dp),
+                .fillMaxWidth(0.92f)
+                .fillMaxHeight(0.88f)
+                .background(role(UiRole.DIALOG_GROUND), RoundedCornerShape(28.dp))
+                .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                tr("Setup items are switched off"),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.error,
+                tr("Set up RuleDeck"),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Medium,
+                color = role(UiRole.DIALOG_TITLE),
             )
             Text(
-                if (items.size == 1) tr("1 setup item is switched off. Tasks that depend on it fail until it is switched back on.")
-                else tr("%1\$s setup items are switched off. Tasks that depend on them fail until they are switched back on.", items.size),
-                style = MaterialTheme.typography.bodyLarge,
+                tr("Enable only what your tasks need. You can change these permissions later in More → Setup."),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -275,7 +273,7 @@ private fun SetupWarningPanel(onLater: () -> Unit, onAllReady: () -> Unit) {
                     PermissionSetupCard(item = item, onRunAction = { runAction(item) })
                 }
             }
-            OutlinedButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
                 Text(tr("Later — keep as a notification"))
             }
         }

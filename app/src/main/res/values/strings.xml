@@ -304,9 +304,9 @@
     <!-- Task editor -->
     <string name="task_name_label">Task name</string>
     <string name="task_name_hint">Morning focus mode</string>
-    <string name="task_name_helper">Use a clear verb phrase so you know what the task does from the list.</string>
+    <string name="task_name_helper">Give your task a unique name.</string>
     <string name="task_priority_label">Priority</string>
-    <string name="task_priority_helper">Enter a value from 0 to 10. Higher priority tasks run first when multiple trigger at once.</string>
+    <string name="task_priority_helper">0–10. Higher priorities run first.</string>
     <string name="task_collision_label">When this task is already running</string>
     <string name="collision_mode_abort_new_title">Abort new</string>
     <string name="collision_mode_abort_new_body">Keep the active run and log the new request as skipped.</string>
@@ -1125,10 +1125,10 @@
     <string name="context_sms_received_android_17_note">On Android 17 and later, texts with one-time codes can be held back for up to three hours from apps that aren\'t the default SMS app. Connected-device apps and other exempt apps get them sooner. Use SMS Retriever or User Consent when the code\'s timing matters.</string>
 
     <string name="empty_first_automation_title">Build your first automation</string>
-    <string name="empty_first_automation_body">Start from a guided template for the fastest path, import existing work, or create a blank task when you know the exact steps.</string>
+    <string name="empty_first_automation_body">Choose a template, import a routine, or start with a blank task.</string>
     <string name="empty_first_profile_title">Create your first profile</string>
     <string name="empty_first_profile_body">Profiles decide when a task runs. Use a template for the fastest path, import existing workflows, or connect a blank profile to your task.</string>
-    <string name="empty_tasks_create_body">Tasks are ordered action lists. Create a task, then add actions from the catalog.</string>
+    <string name="empty_tasks_create_body">Group actions into a task to run them in order with a tap or a trigger.</string>
     <string name="empty_scene_elements">No elements</string>
 
     <string name="scenes_scene_name">Scene name</string>

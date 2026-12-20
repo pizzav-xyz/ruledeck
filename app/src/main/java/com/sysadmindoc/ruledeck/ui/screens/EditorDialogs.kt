@@ -90,6 +90,19 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toShape
+import androidx.compose.material3.TextField
+import com.sysadmindoc.ruledeck.ui.components.ThemedDropdownMenu
+import com.sysadmindoc.ruledeck.ui.components.DropdownMenuItem
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.draw.clip
@@ -273,8 +286,8 @@ internal fun TaskEditorDialog(
         onDismissRequest = cleanupAndDismiss,
         title = { Text(if (task == null) stringResource(R.string.dialog_create_task) else stringResource(R.string.dialog_edit_task)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md)) {
-                OutlinedTextField(
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                TextField(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text(stringResource(R.string.task_name_label)) },
@@ -289,7 +302,7 @@ internal fun TaskEditorDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                TextField(
                     value = priority,
                     onValueChange = { priority = it.filter(Char::isDigit).take(2) },
                     label = { Text(stringResource(R.string.task_priority_label)) },
@@ -320,7 +333,7 @@ internal fun TaskEditorDialog(
                 Text(stringResource(R.string.action_save))
             }
         },
-        dismissButton = { OutlinedButton(onClick = cleanupAndDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = cleanupAndDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -353,37 +366,38 @@ internal fun TaskIconEditorRow(iconPath: String?, onStage: (String?) -> Unit, ta
             else android.widget.Toast.makeText(context, tr("No album art in that file"), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(tr("Shortcut icon"), style = MaterialTheme.typography.labelLarge)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+    var chooseSource by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
+            Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 if (preview != null) {
-                    Image(
-                        bitmap = preview.asImageBitmap(),
-                        contentDescription = tr("Selected icon"),
-                        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)),
-                    )
+                    Image(bitmap = preview.asImageBitmap(), contentDescription = tr("Selected icon"), modifier = Modifier.size(40.dp))
                 } else {
-                    Icon(Icons.Filled.Apps, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
+                    Icon(Icons.Filled.Apps, contentDescription = null)
                 }
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { showAppPicker = true }) { Text(tr("App")) }
-                    OutlinedButton(onClick = {
-                        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    }) { Text(tr("Picture")) }
+        }
+        Box(Modifier.weight(1f, fill = false)) {
+            OutlinedButton(onClick = { chooseSource = true }, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)) {
+                Text(tr("Shortcut icon"))
+                Spacer(Modifier.width(6.dp))
+                Icon(Icons.Filled.ExpandMore, contentDescription = null)
+            }
+            ThemedDropdownMenu(expanded = chooseSource, onDismissRequest = { chooseSource = false }) {
+                @Composable
+                fun source(label: String, onPick: () -> Unit) {
+                    DropdownMenuItem(text = { Text(tr(label)) }, onClick = { chooseSource = false; onPick() })
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { showEmojiPicker = true }) { Text(tr("Emoji")) }
-                    OutlinedButton(onClick = { audioPicker.launch("audio/*") }) { Text(tr("Audio")) }
-                    if (iconPath != null) TextButton(onClick = { onStage(null) }) { Text(tr("Clear")) }
+                source("App") { showAppPicker = true }
+                source("Picture") {
+                    photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (targetPackage != null) OutlinedButton(onClick = { showActivityIcons = true }) { Text(tr("App icons")) }
-                    OutlinedButton(onClick = { showIconPack = true }) { Text(tr("Icon pack")) }
-                    OutlinedButton(onClick = { showFramework = true }) { Text(tr("System")) }
-                }
+                source("Emoji") { showEmojiPicker = true }
+                source("Audio") { audioPicker.launch("audio/*") }
+                if (targetPackage != null) source("App icons") { showActivityIcons = true }
+                source("Icon pack") { showIconPack = true }
+                source("System") { showFramework = true }
+                if (iconPath != null) source("Clear") { onStage(null) }
             }
         }
     }
@@ -903,6 +917,7 @@ internal fun ContentLoadingState(contentPadding: PaddingValues) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun EmptyState(
     title: String,
@@ -936,39 +951,48 @@ internal fun EmptyState(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Surface(
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-            shape = RoundedCornerShape(com.sysadmindoc.ruledeck.ui.theme.DesignSystem.Radii.xxl),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
-        ) {
-            Box(modifier = Modifier.padding(14.dp), contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.Filled.Info,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(30.dp),
-                )
+        val colors = MaterialTheme.colorScheme
+        Box(Modifier.size(width = 216.dp, height = 128.dp), contentAlignment = Alignment.Center) {
+            Surface(
+                modifier = Modifier.offset(x = (-65).dp, y = 12.dp).size(74.dp).rotate(-16f),
+                shape = MaterialTheme.shapes.large,
+                color = colors.secondaryContainer,
+            ) {
+                Icon(Icons.Filled.Schedule, null, Modifier.padding(19.dp))
+            }
+            Surface(
+                modifier = Modifier.offset(x = 66.dp, y = (-12).dp).size(74.dp).rotate(16f),
+                shape = MaterialShapes.Clover4Leaf.toShape(),
+                color = colors.tertiaryContainer,
+            ) {
+                Icon(Icons.Filled.CheckCircle, null, Modifier.padding(20.dp))
+            }
+            Surface(
+                modifier = Modifier.size(116.dp),
+                shape = MaterialShapes.Cookie9Sided.toShape(),
+                color = colors.primary,
+            ) {
+                Icon(Icons.Filled.Bolt, null, Modifier.padding(22.dp))
             }
         }
-        Spacer(Modifier.height(20.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(24.dp))
+        Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(12.dp))
         Text(
             body,
-            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.widthIn(max = 360.dp),
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         if (actionLabel != null && onAction != null) {
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(28.dp))
             Button(
                 onClick = onAction,
                 enabled = actionEnabled,
-                modifier = actionWidth
-                    .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(DesignSystem.Radii.lg),
+                modifier = actionWidth.heightIn(min = 56.dp),
             ) {
-                Text(actionLabel, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                Text(actionLabel, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             }
         }
         if (
@@ -1148,8 +1172,8 @@ internal fun TaskIconPickerDialog(
         onDismissRequest = cancel,
         title = { Text(title) },
         text = { TaskIconEditorRow(iconPath = staged, onStage = { stage(it) }, targetPackage = targetPackage) },
-        confirmButton = { OutlinedButton(onClick = { onConfirm(staged) }) { Text(tr("Done")) } },
-        dismissButton = { OutlinedButton(onClick = cancel) { Text(stringResource(R.string.action_cancel)) } },
+        confirmButton = { Button(onClick = { onConfirm(staged) }) { Text(tr("Done")) } },
+        dismissButton = { TextButton(onClick = cancel) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 

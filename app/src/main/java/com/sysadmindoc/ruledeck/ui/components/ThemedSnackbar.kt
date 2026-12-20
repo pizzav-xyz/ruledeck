@@ -27,22 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 
-/**
- * App-wide snackbar ("flash") in the fork's black-yellow flash format. Material's default snackbar draws
- * on `inverseSurface`, which in a black-yellow theme comes out yellow-fill / black-text (the regression
- * 白い熊 saw). This reuses the same flash* theme values as the standalone flash overlay so every transient
- * message matches: black background, yellow text, yellow border.
- *
- * ## The Undo pill and the close button
- *
- * When the message carries an action label the bar grows a pill and a ✕. Both are drawn here rather
- * than left to Material, for the same reason the surface is: Material's own action slot picks its
- * colour from the theme's inverse pair and would come out unreadable in this palette.
- *
- * A bar with a ✕ is shown INDEFINITELY (see the caller). Material's longest fixed duration is about
- * ten seconds, which is not long enough to notice a mistake, read what it was and decide — and once
- * there is a way to dismiss it by hand, a timeout is a way to lose the offer rather than a courtesy.
- */
+/** Use the same user-configurable colors and type as the standalone flash overlay. */
 @Composable
 fun ThemedSnackbar(data: SnackbarData) {
     val prefs by ThemeStore.state.collectAsState()
@@ -67,8 +52,6 @@ fun ThemedSnackbar(data: SnackbarData) {
             )
             data.visuals.actionLabel?.let { label ->
                 Spacer(Modifier.width(12.dp))
-                // A pill, outlined in the flash border colour: it has to read as pressable against a
-                // black ground without borrowing a hue, since hue is never load-bearing here.
                 Surface(
                     onClick = { data.performAction() },
                     color = Color.Transparent,

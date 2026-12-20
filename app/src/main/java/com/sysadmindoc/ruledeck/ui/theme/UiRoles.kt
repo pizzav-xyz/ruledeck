@@ -74,18 +74,24 @@ enum class UiRole(
     HEADING("heading", RoleSection.TEXT, "Section headings", "The heading of a section on a settings page", { accent }),
 
     // ---- buttons
-    BUTTON_MAIN_FRAME("button_main_frame", RoleSection.BUTTONS, "Main button · frame", "The thick frame of a block's main action", { accent }),
-    BUTTON_MAIN_LABEL("button_main_label", RoleSection.BUTTONS, "Main button · label", "The bold label of a block's main action", { accent }),
-    BUTTON_FRAME("button_frame", RoleSection.BUTTONS, "Button · frame", "The thin frame of every other action", { accent }),
-    BUTTON_LABEL("button_label", RoleSection.BUTTONS, "Button · label", "The label of every other action", { accent }),
+    BUTTON_MAIN_FRAME("button_main_frame", RoleSection.BUTTONS, "Primary button", "Background of the main action", { this[SCHEME_PRIMARY] }),
+    BUTTON_MAIN_LABEL("button_main_label", RoleSection.BUTTONS, "Primary label", "Text on the main action", {
+        val fill = this[BUTTON_MAIN_FRAME]
+        if (fill == this[SCHEME_PRIMARY]) this[SCHEME_ON_PRIMARY] else on(fill)
+    }),
+    BUTTON_FRAME("button_frame", RoleSection.BUTTONS, "Tonal button", "Background of secondary actions", { this[SCHEME_SECONDARY_CONTAINER] }),
+    BUTTON_LABEL("button_label", RoleSection.BUTTONS, "Tonal label", "Text on secondary actions", {
+        val fill = this[BUTTON_FRAME]
+        if (fill == this[SCHEME_SECONDARY_CONTAINER]) this[SCHEME_ON_SECONDARY_CONTAINER] else on(fill)
+    }),
     DELETE("delete", RoleSection.BUTTONS, "Delete", "Frame and label of an action that deletes, and the icon of such a menu row", { scheme.error.toArgb() }),
-    FAB_RING("fab_ring", RoleSection.BUTTONS, "Floating button · ring", "The ring of the round + button", { scheme.primaryContainer.toArgb() }),
+    FAB_RING("fab_ring", RoleSection.BUTTONS, "Floating button · outline", "Optional outline around the add button", { 0 }),
     FAB_GLYPH("fab_glyph", RoleSection.BUTTONS, "Floating button · glyph", "The + inside the round button", { scheme.onPrimaryContainer.toArgb() }),
     FAB_GROUND("fab_ground", RoleSection.BUTTONS, "Floating button · ground", "What shows inside the ring", { scheme.primaryContainer.toArgb() }),
 
     // ---- dialogs
     DIALOG_GROUND("dialog_ground", RoleSection.DIALOGS, "Dialog · ground", "The panel of every dialog", { scheme.surfaceContainerHigh.toArgb() }),
-    DIALOG_FRAME("dialog_frame", RoleSection.DIALOGS, "Dialog · frame", "The line round every dialog", { scheme.outlineVariant.toArgb() }),
+    DIALOG_FRAME("dialog_frame", RoleSection.DIALOGS, "Dialog · outline", "Optional outline around dialogs", { 0 }),
     DIALOG_TITLE("dialog_title", RoleSection.DIALOGS, "Dialog · title", "A dialog's heading", { text }),
     DIALOG_BODY("dialog_body", RoleSection.DIALOGS, "Dialog · text", "A dialog's own text", { text }),
     DIALOG_ICON("dialog_icon", RoleSection.DIALOGS, "Dialog · icon", "The icon above a dialog's title", { accent }),
@@ -105,8 +111,8 @@ enum class UiRole(
 
     // ---- menus
     MENU_GROUND("menu_ground", RoleSection.MENUS, "Menu · ground", "The panel of a popup menu", { scheme.surfaceContainer.toArgb() }),
-    MENU_FRAME("menu_frame", RoleSection.MENUS, "Menu · frame", "The line round a popup menu", { scheme.outlineVariant.toArgb() }),
-    MENU_ROW_FRAME("menu_row_frame", RoleSection.MENUS, "Menu row · frame", "The pill of an action row", { scheme.outlineVariant.toArgb() }),
+    MENU_FRAME("menu_frame", RoleSection.MENUS, "Menu · outline", "Optional outline around a popup menu", { 0 }),
+    MENU_ROW_FRAME("menu_row_frame", RoleSection.MENUS, "Menu row · outline", "Optional outline around a menu action", { 0 }),
     MENU_LABEL("menu_label", RoleSection.MENUS, "Menu row · label", "The words of a menu row", { text }),
     MENU_DIVIDER("menu_divider", RoleSection.MENUS, "Menu · divider", "The line between two groups of rows", { scheme.outlineVariant.toArgb() }),
     ICON_CONNECT("icon_connect", RoleSection.MENUS, "Icon · run, start, connect", "Rows that run or start something, place a call, load", { ThemePrefs.HEAVY_GREEN }),

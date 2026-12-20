@@ -1,16 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
-import androidx.compose.material.icons.filled.Lock
-import com.sysadmindoc.ruledeck.core.engine.variables.VariableGuard
-import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
-import com.sysadmindoc.ruledeck.ui.theme.UiRole
-import com.sysadmindoc.ruledeck.ui.theme.role
-import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,64 +8,79 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.automirrored.filled.ArrowRight
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.DataObject
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
-import com.sysadmindoc.ruledeck.ui.components.AlertDialog
-import com.sysadmindoc.ruledeck.ui.components.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.sysadmindoc.ruledeck.ui.components.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sysadmindoc.ruledeck.R
-import com.sysadmindoc.ruledeck.ui.utils.expandCollapseToggle
+import com.sysadmindoc.ruledeck.core.engine.variables.VariableGuard
 import com.sysadmindoc.ruledeck.core.model.Project
 import com.sysadmindoc.ruledeck.core.model.ProjectFilter
 import com.sysadmindoc.ruledeck.core.model.Variable
+import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.ui.components.AlertDialog
+import com.sysadmindoc.ruledeck.ui.components.Button
 import com.sysadmindoc.ruledeck.ui.components.ItemNoteSection
+import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
 import com.sysadmindoc.ruledeck.ui.components.SelectionBar
 import com.sysadmindoc.ruledeck.ui.components.SelectionCheck
 import com.sysadmindoc.ruledeck.ui.components.selectableItem
-import com.sysadmindoc.ruledeck.ui.theme.DesignSystem
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
-import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
+import com.sysadmindoc.ruledeck.ui.theme.UiRole
+import com.sysadmindoc.ruledeck.ui.theme.role
+import com.sysadmindoc.ruledeck.ui.utils.expandCollapseToggle
 
 private val SENSITIVE_NAMES = setOf("password", "token", "secret", "key", "credential", "auth")
 
@@ -115,6 +120,8 @@ fun VariablesScreen(
     }
     var searchQuery by remember { mutableStateOf("") }
     var editTarget by remember { mutableStateOf<Variable?>(null) }
+    var cleanupExpanded by rememberSaveable { mutableStateOf(false) }
+    val listState = rememberLazyListState()
     val selectionActive = selectedKeys.isNotEmpty()
 
     val filtered = remember(variables, searchQuery) {
@@ -126,11 +133,6 @@ fun VariablesScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
-        // Cleanup analyzer — global to the tab (not project-filtered), folded by default, sits atop everything.
-        DeadGlobalsSection(deadGlobals, projects, onCleanupDeadGlobals)
-        if (projects.isNotEmpty()) {
-            ProjectFilterChips(projects, projectFilter, onSelectProject, onReorderProjects, Modifier.padding(vertical = 8.dp))
-        }
         if (selectionActive) {
             SelectionBar(
                 count = selectedKeys.size,
@@ -140,49 +142,94 @@ fun VariablesScreen(
                 onDelete = onDeleteSelectedVars,
             )
         }
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            label = { Text(tr("Search variables")) },
-            singleLine = true,
-            trailingIcon = {
-                Icon(Icons.Filled.Search, contentDescription = tr("Search"), tint = MaterialTheme.colorScheme.primary)
-            },
+        Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-
-        if (filtered.isEmpty()) {
-            Text(
-                text = if (variables.isEmpty()) tr("No global variables set") else tr("No matches"),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val searchColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            val searchHint = tr("Search variables")
+            TextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.weight(1f).semantics { contentDescription = searchHint },
+                placeholder = { Text(searchHint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                singleLine = true,
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                trailingIcon = if (searchQuery.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Filled.Clear, contentDescription = tr("Empty the search field"))
+                        }
+                    }
+                } else null,
+                shape = CircleShape,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = searchColor,
+                    unfocusedContainerColor = searchColor,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                ),
             )
+            val dead = deadGlobals.deadCount
+            BadgedBox(
+                badge = {
+                    if (dead > 0) {
+                        Badge(
+                            modifier = Modifier.clearAndSetSemantics {},
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        ) {
+                            Text(dead.toString())
+                        }
+                    }
+                },
+            ) {
+                FilledTonalIconToggleButton(
+                    checked = cleanupExpanded,
+                    onCheckedChange = {
+                        cleanupExpanded = it
+                        if (it) listState.requestScrollToItem(0)
+                    },
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Icon(
+                        Icons.Filled.CleaningServices,
+                        contentDescription = if (dead > 0) tr("Clean up dead globals (%1\$s)", dead) else tr("Clean up dead globals"),
+                    )
+                }
+            }
+        }
+        if (projects.isNotEmpty()) {
+            ProjectFilterChips(projects, projectFilter, onSelectProject, onReorderProjects)
         }
 
-        val variableRow: @Composable (Variable) -> Unit = { variable ->
-            val key = variableKey(variable)
-            VariableRow(
-                variable = variable,
-                selectionActive = selectionActive,
-                selected = key in selectedKeys,
-                expanded = expandedVars[key] == true,
-                onToggleExpanded = { expandedVars[key] = expandedVars[key] != true },
-                onLongPress = { onLongPressVar(variable) },
-                onToggleSelect = { onToggleSelectVar(variable) },
-                onEdit = { editTarget = variable },
-                onDelete = { onDelete(variable.projectId, variable.name) },
-            )
-        }
-        // Foldable sections by SCOPE: "Global" (super-global) then "Project-global". Each heading is
-        // larger + underlined with a fold triangle to its right, slightly indented; folding hides that
-        // scope's rows. Section fold state is per-scope (default open).
         val sectionExpanded = remember { mutableStateMapOf<String, Boolean>() }
         val sections = remember(filtered) {
             filtered.groupBy { if (it.projectId == 0L) "Global" else "Project-global" }
                 .toList()
                 .sortedBy { (label, _) -> if (label == "Global") 0 else 1 }
         }
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            if (cleanupExpanded) {
+                item(key = "cleanup") {
+                    DeadGlobalsSection(deadGlobals, projects, onCleanupDeadGlobals) { cleanupExpanded = false }
+                }
+            }
+            if (filtered.isEmpty()) {
+                item(key = "empty") {
+                    Text(
+                        text = if (variables.isEmpty()) tr("No global variables set") else tr("No matches"),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+            }
             sections.forEach { (label, vars) ->
                 val open = sectionExpanded[label] != false
                 item(key = "scope:$label") {
@@ -194,7 +241,23 @@ fun VariablesScreen(
                     )
                 }
                 if (open) {
-                    items(vars, key = { variableKey(it) }) { variable -> variableRow(variable) }
+                    itemsIndexed(vars, key = { _, variable -> variableKey(variable) }) { index, variable ->
+                        val key = variableKey(variable)
+                        val top = if (index == 0) 24.dp else 4.dp
+                        val bottom = if (index == vars.lastIndex) 24.dp else 4.dp
+                        VariableRow(
+                            variable = variable,
+                            shape = RoundedCornerShape(top, top, bottom, bottom),
+                            selectionActive = selectionActive,
+                            selected = key in selectedKeys,
+                            expanded = expandedVars[key] == true,
+                            onToggleExpanded = { expandedVars[key] = expandedVars[key] != true },
+                            onLongPress = { onLongPressVar(variable) },
+                            onToggleSelect = { onToggleSelectVar(variable) },
+                            onEdit = { editTarget = variable },
+                            onDelete = { onDelete(variable.projectId, variable.name) },
+                        )
+                    }
                 }
             }
         }
@@ -213,133 +276,47 @@ fun VariablesScreen(
     }
 }
 
+/** Workspace-wide cleanup isn't scoped to the current project or search. */
 @Composable
-private fun VariableSummaryCard(
-    totalCount: Int,
-    visibleCount: Int,
-    sensitiveCount: Int,
+private fun DeadGlobalsSection(
+    report: DeadGlobalsReport,
+    projects: List<Project>,
+    onCleanup: () -> Unit,
+    onCollapse: () -> Unit,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = DesignSystem.Opacity.elevatedSurface)),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = DesignSystem.Opacity.subtleBorder)),
-        shape = RoundedCornerShape(DesignSystem.Radii.xxl),
-    ) {
-        Column(Modifier.padding(DesignSystem.Screen.heroCardPadding), verticalArrangement = Arrangement.spacedBy(DesignSystem.Screen.sectionGap)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.title_variable_vault), style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        if (totalCount == 0) {
-                            stringResource(R.string.empty_variables_body)
-                        } else {
-                            stringResource(R.string.variables_summary_body)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                VariablePill(
-                    label = tr("%1\$s shown", visibleCount),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                VariableMetric("$totalCount", tr("Saved"), Modifier.weight(1f))
-                VariableMetric("$sensitiveCount", stringResource(R.string.label_masked), Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun VariableMetric(value: String, label: String, modifier: Modifier = Modifier) {
-    SummaryMetric(value = value, label = label, modifier = modifier)
-}
-
-@Composable
-private fun VariableEmptyState(title: String, body: String, onCreate: (() -> Unit)? = null) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f),
-        shape = RoundedCornerShape(DesignSystem.Radii.lg),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            Icon(
-                Icons.Filled.Info,
-                contentDescription = tr("Info"),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
-                Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (onCreate != null) {
-                    TextButton(onClick = onCreate, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
-                        Text(stringResource(R.string.empty_variables_create))
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * Foldable "Clean up dead globals" analyzer atop the Var tab: a live table of the super-global namespace —
- * shadow-copies (dup of a project-global) and orphans (referenced nowhere) to delete, proper globals kept.
- * Recomputes from [report] (derived from the live workspace), so once cleaned it reads 0 / 0. Delete removes
- * only the exact super-global rows; every project's live copy is untouched.
- */
-@Composable
-private fun DeadGlobalsSection(report: DeadGlobalsReport, projects: List<Project>, onCleanup: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    var showShadow by remember { mutableStateOf(false) }
-    var showOrphan by remember { mutableStateOf(false) }
-    var showDangling by remember { mutableStateOf(false) }
+    var showShadow by rememberSaveable { mutableStateOf(false) }
+    var showOrphan by rememberSaveable { mutableStateOf(false) }
+    var showDangling by rememberSaveable { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
-    val projName = remember(projects) { projects.associate { it.id to it.name } }
     val dead = report.deadCount
-    // The pill border/background lives on the OUTER container so it wraps everything — collapsed it's a
-    // stadium pill (header only); expanded it grows into a rounded card enclosing all the category rows.
-    val pillShape = if (expanded) RoundedCornerShape(20.dp) else RoundedCornerShape(50)
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
-            .clip(pillShape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.40f), pillShape),
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.extraLarge,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth()
-                .expandCollapseToggle(expanded) { expanded = !expanded }
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            // Triangle sits just after the label (not pushed to the far edge), with a wide gap between them.
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
-            Text(
-                text = if (dead > 0) tr("Clean up dead globals (%1\$s)", dead) else tr("Clean up dead globals"),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Icon(
-                if (expanded) Icons.Filled.ArrowDropDown else Icons.AutoMirrored.Filled.ArrowRight,
-                contentDescription = if (expanded) tr("Collapse cleanup") else tr("Expand cleanup"),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        }
-        if (expanded) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .expandCollapseToggle(true, onCollapse)
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = tr("Clean up dead globals"),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(Icons.Filled.ExpandLess, contentDescription = tr("Collapse cleanup"))
+            }
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 // Each category is tappable to reveal exactly which variables it covers.
                 DeadCatRow(tr("Shadow-copies (dup of a project-global)"), report.shadowCopies.size, tr("delete"),
                     report.shadowCopies.isNotEmpty(), showShadow) { showShadow = !showShadow }
-                if (showShadow) report.shadowCopies.forEach { s ->
-                    DeadItemRow("%${s.variable.name}", "→ ${projName[s.twinProjectId] ?: tr("project #%1\$s", s.twinProjectId)}", s.variable.value)
+                if (showShadow) {
+                    val projName = remember(projects) { projects.associate { it.id to it.name } }
+                    report.shadowCopies.forEach { s ->
+                        DeadItemRow("%${s.variable.name}", "→ ${projName[s.twinProjectId] ?: tr("project #%1\$s", s.twinProjectId)}", s.variable.value)
+                    }
                 }
                 DeadCatRow(tr("Orphans (referenced nowhere)"), report.orphans.size, tr("delete"),
                     report.orphans.isNotEmpty(), showOrphan) { showOrphan = !showOrphan }
@@ -367,23 +344,24 @@ private fun DeadGlobalsSection(report: DeadGlobalsReport, projects: List<Project
     }
 }
 
-/** Category summary: label · count · action, with a fold triangle when it has items to reveal. */
+/** Category summary: label · count · action. Only nonempty cleanup categories unfold. */
 @Composable
 private fun DeadCatRow(label: String, count: Int, action: String, highlight: Boolean, expanded: Boolean, onToggle: (() -> Unit)?) {
-    val canToggle = onToggle != null && count > 0
+    val toggle = onToggle?.takeIf { count > 0 }
     Row(
         Modifier.fillMaxWidth()
-            .then(if (canToggle) Modifier.clickable { onToggle!!() } else Modifier)
-            .padding(vertical = 2.dp),
+            .then(if (toggle != null) Modifier.expandCollapseToggle(expanded, toggle) else Modifier)
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (canToggle) {
+        if (toggle != null) {
             Icon(
-                if (expanded) Icons.Filled.ArrowDropDown else Icons.AutoMirrored.Filled.ArrowRight,
-                contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp),
+                if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            Spacer(Modifier.width(18.dp))
+            Spacer(Modifier.width(24.dp))
         }
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         Text("$count  $action", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
@@ -411,32 +389,40 @@ private fun DeadItemRow(name: String, where: String, value: String) {
     }
 }
 
-/**
- * Foldable scope-section heading (e.g. "Global", "Project-global"). Heading-style: larger + bold +
- * underlined, slightly indented, with a fold triangle immediately to its right. Tapping anywhere on the
- * row toggles the section.
- */
 @Composable
 private fun ScopeSectionHeader(label: String, count: Int, expanded: Boolean, onToggle: () -> Unit) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onToggle)
-            .padding(start = 24.dp, end = 16.dp, top = 14.dp, bottom = 6.dp),
+        modifier = Modifier.fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .expandCollapseToggle(expanded, onToggle)
+            .heightIn(min = 56.dp)
+            .padding(start = 8.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            text = tr("%1\$s (%2\$s)", tr(label), count),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            textDecoration = TextDecoration.Underline,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = tr(label),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f, fill = false).semantics { heading() },
+            )
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+                Text(
+                    text = count.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+                )
+            }
+        }
         Icon(
-            if (expanded) Icons.Filled.ArrowDropDown else Icons.AutoMirrored.Filled.ArrowRight,
+            if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
             contentDescription = if (expanded) tr("Collapse %1\$s", tr(label)) else tr("Expand %1\$s", tr(label)),
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -444,6 +430,7 @@ private fun ScopeSectionHeader(label: String, count: Int, expanded: Boolean, onT
 @Composable
 private fun VariableRow(
     variable: Variable,
+    shape: RoundedCornerShape,
     selectionActive: Boolean,
     selected: Boolean,
     expanded: Boolean,
@@ -456,59 +443,69 @@ private fun VariableRow(
     val themePrefs by ThemeStore.state.collectAsState()
     // The protection of this NAME on this phone (VariableGuard); kept on the phone only.
     var guardLevel by remember(variable.name) { mutableStateOf(VariableGuard.level(variable.name)) }
-    Card(
-        border = BorderStroke(
-            if (selected) 2.dp else 1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-        ),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).animateContentSize().selectableItem(
-            selectionActive = selectionActive,
-            onLongPress = onLongPress,
-            onToggleSelect = onToggleSelect,
-            onTapNormal = onToggleExpanded,
-        ),
+    val value = when {
+        isSensitive(variable.name) -> "***"
+        expanded -> variable.value
+        else -> variable.value.ifBlank { "—" }
+    }
+    Surface(
+        shape = shape,
+        color = when {
+            selected -> MaterialTheme.colorScheme.secondaryContainer
+            expanded -> MaterialTheme.colorScheme.surfaceContainerHigh
+            else -> MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = themePrefs.varRowPadDp.dp),
-            verticalArrangement = Arrangement.spacedBy(themePrefs.varRowPadDp.dp),
+            modifier = Modifier.selectableItem(
+                selectionActive = selectionActive,
+                onLongPress = onLongPress,
+                onToggleSelect = onToggleSelect,
+                onTapNormal = onToggleExpanded,
+            ).padding(horizontal = 16.dp, vertical = 10.dp + themePrefs.varRowPadDp.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (selectionActive) {
                     SelectionCheck(selected)
+                } else {
+                    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape) {
+                        Icon(Icons.Filled.DataObject, contentDescription = null, modifier = Modifier.padding(10.dp).size(20.dp))
+                    }
                 }
-                // Name + value on ONE line, styled like the action view (name blue, value bold). Colours
-                // and sizes come from ThemePrefs (default = the action-view data styling) and are each
-                // independently settable in UI Customization. The scope/type moves to the expanded view.
-                Row(
+                Column(
                     modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(themePrefs.varRowPadDp.dp),
                 ) {
                     Text(
                         text = "%${variable.name}",
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         fontSize = themePrefs.varNameSizeSp.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = Color(themePrefs.varNameColor),
                         fontFamily = FontFamily.Monospace,
-                        maxLines = 1,
+                        maxLines = if (expanded) Int.MAX_VALUE else 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.semantics {
+                            onClick {
+                                if (selectionActive) onToggleSelect() else onToggleExpanded()
+                                true
+                            }
+                            onLongClick { onLongPress(); true }
+                        },
                     )
                     Text(
-                        text = if (isSensitive(variable.name)) "***" else variable.value.ifBlank { "—" },
+                        text = value,
                         style = MaterialTheme.typography.bodyLarge,
                         fontSize = themePrefs.varValueSizeSp.sp,
-                        fontWeight = FontWeight.Bold,
                         color = Color(themePrefs.varValueColor),
-                        fontFamily = FontFamily.Monospace,
-                        maxLines = 1,
+                        maxLines = if (expanded) Int.MAX_VALUE else 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
                     )
                 }
                 if (guardLevel != VariableGuard.Level.NONE) {
@@ -526,17 +523,10 @@ private fun VariableRow(
                 )
             }
             if (expanded) {
-                ItemNoteSection("vars", "${variable.projectId}:${variable.name}")
-                // Full value (multi-line — the folded preview above is truncated to one line).
-                Text(
-                    text = if (isSensitive(variable.name)) "***" else variable.value,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = FontFamily.Monospace,
-                )
-                // The scope/type, shown only when unfolded (under the value).
+                ItemNoteSection("vars", variableKey(variable))
                 Text(
                     text = if (variable.projectId == 0L) tr("super-global") else tr("project-global"),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 GuardSwitch(
@@ -566,7 +556,7 @@ private fun VariableRow(
                         Icon(Icons.Filled.Edit, contentDescription = tr("Edit variable"))
                     }
                     IconButton(onClick = onDelete) {
-                        Icon(Icons.Filled.Delete, contentDescription = tr("Delete variable"))
+                        Icon(Icons.Filled.Delete, contentDescription = tr("Delete variable"), tint = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -584,24 +574,6 @@ private fun GuardSwitch(label: String, note: String, checked: Boolean, onChange:
         }
         Spacer(Modifier.width(8.dp))
         ThemedSwitch(checked = checked, onCheckedChange = onChange)
-    }
-}
-
-@Composable
-private fun VariablePill(label: String, color: Color) {
-    Surface(
-        color = color.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(DesignSystem.Radii.md),
-        border = BorderStroke(1.dp, color.copy(alpha = 0.32f)),
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = color,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-        )
     }
 }
 

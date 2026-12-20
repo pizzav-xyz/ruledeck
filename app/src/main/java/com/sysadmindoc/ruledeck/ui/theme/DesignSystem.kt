@@ -28,14 +28,13 @@ object DesignSystem {
     }
 
     // ========== Border Radius Scale ==========
-    // Consistent radius scale for modern, slightly rounded aesthetic
     object Radii {
-        val xs = 2.dp      // Tight radius (small controls)
-        val sm = 4.dp      // Small radius (inputs, compact controls)
-        val md = 6.dp      // Medium radius (cards, standard buttons)
-        val lg = 8.dp      // Large radius (dialogs, large cards)
-        val xl = 8.dp      // Extra large radius (bottom sheets, premium cards)
-        val xxl = 8.dp     // Maximum surface radius
+        val xs = 4.dp
+        val sm = 8.dp
+        val md = 12.dp
+        val lg = 16.dp
+        val xl = 24.dp
+        val xxl = 28.dp
     }
 
     // ========== Elevation/Shadow Scale ==========

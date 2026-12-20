@@ -10,11 +10,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,7 +32,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -50,7 +48,15 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.DataObject
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.MonitorHeart
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerSettingsNew
@@ -77,6 +83,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
 import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -203,20 +214,6 @@ import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.isSpecified
-
-/**
- * Size of the version label in the top bar, as a fraction of the app-name label it sits beside.
- * ~66%: visually subordinate, so the build string annotates the name instead of blending into it,
- * while staying big enough to read without leaning in.
- */
-private const val VERSION_LABEL_SCALE = 0.66f
-
-/** Scales a [TextUnit], passing Unspecified straight through — `lineHeight` is often unspecified and
- *  multiplying that throws. */
-private fun TextUnit.scaleBy(factor: Float): TextUnit = if (isSpecified) this * factor else this
 
 
 private const val NO_DIALOG_ENTITY_ID = 0L
@@ -258,23 +255,23 @@ private data class PendingExport(
 private val primaryNavigationScreens = listOf(
     RuleDeckScreen.Profiles,
     RuleDeckScreen.Tasks,
-    RuleDeckScreen.Setup,
+    RuleDeckScreen.Vars,
     RuleDeckScreen.RunLog,
 )
 
-private val secondaryNavigationScreens = RuleDeckScreen.entries.filterNot { it in primaryNavigationScreens }
+private val secondaryNavigationRows = RuleDeckScreen.entries.filterNot { it in primaryNavigationScreens }.chunked(2)
 
 private fun RuleDeckScreen.icon(): ImageVector = when (this) {
-    RuleDeckScreen.Profiles -> Icons.Filled.CheckCircle
-    RuleDeckScreen.Tasks -> Icons.Filled.Edit
-    RuleDeckScreen.Vars -> Icons.Filled.Menu
-    RuleDeckScreen.Flow -> Icons.Filled.Info
-    RuleDeckScreen.Scenes -> Icons.Filled.Edit
-    RuleDeckScreen.Widgets -> Icons.Filled.PushPin
-    RuleDeckScreen.Inspector -> Icons.Filled.Info
+    RuleDeckScreen.Profiles -> Icons.Filled.Layers
+    RuleDeckScreen.Tasks -> Icons.Filled.Bolt
+    RuleDeckScreen.Vars -> Icons.Filled.DataObject
+    RuleDeckScreen.Flow -> Icons.Filled.Hub
+    RuleDeckScreen.Scenes -> Icons.Filled.Dashboard
+    RuleDeckScreen.Widgets -> Icons.Filled.Widgets
+    RuleDeckScreen.Inspector -> Icons.Filled.Search
     RuleDeckScreen.Setup -> Icons.Filled.Settings
-    RuleDeckScreen.RunLog -> Icons.Filled.Info
-    RuleDeckScreen.Monitor -> Icons.Filled.PlayArrow
+    RuleDeckScreen.RunLog -> Icons.Filled.History
+    RuleDeckScreen.Monitor -> Icons.Filled.MonitorHeart
     RuleDeckScreen.Projects -> Icons.Filled.Folder
     RuleDeckScreen.Help -> Icons.Filled.Info
 }
@@ -731,15 +728,28 @@ fun ActiveAutomationUi(
 
     var showMoreDestinations by rememberSaveable { mutableStateOf(false) }
     val headerDetail = when (screen) {
-        RuleDeckScreen.Profiles -> tr("%1\$s enabled - %2\$s total", profiles.count { it.enabled }, profiles.size)
-        RuleDeckScreen.Tasks -> tr("%1\$s actions - %2\$s tasks", tasks.sumOf { it.actions.size }, tasks.size)
-        RuleDeckScreen.Vars -> tr("%1\$s variables", visibleVariables.size)
-        RuleDeckScreen.Flow -> tr("%1\$s profiles - %2\$s tasks", profiles.size, tasks.size)
-        RuleDeckScreen.Scenes -> tr("%1\$s elements - %2\$s scenes", scenes.sumOf { it.elements.size }, scenes.size)
+        RuleDeckScreen.Profiles -> if (profiles.isEmpty()) null else
+            stringResource(R.string.header_profiles_detail, profiles.count { it.enabled }, profiles.size)
+        RuleDeckScreen.Tasks -> if (tasks.isEmpty()) null else {
+            val actions = tasks.sumOf { it.actions.size }
+            stringResource(R.string.header_tasks_detail,
+                pluralStringResource(R.plurals.count_tasks, tasks.size, tasks.size),
+                pluralStringResource(R.plurals.label_action_count, actions, actions))
+        }
+        RuleDeckScreen.Vars -> pluralStringResource(R.plurals.count_variables, visibleVariables.size, visibleVariables.size)
+        RuleDeckScreen.Flow -> stringResource(R.string.header_flow_detail,
+            pluralStringResource(R.plurals.count_profiles, profiles.size, profiles.size),
+            pluralStringResource(R.plurals.count_tasks, tasks.size, tasks.size))
+        RuleDeckScreen.Scenes -> {
+            val elements = scenes.sumOf { it.elements.size }
+            stringResource(R.string.header_scenes_detail,
+                pluralStringResource(R.plurals.count_scenes, scenes.size, scenes.size),
+                pluralStringResource(R.plurals.count_elements, elements, elements))
+        }
         RuleDeckScreen.Widgets -> tr("%1\$s widget templates", widgetTemplates.size)
-        RuleDeckScreen.Inspector -> tr("Live context health")
-        RuleDeckScreen.Setup -> tr("Permission and reliability checks")
-        RuleDeckScreen.RunLog -> tr("%1\$s recent entries", runLogs.size)
+        RuleDeckScreen.Inspector -> stringResource(R.string.header_inspector_detail)
+        RuleDeckScreen.Setup -> stringResource(R.string.header_setup_detail)
+        RuleDeckScreen.RunLog -> pluralStringResource(R.plurals.count_run_log_entries, runLogs.size, runLogs.size)
         RuleDeckScreen.Monitor -> tr("Engine and live state")
         RuleDeckScreen.Projects -> tr("%1\$s projects", projects.size)
         RuleDeckScreen.Help -> tr("Schema and action reference")
@@ -748,6 +758,53 @@ fun ActiveAutomationUi(
     if (showUiCustomization) {
         UiCustomizationScreen(onBack = { showUiCustomization = false })
         return
+    }
+
+    if (showMoreDestinations) {
+        ModalBottomSheet(
+            onDismissRequest = { showMoreDestinations = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                    Text(BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                secondaryNavigationRows.forEach { destinations ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        destinations.forEach { destination ->
+                            val openAppearance: (() -> Unit)? = if (destination == RuleDeckScreen.Setup) ({
+                                vibrateLongPressCue(context)
+                                showMoreDestinations = false
+                                showUiCustomization = true
+                            }) else null
+                            Row(
+                                modifier = Modifier.weight(1f).clip(MaterialTheme.shapes.large)
+                                    .background(if (screen == destination) MaterialTheme.colorScheme.secondaryContainer
+                                        else MaterialTheme.colorScheme.surfaceContainerHigh)
+                                    .combinedClickable(
+                                        onLongClick = openAppearance,
+                                        onLongClickLabel = if (openAppearance != null) tr("RuleDeck UI") else null,
+                                        onClick = {
+                                            screenOrdinal = destination.ordinal
+                                            showMoreDestinations = false
+                                        },
+                                    )
+                                    .padding(horizontal = 16.dp, vertical = 20.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(destination.icon(), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Text(tr(destination.label), style = MaterialTheme.typography.titleSmall)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     if (exitBusy) {
@@ -847,45 +904,23 @@ fun ActiveAutomationUi(
             TopAppBar(
                 title = {
                     Column {
-                        // The app name, with the FULL installed version pinned to its right — the whole
-                        // string (upstream base + base date + upstream sha + our build counter), never a
-                        // shortened form, so a glance at the bar says exactly which build is running.
-                        // Bottom-aligned and at VERSION_LABEL_SCALE of the name's size so it reads as an
-                        // annotation on the name rather than a second word inside it. Sitting the smaller
-                        // text on the name's bottom edge also drops it clear of the 相撲字時計 overlay,
-                        // which draws across the top band of the screen.
-                        val nameStyle = LocalTextStyle.current
-                        Row(
-                            verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Text(
-                                "RuleDeck",
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                // fill = false: the name yields width first, so the version is never the
-                                // part that gets ellipsized away.
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                            Text(
-                                BuildConfig.VERSION_NAME,
-                                style = nameStyle.copy(
-                                    fontSize = nameStyle.fontSize.scaleBy(VERSION_LABEL_SCALE),
-                                    lineHeight = nameStyle.lineHeight.scaleBy(VERSION_LABEL_SCALE),
-                                ),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                            )
-                        }
                         Text(
-                            "${tr(screen.label)} - $headerDetail",
-                            style = MaterialTheme.typography.labelMedium,
+                            if (screen == RuleDeckScreen.Profiles) stringResource(R.string.app_name) else tr(screen.label),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (headerDetail != null) Text(
+                            headerDetail,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                 },
+                expandedHeight = 88.dp,
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     titleContentColor = role(UiRole.BAR_TITLE),
@@ -902,7 +937,7 @@ fun ActiveAutomationUi(
                         RuleDeckScreen.Vars -> expandAllControl(expandedVars, visibleVariables.map { variableKey(it) })
                         else -> null
                     }
-                    if (expandAll != null) {
+                    if (expandAll != null && headerDetail != null) {
                         IconButton(onClick = expandAll.second) {
                             Icon(
                                 if (expandAll.first) Icons.Filled.UnfoldLess else Icons.Filled.UnfoldMore,
@@ -1084,68 +1119,29 @@ fun ActiveAutomationUi(
             TabActionsFab(actions)
         },
         bottomBar = {
-            // Fork: a single horizontally-scrollable bar showing ALL destinations inline (no "More"
-            // overflow), matching de9f47a. Long-press the Setup cog jumps straight to 白い熊 自由作業盤 UI.
-            // Opaque background so edge-to-edge screens (e.g. Monitor) don't show through the bar.
-            Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
-                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.primary)
-                val navScroll = rememberScrollState()
-                val primary = MaterialTheme.colorScheme.primary
-                // The wash behind the destination that is open: the chosen-entry role, thinned.
-                val selectedWash = role(UiRole.LIST_SELECTED).copy(alpha = 0.13f)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(navScroll)
-                        .navigationBarsPadding()
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RuleDeckScreen.entries.forEach { destination ->
-                        val selected = screen == destination
-                        val tapModifier = if (destination == RuleDeckScreen.Setup) {
-                            Modifier.pointerInput(Unit) {
-                                detectTapGestures(
-                                    onTap = { screenOrdinal = RuleDeckScreen.Setup.ordinal },
-                                    onLongPress = { vibrateLongPressCue(context); showUiCustomization = true },
-                                )
-                            }
-                        } else {
-                            Modifier.clickable { screenOrdinal = destination.ordinal }
-                        }
-                        Column(
-                            modifier = Modifier
-                                .widthIn(min = 64.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .then(tapModifier)
-                                .background(if (selected) selectedWash else androidx.compose.ui.graphics.Color.Transparent)
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
+            NavigationBar {
+                primaryNavigationScreens.forEach { destination ->
+                    NavigationBarItem(
+                        selected = screen == destination,
+                        onClick = { screenOrdinal = destination.ordinal },
+                        label = { Text(tr(destination.label)) },
+                        icon = {
                             Box {
-                                Icon(destination.icon(), contentDescription = null, tint = primary)
-                                // Workspace-health mark: any blocked task puts the red ❗ on the Tasks
-                                // tab so startup breakage is visible without opening anything.
-                                val navAlert = (destination == RuleDeckScreen.Tasks && brokenTaskIds.isNotEmpty()) ||
-                                    (destination == RuleDeckScreen.Profiles && brokenProfileIds.isNotEmpty())
-                                if (navAlert) {
-                                    HealthAlertIcon(
-                                        Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-5).dp),
-                                        size = 13.dp,
-                                    )
+                                Icon(destination.icon(), contentDescription = null)
+                                if ((destination == RuleDeckScreen.Tasks && brokenTaskIds.isNotEmpty()) ||
+                                    (destination == RuleDeckScreen.Profiles && brokenProfileIds.isNotEmpty())) {
+                                    HealthAlertIcon(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-5).dp), size = 13.dp)
                                 }
                             }
-                            Text(
-                                tr(destination.label),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = primary,
-                                maxLines = 1,
-                            )
-                        }
-                    }
+                        },
+                    )
                 }
+                NavigationBarItem(
+                    selected = screen !in primaryNavigationScreens,
+                    onClick = { showMoreDestinations = true },
+                    icon = { Icon(Icons.Filled.GridView, contentDescription = null) },
+                    label = { Text(stringResource(R.string.nav_more)) },
+                )
             }
         },
     ) { innerPadding ->
@@ -1743,11 +1739,8 @@ internal fun StatusPill(
 ) {
     Surface(
         modifier = modifier,
-        // The quiet-panel ground of the scheme (was a white wash, and before that the accent at low
-        // alpha → olive over black); the accent stays as the border + text.
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, color.copy(alpha = 0.34f)),
+        color = color.copy(alpha = 0.10f),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Text(
             text = label,

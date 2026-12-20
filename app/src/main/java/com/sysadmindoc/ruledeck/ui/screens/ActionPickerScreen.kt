@@ -1,8 +1,10 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,9 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.Bedtime
@@ -22,6 +26,7 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.DataObject
@@ -40,20 +45,19 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.sysadmindoc.ruledeck.i18n.tr
-import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.sysadmindoc.ruledeck.ui.components.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -64,16 +68,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.sysadmindoc.ruledeck.R
 import com.sysadmindoc.ruledeck.core.actions.ActionMetadata
 import com.sysadmindoc.ruledeck.core.actions.ActionMetadataRegistry
 import com.sysadmindoc.ruledeck.core.capabilities.ActionCapability
 import com.sysadmindoc.ruledeck.core.capabilities.ActionCapabilityRegistry
 import com.sysadmindoc.ruledeck.core.capabilities.CapabilityLevel
 import com.sysadmindoc.ruledeck.core.capabilities.CapabilityState
+import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.ui.components.Button
 import com.sysadmindoc.ruledeck.ui.components.IconRole
 import com.sysadmindoc.ruledeck.ui.components.RoleIcon
 import com.sysadmindoc.ruledeck.ui.theme.UiRole
@@ -112,6 +125,50 @@ internal fun actionCategoryIcon(category: String): Pair<ImageVector, IconRole> =
     "Text" -> Icons.Filled.TextFields to IconRole.WRITE
     "Variable" -> Icons.Filled.DataObject to IconRole.WRITE
     else -> Icons.Filled.Bolt to IconRole.VIEW
+}
+
+@Composable
+internal fun ActionSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    label: String,
+    hint: String? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+) {
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        label = { Text(label) },
+        placeholder = hint?.let { { Text(it) } },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        trailingIcon = if (query.isEmpty()) null else {
+            {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_picker_clear_search))
+                }
+            }
+        },
+        shape = CircleShape,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = containerColor,
+            unfocusedContainerColor = containerColor,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+        ),
+    )
+}
+
+@Composable
+internal fun ActionCategoryBadge(category: String) {
+    val (icon, role) = actionCategoryIcon(category)
+    Box(
+        modifier = Modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        RoleIcon(icon, role, Modifier.size(24.dp))
+    }
 }
 
 /**
@@ -169,24 +226,33 @@ fun AdvancedActionPickerScreen(
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(innerPadding),
-            contentPadding = PaddingValues(bottom = 24.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item(key = "search") {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text(tr("Search actions")) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                )
+                ActionSearchField(query, { query = it }, tr("Search actions"))
+            }
+            if (filteredGroups.isEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.action_picker_no_results),
+                        modifier = Modifier.padding(16.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             filteredGroups.forEach { (category, actions) ->
                 // While searching, force categories open so matches are visible.
                 val categoryExpanded = query.isNotBlank() || expandedCategories[category] == true
                 item(key = "cat-$category") {
-                    CategoryHeaderRow(category, actions.size, categoryExpanded) {
-                        expandedCategories[category] = !categoryExpanded
-                    }
+                    ActionCategoryHeader(
+                        category = category,
+                        count = actions.size,
+                        expanded = categoryExpanded,
+                        onToggle = if (query.isNotBlank()) null else {
+                            { expandedCategories[category] = !categoryExpanded }
+                        },
+                    )
                 }
                 if (categoryExpanded) {
                     items(actions, key = { it.id }) { metadata ->
@@ -205,29 +271,59 @@ fun AdvancedActionPickerScreen(
 }
 
 @Composable
-private fun CategoryHeaderRow(category: String, count: Int, expanded: Boolean, onToggle: () -> Unit) {
-    val (categoryIcon, categoryRole) = actionCategoryIcon(category)
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onToggle)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+internal fun ActionCategoryHeader(
+    category: String,
+    count: Int,
+    expanded: Boolean = true,
+    onToggle: (() -> Unit)? = null,
+) {
+    val colors = MaterialTheme.colorScheme
+    // Search results and the dialog group actions under static headings, not folding controls.
+    val header = if (onToggle == null) {
+        Modifier.padding(vertical = 4.dp)
+    } else {
+        Modifier.clip(MaterialTheme.shapes.large)
+            .background(if (expanded) colors.secondaryContainer else colors.surfaceContainerLow)
+            .disclosure(expanded, onToggle)
+            .padding(12.dp)
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().semantics { heading() }.then(header),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        ActionCategoryBadge(category)
+        Text(
+            tr(category),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            color = if (onToggle != null && expanded) colors.onSecondaryContainer else colors.onSurface,
+        )
+        Text(
+            "$count",
+            modifier = Modifier.background(colors.surfaceContainerHighest, CircleShape)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.onSurfaceVariant,
+        )
+        if (onToggle != null) {
             Icon(
                 if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = if (expanded) colors.onSecondaryContainer else colors.onSurfaceVariant,
             )
-            RoleIcon(categoryIcon, categoryRole, Modifier.size(22.dp))
-            Text(tr(category), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Text("$count", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        // The line under a category heading is the group divider of this list.
-        HorizontalDivider(color = role(UiRole.LIST_DIVIDER))
     }
+}
+
+@Composable
+private fun Modifier.disclosure(expanded: Boolean, onToggle: () -> Unit): Modifier {
+    val state = stringResource(if (expanded) R.string.a11y_expanded else R.string.a11y_collapsed)
+    return semantics { stateDescription = state }.clickable(
+        role = Role.Button,
+        onClickLabel = stringResource(if (expanded) R.string.action_collapse else R.string.action_expand),
+        onClick = onToggle,
+    )
 }
 
 @Composable
@@ -243,60 +339,73 @@ private fun ActionAccordionItem(
     val context = LocalContext.current
     val met = if (metadata.id == "shell.run") CapabilityState.shizukuItself(context, live = false) else CapabilityState.isMet(capability.requirement, context)
     val effectiveLevel = if (met) CapabilityLevel.Supported else capability.level
-    val (categoryIcon, categoryRole) = actionCategoryIcon(metadata.category)
-    Column(Modifier.fillMaxWidth()) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(if (expanded) colors.surfaceContainerHigh else colors.surfaceContainerLow),
+    ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onToggle)
-                .padding(start = 36.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+            modifier = Modifier.fillMaxWidth().disclosure(expanded, onToggle).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text(
+                tr(metadata.name),
+                modifier = Modifier.weight(1f),
+                style = if (expanded) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                color = colors.onSurface,
             )
-            RoleIcon(categoryIcon, categoryRole, Modifier.size(20.dp))
-            Text(tr(metadata.name), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (effectiveLevel != CapabilityLevel.Supported) {
                 Text(
                     if (effectiveLevel == CapabilityLevel.Unsupported) tr("Unsupported") else tr("Setup"),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = role(UiRole.WARNING),
                 )
             }
+            Icon(
+                if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = null,
+                tint = if (expanded) colors.primary else colors.onSurfaceVariant,
+            )
         }
         if (expanded) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 96.dp, end = 16.dp, bottom = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(tr(metadata.description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr(metadata.description), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
                 CapabilityNote(capability, actionType = metadata.id)
                 if (metadata.fields.isNotEmpty()) {
-                    Text(tr("Fields"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    metadata.fields.forEach { field ->
-                        Text(
-                            buildString {
-                                append("• ").append(tr(field.label))
-                                append(" (").append(field.fieldType.name.lowercase()).append(")")
-                                if (field.required) append(" — ").append(tr("required"))
-                                field.hint?.let { append(" — ").append(tr(it)) }
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = colors.surfaceContainerLow,
+                        shape = MaterialTheme.shapes.medium,
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(tr("Fields"), style = MaterialTheme.typography.titleSmall, color = colors.primary)
+                            metadata.fields.forEach { field ->
+                                Column {
+                                    Text(tr(field.label), style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        buildString {
+                                            append(field.fieldType.name.lowercase())
+                                            if (field.required) append(" · ").append(tr("required"))
+                                            field.hint?.let { append(" · ").append(tr(it)) }
+                                        },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
-                OutlinedButton(onClick = onAdd, enabled = capability.canAdd) {
-                    Text(tr("Add to task"))
+                Button(onClick = onAdd, enabled = capability.canAdd, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(tr("Add to task"), modifier = Modifier.padding(start = 8.dp))
                 }
             }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }

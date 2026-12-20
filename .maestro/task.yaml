@@ -7,10 +7,18 @@ name: Create a task, run it and verify its saved result in both themes
     clearState: true
     permissions:
       all: deny
+- assertVisible: Set up RuleDeck
+- takeScreenshot: setup
 - tapOn: 'Later .* keep as a notification'
 - assertVisible: RuleDeck
 - assertVisible: Build your first automation
 - takeScreenshot: 00-workspace
+- tapOn: More
+- assertVisible: Setup
+- assertVisible: Projects
+- takeScreenshot: destinations
+- tapOn: Projects
+- assertVisible: '.*0 projects.*'
 - tapOn: Tasks
 - assertVisible: No tasks yet
 - takeScreenshot: 01-empty-tasks
@@ -19,6 +27,9 @@ name: Create a task, run it and verify its saved result in both themes
 - inputText: Set focus status
 - hideKeyboard
 - takeScreenshot: 02-create-task
+- tapOn: Shortcut icon
+- assertVisible: Icon pack
+- back
 - tapOn: Save
 - tapOn: Set focus status
 - tapOn: Add action
@@ -41,6 +52,11 @@ name: Create a task, run it and verify its saved result in both themes
 - assertVisible: Set Variable
 - assertVisible: FOCUSSTATUS
 - takeScreenshot: 05-task-light
+- tapOn: Task menu
+- assertVisible: Task icon
+- assertVisible: Delete task
+- takeScreenshot: task-menu
+- back
 - tapOn: Variables
 - assertVisible: Search variables
 - assertNotVisible: '%FOCUSSTATUS'

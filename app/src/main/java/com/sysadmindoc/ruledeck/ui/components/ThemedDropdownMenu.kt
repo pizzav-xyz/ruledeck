@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -28,10 +27,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuItemColors
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,15 +42,6 @@ import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
 import com.sysadmindoc.ruledeck.ui.theme.UiRole
 import com.sysadmindoc.ruledeck.ui.theme.role
 
-// Menus of the black-yellow theme (settled 2026-11-15 in the FairEmail chat): a menu must show at a
-// glance which lines can be pressed, so every action row is an outlined pill as wide as the menu,
-// with its icon inside at the left, coloured by what the row does. A menu is read by colour before
-// it is read by word. Toggle rows stay plain and carry the outlined switch; a list of pure choices
-// stays a plain list.
-//
-// [ThemedDropdownMenu] and [DropdownMenuItem] are drop-ins for Material's: a call site keeps its
-// arguments and changes its import, and says what its row does with [icon], [role], [opens],
-// [destructive] and [checked].
 
 /** What a row does — which decides the colour of its icon. Each is a settable role (UiRoles.kt). */
 enum class IconRole(internal val role: UiRole) {
@@ -88,7 +77,6 @@ fun RoleIcon(icon: ImageVector, role: IconRole, modifier: Modifier = Modifier, c
     Icon(icon, contentDescription, modifier, tint = iconColor(role))
 }
 
-private val MENU_PILL = RoundedCornerShape(percent = 50)
 private const val DISABLED_ALPHA = 0.38f
 
 /**
@@ -108,27 +96,13 @@ fun ThemedDropdownMenu(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         containerColor = role(UiRole.MENU_GROUND),
-        border = BorderStroke(1.5.dp, role(UiRole.MENU_FRAME)),
+        shape = MaterialTheme.shapes.large,
+        border = role(UiRole.MENU_FRAME).takeIf { it.alpha > 0f }?.let { BorderStroke(1.dp, it) },
         content = content,
     )
 }
 
-/**
- * One row of a menu.
- *
- * - An **action row** (the default) is a full-width outlined pill, 1.25 dp, its icon inside at the
- *   left. [opens] adds a › for a row that opens a screen, a dialog, a picker or a submenu;
- *   [destructive] lends the Delete role to frame, icon and label; a row that is not [enabled] is
- *   dimmed to 38 %.
- * - A **toggle row** ([checked] not null) is plain, 36 dp tall, with the outlined switch at the
- *   right. [onClick] flips it.
- * - A **choice row** ([choice]) is one of a list of pure choices — a sort order, a type, a weight:
- *   plain, with whatever [leadingIcon] marks the chosen one.
- *
- * [icon] and [role] say what the row does; an existing [leadingIcon] is drawn in the same place and
- * takes the role's colour. Same leading parameters as Material's `DropdownMenuItem`; [colors],
- * [contentPadding] and [interactionSource] are accepted and ignored.
- */
+/** Standard menu actions, single-choice lists and switch rows share the workspace icon roles. */
 @Composable
 fun DropdownMenuItem(
     text: @Composable () -> Unit,
@@ -137,9 +111,9 @@ fun DropdownMenuItem(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
-    @Suppress("UNUSED_PARAMETER") colors: MenuItemColors? = null,
-    @Suppress("UNUSED_PARAMETER") contentPadding: PaddingValues? = null,
-    @Suppress("UNUSED_PARAMETER") interactionSource: MutableInteractionSource? = null,
+    colors: MenuItemColors? = null,
+    contentPadding: PaddingValues? = null,
+    interactionSource: MutableInteractionSource? = null,
     icon: ImageVector? = null,
     role: IconRole = IconRole.VIEW,
     opens: Boolean = false,
@@ -170,10 +144,9 @@ fun DropdownMenuItem(
     when {
         checked != null -> Row(
             row
-                .heightIn(min = 36.dp)
+                .heightIn(min = 48.dp)
                 .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = { onClick() })
-                // Lined up with what is inside the pills above: 8 dp to the pill, 14 dp inside it.
-                .padding(start = 22.dp, end = 8.dp),
+                .padding(start = 16.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (lead != null) { lead(); Spacer(Modifier.width(10.dp)) }
@@ -184,7 +157,7 @@ fun DropdownMenuItem(
 
         choice -> Row(
             row
-                .heightIn(min = 40.dp)
+                .heightIn(min = 48.dp)
                 .clickable(enabled = enabled, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -198,40 +171,21 @@ fun DropdownMenuItem(
         }
 
         else -> {
-            val frame = (if (destructive) role(UiRole.DELETE) else role(UiRole.MENU_ROW_FRAME)).shown()
-            Box(row.padding(horizontal = 8.dp, vertical = 3.dp)) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 42.dp)
-                        .clip(MENU_PILL)
-                        .border(1.25.dp, frame, MENU_PILL)
-                        .clickable(
-                            enabled = enabled,
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = ripple(color = frame),
-                            onClick = onClick,
-                        )
-                        .padding(start = 14.dp, end = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (lead != null) { lead(); Spacer(Modifier.width(10.dp)) }
-                    Label(Modifier.weight(1f))
-                    if (trailingIcon != null) {
-                        Spacer(Modifier.width(8.dp))
-                        CompositionLocalProvider(LocalContentColor provides label) { trailingIcon() }
-                    }
-                    if (opens) {
-                        Spacer(Modifier.width(8.dp))
-                        Text("›", color = label, style = LocalTextStyle.current.copy(fontWeight = FontWeight.Bold))
-                    }
-                }
-            }
+            val frame = role(UiRole.MENU_ROW_FRAME)
+            androidx.compose.material3.DropdownMenuItem(
+                text = text,
+                onClick = onClick,
+                modifier = if (frame.alpha == 0f) row else row.border(1.dp, frame, MaterialTheme.shapes.medium),
+                enabled = enabled,
+                leadingIcon = lead,
+                trailingIcon = trailingIcon ?: if (opens) ({ Text("›", style = MaterialTheme.typography.titleLarge) }) else null,
+                colors = colors ?: MenuDefaults.itemColors(textColor = label, trailingIconColor = label),
+                contentPadding = contentPadding ?: PaddingValues(horizontal = 16.dp),
+                interactionSource = interactionSource,
+            )
         }
     }
 }
-
-/** The line between two groups of menu rows: 1 dp, an opaque darker accent, its ends on the pills' edges. */
 @Composable
 fun MenuDivider(modifier: Modifier = Modifier) {
     Box(

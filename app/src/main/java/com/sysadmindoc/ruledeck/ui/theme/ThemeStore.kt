@@ -45,26 +45,26 @@ data class ThemePrefs(
     val uiSectionOrder: String = "",
     val uiSectionsOpen: String = "",
     // ---- Flash / toast (the transient snackbar that reports task results) -----------------------
-    val flashBackground: Int = scheme.surfaceContainerHigh.toArgb(),
-    val flashText: Int = scheme.onSurface.toArgb(),
-    val flashBorder: Int = scheme.primary.toArgb(),
-    val flashBorderWidthDp: Int = 1,             // [0, FLASH_BORDER_WIDTH_MAX]
-    val flashCornerRadiusDp: Int = 12,           // [0, FLASH_CORNER_MAX]
-    val flashTextSizeSp: Int = 16,               // [FLASH_TEXT_MIN, FLASH_TEXT_MAX]
-    val flashFontWeight: Int = 700,              // 100..900 (Bold by default — bigger & heavier)
+    val flashBackground: Int = scheme.inverseSurface.toArgb(),
+    val flashText: Int = scheme.inverseOnSurface.toArgb(),
+    val flashBorder: Int = scheme.inversePrimary.toArgb(),
+    val flashBorderWidthDp: Int = 0,
+    val flashCornerRadiusDp: Int = 16,
+    val flashTextSizeSp: Int = 14,
+    val flashFontWeight: Int = 500,
     // ---- Task list -------------------------------------------------------------------------------
     val taskIconSizeDp: Int = 32,                // size of a task's custom icon on its card [TASK_ICON_MIN, TASK_ICON_MAX]
-    val taskCardGapDp: Int = 6,                  // gap BETWEEN task cards (Tasks tab) [0, TASK_CARD_GAP_MAX]
-    val taskCardVPadDp: Int = 8,                 // vertical padding INSIDE a task pill (Tasks tab) [0, TASK_CARD_VPAD_MAX]
-    val actionRowPadDp: Int = 2,                 // padding INSIDE an action row: label↔args gap + top/bottom [0, ACTION_ROW_PAD_MAX]
-    val actionLabelSizeSp: Int = 13,             // folded action-label text size [ACTION_LABEL_MIN, ACTION_LABEL_MAX]
+    val taskCardGapDp: Int = 12,
+    val taskCardVPadDp: Int = 16,
+    val actionRowPadDp: Int = 8,
+    val actionLabelSizeSp: Int = 16,
     val actionValueSizeSp: Int = 16,             // action name/value (the data) text size [ACTION_VALUE_MIN, ACTION_VALUE_MAX]
     val actionNameColor: Int = scheme.primary.toArgb(),
     val actionValueColor: Int = scheme.onSurface.toArgb(),
     val actionLabelFrameColor: Int = scheme.outlineVariant.toArgb(),
-    val actionLabelFrameWidthDp: Int = 1,        // folded-label frame width; 0 = none [0, BORDER_WIDTH_MAX]
+    val actionLabelFrameWidthDp: Int = 0,
     val actionBorderColor: Int = scheme.outlineVariant.toArgb(),
-    val actionBorderWidthDp: Int = 1,            // action card border width; 0 = none [0, BORDER_WIDTH_MAX]
+    val actionBorderWidthDp: Int = 0,
     val selectionColor: Int = scheme.secondaryContainer.toArgb(),
     val groupHeaderVPadDp: Int = 8,              // vertical padding INSIDE a group header (lists) [0, GROUP_HEADER_VPAD_MAX]
     val groupHeaderColor: Int = scheme.surfaceContainerHigh.toArgb(),

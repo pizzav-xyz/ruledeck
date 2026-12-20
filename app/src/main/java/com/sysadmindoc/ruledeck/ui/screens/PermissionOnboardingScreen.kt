@@ -411,27 +411,15 @@ internal fun PermissionSetupCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = if (item.granted || item.optional) {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f)
-            } else {
-                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.18f)
-            },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
-        border = BorderStroke(
-            1.dp,
-            if (item.granted || item.optional) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.46f) else MaterialTheme.colorScheme.error.copy(alpha = 0.26f),
-        ),
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Surface(
-                    color = stateColor.copy(alpha = 0.14f),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(
-                        1.dp,
-                        stateColor.copy(alpha = 0.28f),
-                    ),
+                    color = stateColor.copy(alpha = 0.10f),
+                    shape = MaterialTheme.shapes.medium,
                 ) {
                     Box(modifier = Modifier.padding(9.dp), contentAlignment = Alignment.Center) {
                         Icon(
@@ -451,22 +439,18 @@ internal fun PermissionSetupCard(
                     }
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(item.title, style = MaterialTheme.typography.titleMedium)
                     Text(
                         stateLabel,
                         style = MaterialTheme.typography.labelMedium,
                         color = stateColor,
                     )
                 }
-                PermissionStatusPill(
-                    stateLabel,
-                    stateColor,
-                )
             }
             Text(item.body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             PermissionRequirement(label = if (item.optional) stringResource(R.string.setup_optional_requirement, item.requiredFor) else item.requiredFor)
             if (!item.granted && item.action !is PermissionAction.None) {
-                Button(onClick = onRunAction, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                OutlinedButton(onClick = onRunAction, modifier = Modifier.align(Alignment.End)) {
                     Text(item.actionLabel)
                 }
             } else if (item.granted && item.action !is PermissionAction.None) {
@@ -513,9 +497,8 @@ private fun PermissionStatusPill(label: String, color: Color) {
 @Composable
 private fun PermissionRequirement(label: String) {
     Surface(
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium,
     ) {
         Text(
             label,

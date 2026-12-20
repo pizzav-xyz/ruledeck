@@ -2,7 +2,7 @@ package com.sysadmindoc.ruledeck.ui.components
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
@@ -49,13 +49,12 @@ fun TabActionsFab(actions: List<TabAction>) {
     if (actions.isEmpty()) return
     var open by remember { mutableStateOf(false) }
     Box {
+        val ring = role(UiRole.FAB_RING)
         FloatingActionButton(
             onClick = { open = true },
-            // Outlined like every other button: a ring, the glyph, and the ground showing through.
             containerColor = role(UiRole.FAB_GROUND),
             contentColor = role(UiRole.FAB_GLYPH),
-            shape = CircleShape,
-            modifier = Modifier.border(2.dp, role(UiRole.FAB_RING), CircleShape),
+            modifier = if (ring.alpha == 0f) Modifier else Modifier.border(1.dp, ring, FloatingActionButtonDefaults.shape),
         ) {
             Icon(Icons.Filled.Add, contentDescription = tr("Add / import / export"))
         }

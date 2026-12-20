@@ -2,7 +2,6 @@ package com.sysadmindoc.ruledeck.ui.screens
 
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,20 +12,18 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import com.sysadmindoc.ruledeck.ui.components.AlertDialog
 import com.sysadmindoc.ruledeck.ui.components.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.sysadmindoc.ruledeck.ui.components.TextButton
@@ -84,7 +81,6 @@ import android.os.Environment
 import android.provider.DocumentsContract
 import com.sysadmindoc.ruledeck.ui.components.DropdownMenuItem
 import com.sysadmindoc.ruledeck.ui.components.IconRole
-import com.sysadmindoc.ruledeck.ui.components.RoleIcon
 import com.sysadmindoc.ruledeck.ui.components.dialogFrame
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -101,7 +97,7 @@ import androidx.compose.ui.window.Dialog
  * covers the display name, the description and the stable action id, so `file.read` finds the action
  * as readily as "Read file" does.
  */
-/** The action dialogs take almost the whole page: this share of its width and of its height. */
+/** Use the available width on foldables. Only the catalogue needs a fixed viewport height. */
 private const val PAGE_DIALOG_WIDTH = 0.96f
 private const val PAGE_DIALOG_HEIGHT = 0.94f
 
@@ -144,22 +140,12 @@ internal fun ActionPickerDialog(
         title = { Text(stringResource(R.string.dialog_add_action)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.action_picker_search_label)) },
-                    placeholder = { Text(stringResource(R.string.action_picker_search_hint)) },
-                    trailingIcon = if (query.isNotEmpty()) {
-                        {
-                            TextButton(onClick = { query = "" }) {
-                                Text(stringResource(R.string.action_picker_clear_search))
-                            }
-                        }
-                    } else {
-                        null
-                    },
-                    singleLine = true,
+                ActionSearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    label = stringResource(R.string.action_picker_search_label),
+                    hint = stringResource(R.string.action_picker_search_hint),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                 )
                 if (actionGroups.isEmpty()) {
                     Text(
@@ -174,12 +160,7 @@ internal fun ActionPickerDialog(
                     ) {
                         actionGroups.forEach { (category, actions) ->
                             item(key = "category-$category") {
-                                Text(
-                                    tr(category),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(top = 4.dp),
-                                )
+                                ActionCategoryHeader(category, actions.size)
                             }
                             items(actions, key = { it.id }) { metadata ->
                                 val capability = ActionCapabilityRegistry.get(metadata.id)
@@ -188,48 +169,27 @@ internal fun ActionPickerDialog(
                                     enabled = capability.canAdd,
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                                     ),
-                                    // In every static scheme surfaceVariant IS the dialog's own
-                                    // container colour, so compositing it over itself at any alpha
-                                    // yields the same colour: the enabled/disabled distinction the
-                                    // two alphas were meant to draw was mathematically zero.
-                                    border = BorderStroke(
-                                        width = 1.dp,
-                                        color = if (capability.canAdd) {
-                                            MaterialTheme.colorScheme.outline
-                                        } else {
-                                            MaterialTheme.colorScheme.outlineVariant
-                                        },
-                                    ),
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = MaterialTheme.shapes.large,
                                 ) {
-                                    // The category's icon in its role colour leads the row; name,
-                                    // description and reason share the one label edge after it.
-                                    val (categoryIcon, categoryRole) = actionCategoryIcon(category)
-                                    Row(
-                                        Modifier.padding(12.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm),
-                                    ) {
-                                        RoleIcon(categoryIcon, categoryRole, Modifier.size(20.dp))
-                                        Column(verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.xs)) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm),
-                                            ) {
-                                                Text(tr(metadata.name), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                                                if (capability.level != CapabilityLevel.Supported) {
-                                                    StatusPill(
-                                                        if (capability.level == CapabilityLevel.Unsupported) stringResource(R.string.label_unsupported) else stringResource(R.string.label_setup),
-                                                        if (capability.level == CapabilityLevel.Unsupported) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                                                    )
-                                                }
-                                            }
-                                            Text(tr(metadata.description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            Text(tr(metadata.name), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                                             if (capability.level != CapabilityLevel.Supported) {
-                                                Text(tr(capability.reason), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                                                StatusPill(
+                                                    if (capability.level == CapabilityLevel.Unsupported) stringResource(R.string.label_unsupported) else stringResource(R.string.label_setup),
+                                                    if (capability.level == CapabilityLevel.Unsupported) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                                )
                                             }
+                                        }
+                                        Text(tr(metadata.description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        if (capability.level != CapabilityLevel.Supported) {
+                                            Text(tr(capability.reason), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                                         }
                                     }
                                 }
@@ -240,7 +200,7 @@ internal fun ActionPickerDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }
 
@@ -392,21 +352,12 @@ internal fun ActionConfigDialog(
     }
 
     AlertDialog(
-        // Almost the whole page, in width and height (白い熊, 2026-11-24: "so we can show the max text
-        // everywhere"). The platform's default dialog width is switched off below — on the unfolded
-        // Mate XT it kept the editor at two thirds of the screen whatever this modifier asked for.
-        // The edge is the dialog frame role, drawn by the app's AlertDialog.
-        //
-        // The keyboard: this dialog fills the page, so a keyboard that merely slides over the window
-        // covers its lower half, and a text box down there cannot be seen while typing (白い熊,
-        // 2026-12-11: “It makes editing bottom text impossible.”). The window therefore takes its
-        // insets itself (decorFitsSystemWindows = false below) and the dialog is laid out in what is
-        // left above the keyboard and inside the system bars — it shrinks when the keyboard opens,
-        // and the list scrolls the cursor into the part that remains.
+        // Let short forms wrap their content. Safe drawing insets constrain the scrolling form
+        // above the keyboard while the title and actions stay in reach.
         modifier = Modifier
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .fillMaxWidth(PAGE_DIALOG_WIDTH)
-            .fillMaxHeight(PAGE_DIALOG_HEIGHT),
+            .padding(vertical = 12.dp),
         onDismissRequest = onDismiss,
         // Back and Cancel still dismiss in one tap; only a stray tap on the scrim is refused.
         // These forms carry many fields, and discarding them has no undo because nothing was
@@ -416,41 +367,47 @@ internal fun ActionConfigDialog(
             usePlatformDefaultWidth = false,
             decorFitsSystemWindows = false,
         ),
-        title = { Text(tr(state.metadata.name)) },
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ActionCategoryBadge(state.metadata.category)
+                Text(tr(state.metadata.name))
+            }
+        },
         text = {
             LazyColumn(
-                modifier = Modifier.fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md),
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.lg),
             ) {
                 item {
-                    Text(tr(state.metadata.description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr(state.metadata.description), style = MaterialTheme.typography.bodyLarge)
                     if (capability.level != CapabilityLevel.Supported) {
                         Spacer(Modifier.height(8.dp))
                         Surface(
                             color = if (capability.level == CapabilityLevel.Unsupported) {
-                                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
+                                MaterialTheme.colorScheme.errorContainer
                             } else {
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                MaterialTheme.colorScheme.primaryContainer
                             },
-                            shape = RoundedCornerShape(DesignSystem.Radii.lg),
+                            shape = MaterialTheme.shapes.medium,
                         ) {
                             Text(
                                 tr(capability.reason),
                                 modifier = Modifier.padding(12.dp),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.bodyMedium,
                             )
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(
+                }
+                item {
+                    TextField(
                         value = label,
                         onValueChange = { label = it },
                         label = { Text(stringResource(R.string.action_label_field)) },
                         supportingText = { Text(stringResource(R.string.action_label_hint)) },
-                        // Labels are frequently multi-line (bilingual notes) — a single line hid the rest and
-                        // made them uneditable. Grow with the text; there's plenty of dialog height.
-                        minLines = 3,
+                        // Keep short labels compact, but let bilingual notes grow as they are typed.
                         maxLines = 12,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -518,7 +475,7 @@ internal fun ActionConfigDialog(
                 Text(stringResource(R.string.action_save))
             }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -548,7 +505,7 @@ private fun RunTaskParametersSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm),
             ) {
-                OutlinedTextField(
+                TextField(
                     value = name,
                     onValueChange = { newName ->
                         onChange(params.toMutableList().also { it[index] = newName to it[index].second })
@@ -557,7 +514,7 @@ private fun RunTaskParametersSection(
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
-                OutlinedTextField(
+                TextField(
                     value = value,
                     onValueChange = { newValue ->
                         onChange(params.toMutableList().also { it[index] = it[index].first to newValue })
@@ -594,9 +551,8 @@ internal fun ActionFieldInput(
             var infoOpen by remember(field.key) { mutableStateOf(false) }
             val stateDescriptionLabel = if (checked) stringResource(R.string.label_on) else stringResource(R.string.label_off)
             Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-                shape = RoundedCornerShape(DesignSystem.Radii.lg),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .fillMaxWidth()
                     .toggleable(
@@ -608,42 +564,42 @@ internal fun ActionFieldInput(
                         stateDescription = stateDescriptionLabel
                     },
             ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(label, style = MaterialTheme.typography.labelLarge)
-                    field.hint?.let {
-                        Text(tr(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (infoOpen) {
-                        field.info.forEach { line ->
-                            Text(
-                                "• " + tr(line),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(top = 4.dp),
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(label, style = MaterialTheme.typography.titleMedium)
+                        field.hint?.let {
+                            Text(tr(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (infoOpen) {
+                                field.info.forEach { line ->
+                                    Text(
+                                        "• " + tr(line),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (field.info.isNotEmpty()) {
+                        // Its own tap target: the row around it toggles the switch.
+                        IconButton(onClick = { infoOpen = !infoOpen }) {
+                            Icon(
+                                Icons.Outlined.Info,
+                                contentDescription = tr("More about this switch"),
+                                tint = MaterialTheme.colorScheme.primary,
                             )
                         }
                     }
+                    ThemedSwitch(checked = checked, onCheckedChange = null)
                 }
-                }
-                if (field.info.isNotEmpty()) {
-                    // Its own tap target: the row around it toggles the switch.
-                    IconButton(onClick = { infoOpen = !infoOpen }) {
-                        Icon(
-                            Icons.Outlined.Info,
-                            contentDescription = tr("More about this switch"),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-                ThemedSwitch(checked = checked, onCheckedChange = null)
             }
         }
-        }
 
-        FieldType.MULTILINE -> OutlinedTextField(
+        FieldType.MULTILINE -> TextField(
             value = value,
             onValueChange = onChange,
             label = { Text(label) },
@@ -653,7 +609,7 @@ internal fun ActionFieldInput(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        FieldType.NUMBER -> OutlinedTextField(
+        FieldType.NUMBER -> TextField(
             value = value,
             onValueChange = { onChange(it.filter { ch -> ch.isDigit() || ch == '-' || ch == '.' }) },
             label = { Text(label) },
@@ -709,7 +665,7 @@ internal fun ActionFieldInput(
                 OutlinedButton(onClick = { editing = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (value.isBlank()) tr("Design layout (visual editor)") else tr("Edit layout visually"))
                 }
-                OutlinedTextField(
+                TextField(
                     value = value,
                     onValueChange = onChange,
                     label = { Text(tr("Layout JSON (advanced)")) },
@@ -740,7 +696,7 @@ internal fun ActionFieldInput(
         FieldType.DROPDOWN -> {
             var expanded by remember { mutableStateOf(false) }
             Box(Modifier.fillMaxWidth()) {
-                OutlinedTextField(
+                TextField(
                     value = value,
                     onValueChange = onChange,
                     label = { Text(label) },
@@ -768,7 +724,7 @@ internal fun ActionFieldInput(
         // Editable text (a package name or %var) plus an installed-apps picker that fills it.
         FieldType.APP_PACKAGE -> {
             var showPicker by remember { mutableStateOf(false) }
-            OutlinedTextField(
+            TextField(
                 value = value,
                 onValueChange = onChange,
                 label = { Text(label) },
@@ -790,7 +746,7 @@ internal fun ActionFieldInput(
             }
         }
 
-        FieldType.TEXT -> OutlinedTextField(
+        FieldType.TEXT -> TextField(
             value = value,
             onValueChange = onChange,
             label = { Text(label) },

@@ -65,6 +65,10 @@ import com.sysadmindoc.ruledeck.ui.components.DropdownMenuItem
 import com.sysadmindoc.ruledeck.ui.components.IconRole
 import com.sysadmindoc.ruledeck.ui.components.MenuDivider
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -423,11 +427,8 @@ internal fun ProfilesScreen(
                     state = dragListState,
                     modifier = Modifier.fillMaxSize().weight(1f).groupDragViewport(dragState),
                     // Reserve clearance for the bottom-right "+" FAB so the last row is never hidden under it.
-                    // Narrow (folded cover): shrink the side gutters — width is precious there.
                     contentPadding = PaddingValues(
-                        start = if (isNarrowScreen()) 6.dp else 16.dp,
-                        end = if (isNarrowScreen()) 6.dp else 16.dp,
-                        top = 4.dp, bottom = 88.dp,
+                        start = 16.dp, end = 16.dp, top = 4.dp, bottom = 88.dp,
                     ),
                     verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md),
                 ) {
@@ -435,21 +436,7 @@ internal fun ProfilesScreen(
                         item { StorageDecodeWarningCard(storageDecodeIssues) }
                     }
                     item {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = profileSearchQuery,
-                            onValueChange = { profileSearchQuery = it },
-                            modifier = Modifier.weight(1f),
-                            placeholder = { Text(stringResource(R.string.workspace_search_profiles)) },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.variables_search_label)) },
-                            trailingIcon = if (profileSearchQuery.isNotEmpty()) {
-                                { IconButton(onClick = { profileSearchQuery = "" }) { Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.variables_search_clear)) } }
-                            } else null,
-                            singleLine = true,
-                            shape = RoundedCornerShape(DesignSystem.Radii.lg),
-                        )
-                        LibrarySortButton(sort)
-                        }
+                        LibrarySearch(profileSearchQuery, { profileSearchQuery = it }, stringResource(R.string.workspace_search_profiles), sort)
                     }
                     if (sort.order != LibrarySortOrder.Default) item { LibrarySortNotice(sort.order) }
                     if (stringGroups.isNotEmpty()) {
@@ -733,18 +720,13 @@ private fun ProfileCard(
             .fillMaxWidth()
             .animateContentSize(),
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (profile.enabled) 0.72f else 0.46f),
-        ),
-        border = BorderStroke(
-            if (selected) 2.dp else 1.dp,
-            when {
-                selected -> MaterialTheme.colorScheme.primary
-                profile.enabled -> MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
-                else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f)
+            containerColor = when {
+                selected -> MaterialTheme.colorScheme.secondaryContainer
+                profile.enabled -> MaterialTheme.colorScheme.surfaceContainerHigh
+                else -> MaterialTheme.colorScheme.surfaceContainerLow
             },
         ),
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.extraLarge,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md)) {
             Row(
@@ -980,33 +962,14 @@ internal fun TasksScreen(
                 state = dragListState,
                 modifier = Modifier.fillMaxSize().weight(1f).groupDragViewport(dragState),
                 // Reserve clearance for the bottom-right "+" FAB so the last row is never hidden under it.
-                // Narrow (folded cover): shrink the side gutters — width is precious there.
-                contentPadding = PaddingValues(
-                    start = if (isNarrowScreen()) 6.dp else 16.dp,
-                    end = if (isNarrowScreen()) 6.dp else 16.dp,
-                    top = 4.dp, bottom = 88.dp,
-                ),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(themePrefs.taskCardGapDp.dp),
             ) {
                 if (storageDecodeIssues.isNotEmpty()) {
                     item { StorageDecodeWarningCard(storageDecodeIssues) }
                 }
                 item {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = taskSearchQuery,
-                        onValueChange = { taskSearchQuery = it },
-                        modifier = Modifier.weight(1f),
-                        placeholder = { Text(stringResource(R.string.workspace_search_tasks)) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.run_log_search_label)) },
-                        trailingIcon = if (taskSearchQuery.isNotEmpty()) {
-                            { IconButton(onClick = { taskSearchQuery = "" }) { Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.variables_search_clear)) } }
-                        } else null,
-                        singleLine = true,
-                        shape = RoundedCornerShape(DesignSystem.Radii.lg),
-                    )
-                    LibrarySortButton(sort)
-                    }
+                    LibrarySearch(taskSearchQuery, { taskSearchQuery = it }, stringResource(R.string.workspace_search_tasks), sort)
                 }
                 if (sort.order != LibrarySortOrder.Default) item { LibrarySortNotice(sort.order) }
                 if (filteredTasks.isEmpty()) {
@@ -1106,6 +1069,33 @@ object TaskClipboard {
 }
 
 @Composable
+private fun LibrarySearch(query: String, onChange: (String) -> Unit, label: String, sort: LibrarySortControl) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextField(
+            value = query,
+            onValueChange = onChange,
+            modifier = Modifier.weight(1f),
+            placeholder = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            trailingIcon = if (query.isEmpty()) null else {
+                { IconButton(onClick = { onChange("") }) {
+                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.variables_search_clear))
+                } }
+            },
+            singleLine = true,
+            shape = CircleShape,
+            colors = TextFieldDefaults.colors(
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ),
+        )
+        LibrarySortButton(sort)
+    }
+}
+
+@Composable
 private fun TaskCard(
     task: Task,
     broken: Boolean,
@@ -1153,18 +1143,13 @@ private fun TaskCard(
             .fillMaxWidth()
             .animateContentSize(),
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) Color(themePrefs.selectionColor)
-            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+            containerColor = if (selected) Color(themePrefs.selectionColor) else MaterialTheme.colorScheme.surfaceContainer,
         ),
-        border = BorderStroke(
-            if (selected) 2.dp else 1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.52f),
-        ),
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.extraLarge,
     ) {
         Column(
             Modifier.padding(
-                horizontal = if (isNarrowScreen()) 10.dp else 16.dp,   // narrow: keep the content wide
+                horizontal = 16.dp,
                 vertical = themePrefs.taskCardVPadDp.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md),
@@ -1182,61 +1167,16 @@ private fun TaskCard(
                     SelectionCheck(selected)
                     Spacer(Modifier.width(8.dp))
                 } else {
-                    // Run sits on the LEFT, CENTERED in the leading gutter so it has equal whitespace on both
-                    // sides (白い熊): a 32dp box centers the icon at card-pad + 16dp, then a 16dp spacer keeps
-                    // the app icon at its original indent.
-                    Box(
-                        modifier = Modifier
-                            .size(width = 32.dp, height = 36.dp)
-                            .clickable(enabled = !runBusy, onClick = onRun),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            Icons.Filled.PlayArrow,
-                            contentDescription = stringResource(R.string.action_run),
-                            tint = if (runBusy) {
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                        )
+                    FilledIconButton(onClick = onRun, enabled = !runBusy, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.action_run), modifier = Modifier.size(28.dp))
                     }
-                    Spacer(Modifier.width(16.dp))
-                    // Icon size honours the UI "task icon size" setting (was hardcoded 28dp — the rebase
-                    // left the slider wired to nothing; 白い熊 regression audit).
-                    val taskIconDp = themePrefs.taskIconSizeDp.dp
+                    Spacer(Modifier.width(12.dp))
                     if (listIcon != null) {
                         Image(
                             bitmap = listIcon.asImageBitmap(),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(taskIconDp)
-                                .clip(RoundedCornerShape(6.dp))
-                                .clickable { onPickIcon() },
+                            contentDescription = tr("Change task icon"),
+                            modifier = Modifier.size(themePrefs.taskIconSizeDp.dp).clip(MaterialTheme.shapes.small).clickable(onClick = onPickIcon),
                         )
-                        Spacer(Modifier.width(8.dp))
-                    } else {
-                        // No icon yet → a tappable "add icon" affordance (thin outline + small +).
-                        Box(
-                            modifier = Modifier
-                                // Empty "add icon" affordance stays compact + fixed so an icon-less task honours
-                                // the card padding — the icon-SIZE slider sizes ACTUAL icons, not this placeholder
-                                // (白い熊: a large icon size was inflating every icon-less card to a giant box).
-                                .size(28.dp)
-                                .clip(RoundedCornerShape(6.dp))
-                                // Subdued: the empty placeholder's border + "+" are more transparent than the
-                                // card's own border, so an icon-less task's affordance recedes (白い熊).
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f), RoundedCornerShape(6.dp))
-                                .clickable { onPickIcon() },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                Icons.Filled.Add,
-                                contentDescription = tr("Add task icon"),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
                         Spacer(Modifier.width(8.dp))
                     }
                 }
@@ -1246,7 +1186,7 @@ private fun TaskCard(
                         if (rememberRunningTasks().runs(task.id)) RunningPill()
                         Text(
                             task.name,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             // Open, the card shows the task WHOLE, name included — a `-- [672][37]`
                             // suffix is how these names are told apart and it is the end that an
                             // ellipsis eats first. Closed, the row stays one line: 362 of them in a
@@ -1259,16 +1199,12 @@ private fun TaskCard(
                         )
                         if (!task.enabled) StatusPill(tr("OFF"), MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    // Collapsed: just the task name. Expanded: the priority / collision line.
-                    if (expanded) {
-                        Text(
-                            text = stringResource(R.string.workspace_task_priority, task.priority, task.collisionMode.name.lowercase().replace('_', ' ')),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    Text(
+                        text = if (expanded) stringResource(R.string.workspace_task_priority, task.priority, task.collisionMode.name.lowercase().replace('_', ' '))
+                            else pluralStringResource(R.plurals.label_action_count, task.actions.size, task.actions.size),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 if (!selectionActive) {
                     Box {
@@ -1290,6 +1226,17 @@ private fun TaskCard(
                                 role = IconRole.WRITE,
                                 opens = true,
                             )
+                            DropdownMenuItem(
+                                text = { Text(tr("Task icon")) },
+                                onClick = { taskMenu = false; onPickIcon() },
+                                icon = Icons.Filled.Add,
+                                opens = true,
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_pin)) },
+                                onClick = { taskMenu = false; onPin() },
+                                icon = Icons.Filled.PushPin,
+                            )
                             MenuDivider()
                             // Kept whole, simply not run — by a profile, a widget, `task.run`, a
                             // shortcut or the bridge alike, because the gate is in the one place
@@ -1300,6 +1247,12 @@ private fun TaskCard(
                                 icon = Icons.Filled.PowerSettingsNew,
                                 role = IconRole.CONNECT,
                                 checked = task.enabled,
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.task_delete)) },
+                                onClick = { taskMenu = false; onDelete() },
+                                icon = Icons.Filled.Delete,
+                                destructive = true,
                             )
                         }
                     }
@@ -1321,15 +1274,6 @@ private fun TaskCard(
                 )
             }
             if (expanded) {
-            ItemNoteSection("tasks", task.id.toString())
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm), modifier = Modifier.fillMaxWidth()) {
-                item { StatusPill(pluralStringResource(R.plurals.label_action_count, task.actions.size, task.actions.size), MaterialTheme.colorScheme.primary) }
-                item { StatusPill(stringResource(R.string.label_priority_short, task.priority), MaterialTheme.colorScheme.secondary) }
-                item { StatusPill(task.collisionMode.name.lowercase().replace('_', ' '), MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-            // The inline "Freeze bubble" switch was removed on 2026-09-13. Which apps pop a bubble is
-            // now %Toketsu_Bubbles, published by 凍結融解's 01 settings task and ticked in 泡を選ぶ —
-            // a switch here would write a column nothing reads, which is worse than no switch.
             if (task.actions.isEmpty()) {
                 InlineNotice(
                     title = stringResource(R.string.workspace_task_has_no_actions),
@@ -1402,51 +1346,32 @@ private fun TaskCard(
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = onEdit, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.action_edit))
-                    Spacer(Modifier.width(6.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onEdit, modifier = Modifier.weight(1f), contentPadding = PaddingValues(10.dp)) {
+                    Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.action_edit))
                 }
-                OutlinedButton(onClick = onAddAction, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.task_add_action))
-                    Spacer(Modifier.width(6.dp))
+                Button(onClick = onAddAction, modifier = Modifier.weight(1.4f), contentPadding = PaddingValues(10.dp)) {
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.task_add_action))
                 }
             }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm), modifier = Modifier.fillMaxWidth()) {
-                item {
-                    OutlinedButton(onClick = onPin) {
-                        Icon(Icons.Filled.PushPin, contentDescription = stringResource(R.string.action_pin))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.action_pin))
-                    }
-                }
-                item {
-                    // Whether a shortcut — or any other app — may start this task (ShortcutGate).
-                    val gateContext = LocalContext.current
-                    var mayStart by remember(task.name) {
-                        mutableStateOf(com.sysadmindoc.ruledeck.widget.ShortcutGate.allowed(gateContext, task.name))
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(tr("Shortcuts may start it"), style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.width(8.dp))
-                        ThemedSwitch(
-                            checked = mayStart,
-                            onCheckedChange = {
-                                com.sysadmindoc.ruledeck.widget.ShortcutGate.setAllowed(gateContext, task.name, it)
-                                mayStart = it
-                            },
-                        )
-                    }
-                }
-                item {
-                    TextButton(onClick = onDelete) {
-                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.task_delete))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.task_delete))
-                    }
-                }
+            ItemNoteSection("tasks", task.id.toString())
+            val gateContext = LocalContext.current
+            var mayStart by remember(task.name) {
+                mutableStateOf(com.sysadmindoc.ruledeck.widget.ShortcutGate.allowed(gateContext, task.name))
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Allow shortcuts to run this task"), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                ThemedSwitch(
+                    checked = mayStart,
+                    onCheckedChange = {
+                        com.sysadmindoc.ruledeck.widget.ShortcutGate.setAllowed(gateContext, task.name, it)
+                        mayStart = it
+                    },
+                )
             }
             }
         }
@@ -1498,20 +1423,19 @@ internal fun ActionRow(
     val narrow = isNarrowScreen()
     var editingKey by remember(action) { mutableStateOf<String?>(null) }
     Surface(
-        color = if (selected) Color(themePrefs.selectionColor)
-                else MaterialTheme.colorScheme.surface.copy(alpha = 0.64f),
-        shape = RoundedCornerShape(DesignSystem.Radii.lg),
+        color = if (selected) Color(themePrefs.selectionColor) else MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(
-            if (selected) 2.dp else themePrefs.actionBorderWidthDp.dp,
-            if (selected) MaterialTheme.colorScheme.primary else Color(themePrefs.actionBorderColor),
-        ),
+        border = when {
+            selected -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+            themePrefs.actionBorderWidthDp > 0 -> BorderStroke(themePrefs.actionBorderWidthDp.dp, Color(themePrefs.actionBorderColor))
+            else -> null
+        },
     ) {
         Box {
             Column(
                 // Tap selects (while selecting); long-press selects + opens the clone/copy/cut/paste menu.
-                // Children (label frame, arg values, icon buttons) intercept their own taps. The vertical
-                // padding + the label↔args gap are the settable "Padding inside action rows" (default 2 dp).
+                // Children (label, arg values, icon buttons) intercept their own taps.
                 modifier = Modifier
                     .fillMaxWidth()
                     .combinedClickable(onClick = onTap, onLongClick = onLongPress)
@@ -1521,23 +1445,21 @@ internal fun ActionRow(
                     .padding(horizontal = 12.dp, vertical = themePrefs.actionRowPadDp.dp),
                 verticalArrangement = Arrangement.spacedBy(themePrefs.actionRowPadDp.dp),
             ) {
-                // Header: index · the folded label in a (yellow) rounded frame · edit / delete.
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm)) {
                     if (selectionActive && selected) {
                         Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.label_selected), tint = MaterialTheme.colorScheme.primary)
                     } else {
-                        StatusPill("#${index + 1}", MaterialTheme.colorScheme.secondary)
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                            Text("${index + 1}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                        }
                     }
                     if (!action.enabled) StatusPill(tr("OFF"), MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(
                         Modifier.weight(1f)
                             .clip(RoundedCornerShape(8.dp))
-                            .border(themePrefs.actionLabelFrameWidthDp.dp, Color(themePrefs.actionLabelFrameColor), RoundedCornerShape(8.dp))
-                            // In selection mode a tap toggles this action's selection; otherwise it folds.
-                            // Long-press always (de)selects + opens the clone/copy/cut/paste menu.
-                            // Nothing to fold any more, so a plain tap only selects — and only while
-                            // selecting. Long-press still (de)selects and opens the action menu, which
-                            // is what the frame was reachable for besides the fold.
+                            .then(if (themePrefs.actionLabelFrameWidthDp > 0)
+                                Modifier.border(themePrefs.actionLabelFrameWidthDp.dp, Color(themePrefs.actionLabelFrameColor), RoundedCornerShape(8.dp))
+                                else Modifier)
                             .combinedClickable(
                                 onClick = { if (selectionActive) onTap() },
                                 onLongClick = onLongPress,
@@ -1547,9 +1469,9 @@ internal fun ActionRow(
                     ) {
                         Text(
                             action.label?.takeUnless { it == metadata?.name } ?: metadata?.name?.let { tr(it) } ?: action.type,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.titleMedium,
                             fontSize = themePrefs.actionLabelSizeSp.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -1714,16 +1636,11 @@ private fun RowScope.ArgPill(
     val nameColor = Color(themePrefs.actionNameColor)   // the variable name (settable)
     val valueColor = Color(themePrefs.actionValueColor) // action value (settable)
     val dataSize = themePrefs.actionValueSizeSp.sp
-    val pillColor = role(UiRole.LIST_NOTE)   // the (key) pill — the quieter second-line role
     Text(
         argKey,
-        style = MaterialTheme.typography.labelMedium,
-        color = pillColor,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(pillColor.copy(alpha = 0.14f))
-            .border(1.dp, pillColor.copy(alpha = 0.40f), RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 2.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = role(UiRole.LIST_NOTE),
+        modifier = Modifier.widthIn(min = 60.dp),
     )
     if (editing) {
         var text by remember(value) { mutableStateOf(value) }
@@ -1764,7 +1681,7 @@ private fun RowScope.ArgPill(
             value.ifBlank { "—" },
             style = MaterialTheme.typography.bodyLarge,
             fontSize = dataSize,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             color = if (argKey == "name") nameColor else valueColor,
             // NO LINE CAP AND NO ELLIPSIS, in either layout. A value that does not fit its line wraps
             // onto the next one and the row grows — the row is the only place a task can be READ
