@@ -16,7 +16,7 @@ import android.content.Context
  */
 object TaskShortcutClip {
     const val HEADER = "shiroikuma.jiyusagyoban/task-shortcut/1"
-    const val LABEL = "白い熊 自由作業盤 task shortcut"
+    const val LABEL = "White Bear Automation task shortcut"
 
     fun copy(context: Context, taskNames: List<String>) {
         if (taskNames.isEmpty()) return

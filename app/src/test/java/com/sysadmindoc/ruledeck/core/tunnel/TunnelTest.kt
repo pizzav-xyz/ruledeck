@@ -197,16 +197,11 @@ class TunnelTest {
 
     @Test
     fun theSessionsBoxCountsSessionsNotTheTunnelsOwnLines() {
-        com.sysadmindoc.ruledeck.i18n.Translations.forcedLanguage = "en"
-        try {
-            assertEquals(
-                "::: Sessions  （1）\n`2026-11-28 12:00:01  ssh  30 s`\n`2026-11-28 12:00:00  tunnel up`\n:::",
-                TunnelBox.sessions("2026-11-28 12:00:01  ssh  30 s\n2026-11-28 12:00:00  tunnel up"),
-            )
-            assertEquals("::: Sessions\nNothing came through.\n:::", TunnelBox.sessions(""))
-        } finally {
-            com.sysadmindoc.ruledeck.i18n.Translations.forcedLanguage = null
-        }
+        assertEquals(
+            "::: Sessions  （1）\n`2026-11-28 12:00:01  ssh  30 s`\n`2026-11-28 12:00:00  tunnel up`\n:::",
+            TunnelBox.sessions("2026-11-28 12:00:01  ssh  30 s\n2026-11-28 12:00:00  tunnel up"),
+        )
+        assertEquals("::: Sessions\nNothing came through.\n:::", TunnelBox.sessions(""))
     }
 
     @Test

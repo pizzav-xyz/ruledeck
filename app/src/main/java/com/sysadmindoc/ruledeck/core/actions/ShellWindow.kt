@@ -69,7 +69,7 @@ internal object ShellWindow {
         fun dp(v: Int) = (v * density).toInt()
         val prefs = ThemeStore.state.value
         val accent = prefs.flashBorder
-        val background = Color.BLACK
+        val background = prefs.flashBackground
 
         val heading = TextView(context).apply {
             setTextColor(accent)

@@ -37,11 +37,11 @@ class HuaweiFilesAction : Action {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
         val address = HuaweiSettings.addressFor(ctx.app, args)
-            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch())
         // No directory given: the diagnostics directory chosen on this phone. There is no default.
         val outDir = args["out"]?.trim()?.ifEmpty { null }
             ?: com.sysadmindoc.ruledeck.core.huawei.HealthDirectories.diagnostics()?.path
-            ?: return ActionResult.Failure(HuaweiSettings.noDirectory(ctx.app))
+            ?: return ActionResult.Failure(HuaweiSettings.noDirectory())
         val days = args["days"]?.trim()?.toIntOrNull()?.coerceIn(1, 30) ?: 3
         val ids = (args["ids"]?.trim()?.ifEmpty { null } ?: DEFAULT_IDS)
             .split(',').mapNotNull { it.trim().toIntOrNull() }
@@ -60,8 +60,7 @@ class HuaweiFilesAction : Action {
         val sinceMs = System.currentTimeMillis() - HuaweiSettings.lastFilePull(ctx.app, address)
         val waitMin = minGapMin - (sinceMs / 60_000L)
         if (!forced && minGapMin > 0 && HuaweiSettings.lastFilePull(ctx.app, address) > 0 && waitMin > 0) {
-            val text = "前回から ${sinceMs / 60_000L} 分。あと $waitMin 分待つこと。\n" +
-                "Last pull ${sinceMs / 60_000L} min ago — $waitMin min to go."
+            val text = "Last pull ${sinceMs / 60_000L} min ago — $waitMin min to go."
             ctx.variables.set("${prefix}FilesResult", text)
             store?.let { ctx.variables.set(it, text) }
             ctx.logger("Huawei files: skipped, $waitMin min of the ${minGapMin}-min gap remain")

@@ -60,14 +60,12 @@ import com.sysadmindoc.ruledeck.ui.charts.ANNOTATION_INK
 import com.sysadmindoc.ruledeck.ui.charts.ANNOTATION_FILL
 
 /**
- * One tile of the 言語島 board: a picture ([key] picks it), a task run by name, a Japanese title with
- * the English under it. [wide] tiles take the whole row — the play tile, so the thing used most is
- * the thing seen first.
+ * [key] picks the picture and stores the order. [task] is the original workspace task name.
+ * [wide] tiles take the whole row.
  */
 data class GsTile(
     val key: String,
     val task: String,
-    val ja: String,
     val en: String,
     val wide: Boolean = false,
 )
@@ -78,20 +76,20 @@ data class GsTile(
  * practice modes, then looking after the islands, the 暗記 sync, and settings. Drag to change it.
  */
 val GS_TILES = listOf(
-    GsTile("review", "言語島 録音確認 -- [227]", "録音確認", "Review recordings"),
-    GsTile("inbox", "言語島 未分類 -- [227]", "未分類", "File sentences"),
-    GsTile("entry", "言語島 文入力 -- [227]", "文入力", "Write sentences"),
-    GsTile("generate", "言語島 生成 -- [227]", "訳して音声", "Translate & voice"),
-    GsTile("listen", "言語島 聴く -- [227]", "聴く", "Listen", wide = true),
-    GsTile("shadow", "言語島 シャドーイング -- [227]", "シャドーイング", "Shadow"),
-    GsTile("recall", "言語島 思い出す -- [227]", "思い出す", "Recall"),
-    GsTile("import", "言語島 取り込む -- [227]", "取り込む", "Import"),
-    GsTile("vocab", "言語島 語彙 -- [227]", "語彙", "Vocabulary"),
-    GsTile("edit", "言語島 編集 -- [227]", "編集", "Edit islands"),
-    GsTile("stats", "言語島 統計 -- [227]", "統計", "Statistics"),
-    GsTile("anki", "暗記と同期 -- [227]", "暗記と同期", "Sync with 暗記"),
-    GsTile("settings", "日本語の設定 -- [227][01]", "設定", "Settings"),
-    GsTile("adopt", "暗記から取り込む -- [227]", "暗記から取り込む", "Take from 暗記"),
+    GsTile("review", "言語島 録音確認 -- [227]", "Review recordings"),
+    GsTile("inbox", "言語島 未分類 -- [227]", "File sentences"),
+    GsTile("entry", "言語島 文入力 -- [227]", "Write sentences"),
+    GsTile("generate", "言語島 生成 -- [227]", "Translate & voice"),
+    GsTile("listen", "言語島 聴く -- [227]", "Listen", wide = true),
+    GsTile("shadow", "言語島 シャドーイング -- [227]", "Shadow"),
+    GsTile("recall", "言語島 思い出す -- [227]", "Recall"),
+    GsTile("import", "言語島 取り込む -- [227]", "Import"),
+    GsTile("vocab", "言語島 語彙 -- [227]", "Vocabulary"),
+    GsTile("edit", "言語島 編集 -- [227]", "Edit islands"),
+    GsTile("stats", "言語島 統計 -- [227]", "Statistics"),
+    GsTile("anki", "暗記と同期 -- [227]", "Sync with Anki"),
+    GsTile("settings", "日本語の設定 -- [227][01]", "Settings"),
+    GsTile("adopt", "暗記から取り込む -- [227]", "Take from Anki"),
 )
 
 /**
@@ -180,7 +178,7 @@ fun GengoshimaBoardScreen(
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 2.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        tr("言語島 — Language islands"),
+                        tr("Language Islands"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -292,15 +290,12 @@ private fun GsCard(
             if (busy) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             } else {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    // One line always: a long name (シャドーイング, 暗記から取り込む) steps down rather than breaking mid-word.
-                    Text(
-                        tile.ja,
-                        fontSize = when { tile.wide -> 22.sp; tile.ja.length > 6 -> 13.sp; tile.ja.length > 4 -> 15.sp; else -> 17.sp },
-                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
-                    )
-                    Text(trc("island_tile", tile.en), fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 1, softWrap = false)
-                }
+                Text(
+                    trc("island_tile", tile.en),
+                    fontSize = if (tile.wide) 22.sp else 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }

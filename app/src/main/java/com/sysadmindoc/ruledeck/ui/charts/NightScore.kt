@@ -219,7 +219,7 @@ object NightScore {
             Loc(
                 "Time awake after first falling asleep (WASO) — the standard measure of a broken " +
                     "night: under 20 min, 20–40, 40–60, 60–90, over 90. Getting up in pain and catching " +
-                    "up on sleep later is a bad night however long the total (白い熊, 2026-11-08).",
+                    "up on sleep later is a bad night however long the total (White Bear, 2026-11-08).",
                 "入眠後の覚醒時間（WASO）— 途切れた夜の標準的な指標。20 分未満・20〜40・40〜60・60〜90・90 分超。痛みで起き、後で寝足した夜は、合計が長くても悪い夜（白い熊、2026-11-08）。",
                     "Doba bdění po prvním usnutí (WASO) — standardní míra přerušované noci: pod 20 min, " +
                         "20–40, 40–60, 60–90, přes 90. Vstát kvůli bolesti a spánek později dohnat je " +
@@ -232,7 +232,7 @@ object NightScore {
             Loc(
                 "How you woke, your own 1–5. The heaviest weight: the cells measure the body, the " +
                     "rating is how the morning actually is, and a blue score on a morning rated 4 " +
-                    "was the score being wrong (白い熊, 2026-11-08). The fit at the top of this page " +
+                    "was the score being wrong (White Bear, 2026-11-08). The fit at the top of this page " +
                     "is computed WITHOUT it, so it still says how well the measurements alone track you.",
                 "目覚め、自分でつける 1〜5。最も重い。セルは体を測り、評価は朝の実際。4 と付けた朝の青の点数は点数の誤り（白い熊、2026-11-08）。上の相関はこれを除いて計算するので、測定だけがどれだけ合うかを示し続ける。",
                     "Jak jste se probudili, vaše vlastní 1–5. Nejvyšší váha: buňky měří tělo, hodnocení " +

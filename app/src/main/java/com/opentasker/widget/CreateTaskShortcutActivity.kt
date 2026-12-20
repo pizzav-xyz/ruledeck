@@ -227,12 +227,12 @@ internal fun TaskPickerSample() {
     fun group(id: Long, name: String) = ItemGroupEntity(id = id, projectId = 3, tab = "tasks", name = name)
     fun task(id: Long, name: String) = TaskEntry(Task(id = id, name = name))
     val open = listOf(
-        GroupEntry(group(1, "起動無効"), listOf(task(1, "携帯 ⇨ 起動 -- [71][71]"), task(2, "携帯の設定 -- [71][01]"), task(3, "携帯 ⇨ 無効 -- [71][37]")), 3),
-        task(4, "携帯 接続 [71][000]"), task(5, "携帯の設定確認 -- [71]"), task(6, "携帯 巡回"),
+        GroupEntry(group(1, "Mobile data"), listOf(task(1, "Turn on data"), task(2, "Select SIM"), task(3, "Turn off data")), 3),
+        task(4, "Connect phone"), task(5, "Check settings"), task(6, "Check for messages"),
     )
     val nodes = listOf(
-        ProjectNode("健康", 1, emptyList(), 47), ProjectNode("接続", 2, emptyList(), 31),
-        ProjectNode("携帯", 3, open, 40), ProjectNode("通知明滅", 4, emptyList(), 25), ProjectNode("電池線", 5, emptyList(), 7),
+        ProjectNode("Health", 1, emptyList(), 47), ProjectNode("Network", 2, emptyList(), 31),
+        ProjectNode("Phone", 3, open, 40), ProjectNode("Notifications", 4, emptyList(), 25), ProjectNode("Battery", 5, emptyList(), 7),
     )
     TaskPickerBody(nodes, setOf("p:3", "g:1"), prefs, null, onPick = {}, onCancel = {})
 }
@@ -276,7 +276,7 @@ private fun TaskPickerBody(
             when {
                 list == null -> Unit
                 list.isEmpty() -> Text(
-                    tr("No tasks yet. Create one in 白い熊 自由作業盤 first."),
+                    tr("No tasks yet. Create one in White Bear Automation first."),
                     modifier = Modifier.padding(top = 12.dp),
                     fontFamily = font, fontSize = sizes.itemSp.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

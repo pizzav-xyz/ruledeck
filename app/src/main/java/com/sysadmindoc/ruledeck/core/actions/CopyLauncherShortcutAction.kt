@@ -35,7 +35,7 @@ class CopyLauncherShortcutAction : Action {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val projectName = ctx.variables.expand(args["project"].orEmpty()).trim()
         val groupName = ctx.variables.expand(args["group"].orEmpty()).trim()
-        val title = ctx.variables.expand(args["title"].orEmpty()).trim().ifEmpty { tr("Copy for 貼り付け") }
+        val title = ctx.variables.expand(args["title"].orEmpty()).trim().ifEmpty { tr("Copy launcher shortcut") }
         val db = RuleDeckApp_NoHilt.db
 
         // package → the names of the launcher tasks in scope that open it, in name order.
@@ -92,7 +92,7 @@ class CopyLauncherShortcutAction : Action {
         if (names.isEmpty()) return ActionResult.Success
 
         withContext(Dispatchers.Main) { TaskShortcutClip.copy(ctx.app, names) }
-        ctx.logger("Copied for 白い熊 雷起動盤's 「貼り付け」: ${names.joinToString(", ")}")
+        ctx.logger("Copied for the Paste command in White Bear Lightning Launcher: ${names.joinToString(", ")}")
         return ActionResult.Success
     }
 }

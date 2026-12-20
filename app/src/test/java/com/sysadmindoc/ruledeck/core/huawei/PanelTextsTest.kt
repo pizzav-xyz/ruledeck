@@ -24,12 +24,10 @@ class PanelTextsTest {
     fun `a text shown in Japanese is found again and given in English`() {
         Locale.setDefault(Locale.JAPAN)
         val alert = Loc("NOT HANDED OVER — until 12:00", "未転送 — 12:00 まで", "NEPŘEDÁNO — do 12:00")
-        val shown = PanelSay.shown(alert)
-        assertEquals(alert.ja, shown)
-        assertEquals(alert.en, PanelTexts.translate(shown, BandLanguage.EN))
-        assertEquals(alert.cs, PanelTexts.translate(shown, BandLanguage.CS))
-        // Already in the language asked for: nothing to write.
-        assertNull(PanelTexts.translate(shown, BandLanguage.JA))
+        assertEquals(alert.en, PanelSay.shown(alert))
+        assertEquals(alert.en, PanelTexts.translate(alert.ja, BandLanguage.EN))
+        assertEquals(alert.en, PanelTexts.translate(alert.cs, BandLanguage.EN))
+        assertNull(PanelTexts.translate(alert.en, BandLanguage.EN))
     }
 
     @Test
@@ -43,11 +41,11 @@ class PanelTextsTest {
     }
 
     @Test
-    fun `a phase from the app's tables is remembered in all three languages`() {
+    fun `a stored panel phase is translated to English on a Japanese phone`() {
         Locale.setDefault(Locale.JAPAN)
-        val shown = PanelSay.tr("Waiting for the watch")
-        assertEquals("Waiting for the watch", PanelTexts.translate(shown, BandLanguage.EN))
-        assertEquals("Čeká se na hodinky", PanelTexts.translate(shown, BandLanguage.CS))
+        PanelTexts.remember(Loc("Waiting for the watch", "時計を待っています", "Čeká se na hodinky"))
+        assertEquals("Waiting for the watch", PanelTexts.translate("時計を待っています", PanelSay.language()))
+        assertEquals("Waiting for the watch", PanelTexts.translate("Čeká se na hodinky", PanelSay.language()))
     }
 
     @Test

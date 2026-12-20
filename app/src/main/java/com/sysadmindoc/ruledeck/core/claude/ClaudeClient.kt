@@ -211,7 +211,7 @@ object ClaudeClient {
     }
 
     suspend fun send(request: Request): Reply = withContext(Dispatchers.IO) {
-        require(request.apiKey.isNotBlank()) { "no API key — set %Gengoshima_ApiKey in 日本語の設定" }
+        require(request.apiKey.isNotBlank()) { "no API key — set %Gengoshima_ApiKey in Language Islands settings" }
         val body = body(request).toRequestBody("application/json".toMediaType())
         val call = HttpRequest.Builder()
             .url(URL)
@@ -256,7 +256,7 @@ object ClaudeClient {
      * breaks half-way is not re-asked silently, because what was shown would then be taken back.
      */
     suspend fun stream(request: Request, onLive: suspend (Live) -> Unit): Reply = withContext(Dispatchers.IO) {
-        require(request.apiKey.isNotBlank()) { "no API key — set %Gengoshima_ApiKey in 日本語の設定" }
+        require(request.apiKey.isNotBlank()) { "no API key — set %Gengoshima_ApiKey in Language Islands settings" }
         val body = body(request, stream = true).toRequestBody("application/json".toMediaType())
         val call = HttpRequest.Builder()
             .url(URL)

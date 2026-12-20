@@ -374,7 +374,7 @@ object HealthIndex {
             ) { spo2Score(it) },
             sleepComponent(inputs),
             component(
-                "steps", Loc("Steps", "歩数", "Kroky"), inputs.steps, "歩", W_STEPS,
+                "steps", Loc("Steps", "歩数", "Kroky"), inputs.steps, "steps", W_STEPS,
                 Loc(
                     "7 500 steps or above = 100 · 3 000 = 0 (no bonus above 7 500)",
                     "7,500 歩以上 = 100 ／ 3,000 歩 = 0（7,500 歩を超えても加点なし）",

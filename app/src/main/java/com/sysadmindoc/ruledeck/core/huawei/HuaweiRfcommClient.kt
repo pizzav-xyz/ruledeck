@@ -308,7 +308,7 @@ class HuaweiRfcommClient(private val context: Context) : HuaweiTransport {
         }
         if (device.bondState != BluetoothDevice.BOND_BONDED) {
             return Loc(
-                "$detail\n\nThe watch is not paired with this phone. Run 時計接続（D3）first.",
+                "$detail\n\nThe watch is not paired with this phone. Run “${HealthTaskNames.PAIR_LABEL}” first.",
                 "$detail\n\n時計がこの電話とペアリングされていません。先に 時計接続（D3）を実行してください。",
                 "$detail\n\nHodinky nejsou s tímto telefonem spárované. Nejprve spusťte 時計接続（D3）.",
             ).named(HealthTaskNames.PAIR)

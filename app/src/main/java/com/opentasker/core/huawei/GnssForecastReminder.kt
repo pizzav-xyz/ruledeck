@@ -22,7 +22,6 @@ import com.sysadmindoc.ruledeck.core.scheduling.AlarmSchedulePrecision
 import com.sysadmindoc.ruledeck.core.scheduling.ExactAlarmSupport
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
-import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -82,7 +81,7 @@ object GnssForecastReminder {
     private const val TAG = "GnssForecastReminder"
     private const val NOTIFICATION_ID = 7311
     private const val CHANNEL_ID = "opentasker.urgent"
-    private const val CHANNEL_NAME = "白い熊 自由作業盤 urgent"
+    private const val CHANNEL_NAME = "White Bear Automation urgent"
     private const val REQUEST_WARN = 13101
     private const val REQUEST_END = 13102
     private const val REQUEST_DIALOG = 13103
@@ -120,15 +119,6 @@ object GnssForecastReminder {
         schedule(app, untilMs - WARN_BEFORE_MS, ACTION_WARN, REQUEST_WARN, untilMs)
         schedule(app, untilMs, ACTION_END, REQUEST_END, untilMs)
     }
-
-    /**
-     * The APP's language, asked at the moment a text is built — one language at a time
-     * (白い熊, 2026-12-11), and since 2026-12-15 the app's rather than the 「健康」 windows' own:
-     * “These too”, when the satellite panel and these notifications were found speaking different
-     * languages. The same test as the panels' ([PanelSay.language]), so the two never disagree.
-     */
-    @Suppress("UNUSED_PARAMETER")
-    fun language(context: Context): BandLanguage = com.sysadmindoc.ruledeck.core.huawei.PanelSay.language()
 
     /**
      * The notification that is up, written again in the app's language — after a change of it.
@@ -403,10 +393,7 @@ object GnssForecastReminder {
             return
         }
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
-        // ONE language, the app's right now — asked here, where every notification is built, so
-        // a change of language is picked up by the next one posted (and [relanguage] rewrites the
-        // one that is up).
-        val lang = language(context)
+        val lang = BandLanguage.DEFAULT
         val title = titleSaid[lang]
         val text = textSaid[lang]
         nm.createNotificationChannel(
@@ -443,7 +430,7 @@ object GnssForecastReminder {
                         Intent(context, NotificationActionReceiver::class.java)
                             .setAction(NotificationActionReceiver.ACTION_NOTIFICATION_BUTTON)
                             .putExtra(NotificationActionReceiver.EXTRA_TASK_ID, id)
-                            .putExtra(NotificationActionReceiver.EXTRA_BUTTON_LABEL, name),
+                            .putExtra(NotificationActionReceiver.EXTRA_BUTTON_LABEL, com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.shown(name)),
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                     ),
                 )

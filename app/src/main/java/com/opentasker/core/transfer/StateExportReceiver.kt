@@ -79,7 +79,7 @@ class StateExportReceiver : BroadcastReceiver() {
         // it may not be repeated faster than once a minute, so it cannot fill the storage.
         if (action == ACTION_EXPORT_STATE && !SelfSeal.isOwn(app, intent)) {
             if (pathOverride.isNotEmpty()) {
-                reply("ERROR:only 自由作業盤's own tasks may name a directory — leave `path` out to use the configured export directory")
+                reply("ERROR:only White Bear Automation's own tasks may name a directory — leave `path` out to use the configured export directory")
                 return
             }
             val now = android.os.SystemClock.elapsedRealtime()
@@ -132,10 +132,10 @@ class StateExportReceiver : BroadcastReceiver() {
                         addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                         putExtra(EXTRA_REPLY_ID, replyId)
                         putExtra(EXTRA_PROGRESS_APP, appLabel)
-                        putExtra(EXTRA_PROGRESS_TEXT, "区分 $done/$total — $catLabel")
+                        putExtra(EXTRA_PROGRESS_TEXT, "Category $done/$total — $catLabel")
                         putExtra(EXTRA_PROGRESS_CURRENT, done.toLong())
                         putExtra(EXTRA_PROGRESS_TOTAL, total.toLong())
-                        putExtra(EXTRA_PROGRESS_UNIT, "区分")
+                        putExtra(EXTRA_PROGRESS_UNIT, "Category")
                     })
                 }
 

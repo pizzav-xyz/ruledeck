@@ -28,7 +28,7 @@ object ArticleHtmlParser {
 
     fun parse(html: String): Parsed {
         val body = section(html, "<article>", "</article>")
-            ?: throw NotAnArticle("no <article> — was this written by 記事変換?")
+            ?: throw NotAnArticle("no <article> — was this written by the article converter?")
 
         val nodes = ArrayList<ArticleNode>()
         var skipped = 0
@@ -58,7 +58,7 @@ object ArticleHtmlParser {
 
         return Parsed(
             document = ArticleDocument(
-                title = unescape(section(html, "<title>", "</title>").orEmpty()).ifBlank { "記事" },
+                title = unescape(section(html, "<title>", "</title>").orEmpty()).ifBlank { "Article" },
                 sources = meta(html, "ocr-pages")?.split('|')?.filter { it.isNotBlank() }.orEmpty(),
                 nodes = nodes,
             ),

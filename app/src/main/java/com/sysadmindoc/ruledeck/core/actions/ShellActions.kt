@@ -158,7 +158,7 @@ internal object LocalShell {
         val exit = process.exitValue()
         val stderr = err.toString()
         if (root && exit != 0 && out.isEmpty() && rootDenied(stderr)) {
-            return Outcome.Refused("root is refused to 白い熊 自由作業盤 on this phone — allow it in the root manager (Magisk → Superuser)")
+            return Outcome.Refused("root is refused to White Bear Automation on this phone — allow it in the root manager (Magisk → Superuser)")
         }
         return Outcome.Done(ShizukuShell.ShellResult(out.toString(), stderr, exit))
     }

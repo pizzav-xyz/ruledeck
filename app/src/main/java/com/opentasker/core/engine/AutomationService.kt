@@ -1110,7 +1110,7 @@ class AutomationService : Service() {
 
     private fun startForegroundCompat() {
         val nm = getSystemService(NotificationManager::class.java)
-        val channel = NotificationChannel(CHANNEL, tr("白い熊 自由作業盤 engine"), NotificationManager.IMPORTANCE_MIN)
+        val channel = NotificationChannel(CHANNEL, tr("White Bear Automation engine"), NotificationManager.IMPORTANCE_MIN)
         nm.createNotificationChannel(channel)
         val pendingIntent = PendingIntent.getActivity(
             this,
@@ -1119,7 +1119,7 @@ class AutomationService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val n: Notification = NotificationCompat.Builder(this, CHANNEL)
-            .setContentTitle(tr("白い熊 自由作業盤 is running"))
+            .setContentTitle(tr("White Bear Automation is running"))
             .setContentText(tr("Tap to open automation status"))
             // The app's own monochrome mark and accent, not a platform holo drawable: this
             // notification is visible permanently, and holo renders as a muddy alpha blob whose

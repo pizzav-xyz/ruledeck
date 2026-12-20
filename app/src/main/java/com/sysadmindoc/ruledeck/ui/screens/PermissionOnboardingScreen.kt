@@ -234,7 +234,7 @@ fun PermissionOnboardingScreen(
                         Column(Modifier.weight(1f)) {
                             Text(tr("Setup checklist"), style = MaterialTheme.typography.headlineSmall)
                             Text(
-                                tr("白い熊 自由作業盤 can run with missing access, but affected automations stay gated until setup is complete."),
+                                tr("White Bear Automation can run with missing access, but affected automations stay gated until setup is complete."),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -296,7 +296,7 @@ internal fun rememberPermissionActionRunner(
         val refusedUnasked = result.values.any { !it } &&
             android.os.SystemClock.elapsedRealtime() - askedAt[0] < SILENT_REFUSAL_MS
         if (refusedUnasked) {
-            onMessage(tr("Android no longer asks for this one — set it under 権限 (Permissions); off and on again if it already reads 許可."))
+            onMessage(tr("Android no longer asks for this permission. Open Permissions in the app settings. If it already says Allowed, turn it off and back on."))
             openSettingsIntent(context, appDetailsIntent(context), onMessage)
         }
         onChanged()
@@ -357,7 +357,7 @@ internal fun rememberPermissionActionRunner(
                                 .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
                                 .putExtra(
                                     android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                                    tr("Enable so 物理鍵 lockdown (screen.lockdown) can lock the device."),
+                                    tr("Enable device admin so a hardware key can lock the device (screen.lockdown)."),
                                 ),
                         )
                     } catch (ex: Exception) {
@@ -556,7 +556,7 @@ internal fun buildPermissionItems(
         ),
         PermissionSetupItem(
             title = tr("Microphone"),
-            body = tr("Required for the voice-recording actions (e.g. the 物理鍵 record-on-keypress task)."),
+            body = tr("Required for voice recording, including recording when you press a hardware key."),
             granted = hasPermission(context, Manifest.permission.RECORD_AUDIO),
             actionLabel = tr("Request"),
             action = PermissionAction.RuntimePermission(Manifest.permission.RECORD_AUDIO),
@@ -564,7 +564,7 @@ internal fun buildPermissionItems(
         ),
         PermissionSetupItem(
             title = tr("Device admin (lockdown)"),
-            body = tr("Lets the 物理鍵 lockdown action lock the device and require your PIN/password (biometrics disabled until the next credential entry)."),
+            body = tr("Lets a hardware key lock the device and require your PIN or password. Biometrics stay disabled until you enter it."),
             granted = run {
                 val dpm = context.getSystemService(android.app.admin.DevicePolicyManager::class.java)
                 val admin = android.content.ComponentName(context, com.opentasker.core.admin.DeviceAdmin::class.java)
@@ -572,11 +572,11 @@ internal fun buildPermissionItems(
             },
             actionLabel = tr("Enable"),
             action = PermissionAction.DeviceAdmin,
-            requiredFor = tr("物理鍵 lockdown (screen.lockdown)"),
+            requiredFor = tr("Hardware key lockdown (screen.lockdown)"),
         ),
         PermissionSetupItem(
             title = tr("Exact alarms"),
-            body = tr("Allows precise scheduled automations. If denied, 白い熊 自由作業盤 falls back to inexact delivery windows."),
+            body = tr("Allows precise scheduled automations. If denied, White Bear Automation falls back to inexact delivery windows."),
             granted = ExactAlarmSupport.canScheduleExactAlarms(context),
             actionLabel = tr("Open settings"),
             action = PermissionAction.SettingsIntent(ExactAlarmSupport.settingsIntent(context)),
@@ -585,7 +585,7 @@ internal fun buildPermissionItems(
         PermissionSetupItem(
             title = tr("Battery optimization"),
             body = tr(
-                "OEM and Android battery managers can stop background automation. Exempting 白い熊 自由作業盤 improves reliability. %1\$s",
+                "OEM and Android battery managers can stop background automation. Exempting White Bear Automation improves reliability. %1\$s",
                 tr(oem.summary),
             ),
             granted = ignoresBatteryOptimizations(context),
@@ -618,7 +618,7 @@ internal fun buildPermissionItems(
         PermissionSetupItem(
             title = tr("Install unknown apps"),
             body = tr(
-                "Lets a task install or update an app from an APK file — the remote update of a 携帯 relay phone (“/install” in a SIM's Jami group). An update of 白い熊 自由作業盤 itself, or of an app it installed before, then needs no tap. On Samsung, “Auto Blocker” must be off as well.",
+                "Lets a task install or update an app from an APK, including remote updates on a relay phone using /install in a SIM’s Jami group. Updates to White Bear Automation and apps it installed previously need no confirmation. On Samsung, turn off Auto Blocker as well.",
             ),
             granted = context.packageManager.canRequestPackageInstalls(),
             actionLabel = tr("Open settings"),
@@ -646,7 +646,7 @@ internal fun buildPermissionItems(
         ),
         PermissionSetupItem(
             title = tr("Calendar access"),
-            body = tr("Needed for local calendar-window triggers. 白い熊 自由作業盤 only emits redacted calendar metadata to matching."),
+            body = tr("Needed for local calendar-window triggers. White Bear Automation only emits redacted calendar metadata to matching."),
             granted = hasPermission(context, Manifest.permission.READ_CALENDAR),
             actionLabel = tr("Request"),
             action = PermissionAction.RuntimePermission(Manifest.permission.READ_CALENDAR),
@@ -661,10 +661,10 @@ internal fun buildPermissionItems(
             // Android would not ask for it, and the permission page showed the permission as on.
             // Dialing joined on 2026-11-17: Run USSD needs CALL_PHONE, which the manifest declared and
             // nothing requested — 携帯's /balance, /forward and /ussd failed on every freshly set-up relay.
-            body = tr("Needed to read the SIM slots, their service state and their numbers, and the call state, and to dial — a USSD code is dialled. 携帯 uses it to tell which SIM is in which slot, and for /balance, /forward and /ussd.") +
+            body = tr("Needed to read SIM slots, service status, phone numbers and call state, and to dial USSD codes. The phone relay uses this to identify each SIM and to run /balance, /forward and /ussd.") +
                 "\n\n" +
                 tr(
-                    "If Request shows no dialog, the app's page in Settings (アプリ情報) opens instead. Under 権限, 電話 (Phone) covers the phone state, the phone numbers and dialing: if it already reads 許可, set it to 許可しない and back to 許可.",
+                    "If Request shows no dialog, Android opens App info instead. Go to Permissions → Phone to allow access to phone state, numbers and dialing. If already allowed, select Don’t allow, then Allow again.",
                 ),
             granted = hasPermission(context, Manifest.permission.READ_PHONE_STATE) &&
                 hasPermission(context, Manifest.permission.READ_PHONE_NUMBERS) &&
@@ -674,7 +674,7 @@ internal fun buildPermissionItems(
                 Manifest.permission.READ_PHONE_STATE,
                 requestedWith = listOf(Manifest.permission.READ_PHONE_NUMBERS, Manifest.permission.CALL_PHONE),
             ),
-            requiredFor = tr("SIM actions, USSD, call-state trigger, 携帯"),
+            requiredFor = tr("SIM actions, USSD, call-state trigger, phone relay"),
         ),
         PermissionSetupItem(
             title = tr("Overlay access"),
@@ -720,7 +720,7 @@ internal fun buildPermissionItems(
         ),
         PermissionSetupItem(
             title = tr("All files access"),
-            body = tr("Needed to read files outside the app — e.g. custom notification tones stored in shared storage (the 通知明滅 Jami tone)."),
+            body = tr("Needed to read files outside the app, such as a custom notification tone in shared storage."),
             granted = Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager(),
             actionLabel = tr("Open settings"),
             action = PermissionAction.SettingsIntent(
@@ -734,7 +734,7 @@ internal fun buildPermissionItems(
         ),
         PermissionSetupItem(
             title = tr("Accessibility service"),
-            body = tr("Lets 白い熊 自由作業盤 perform global navigation — Back, Home, Recents, notification/quick-settings panels — used by the edge-bar gestures."),
+            body = tr("Lets White Bear Automation perform global navigation — Back, Home, Recents, notification/quick-settings panels — used by the edge-bar gestures."),
             granted = ShiroiKumaAccessibilityService.isConnected,
             actionLabel = tr("Open settings"),
             action = PermissionAction.SettingsIntent(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)),
@@ -811,7 +811,7 @@ internal fun buildPermissionItems(
         ) else null,
         PermissionSetupItem(
             title = tr("Do Not Disturb access"),
-            body = tr("Needed before 白い熊 自由作業盤 can change interruption filters or DND-related settings."),
+            body = tr("Needed before White Bear Automation can change interruption filters or DND-related settings."),
             granted = hasNotificationPolicyAccess(context),
             actionLabel = tr("Open settings"),
             action = PermissionAction.SettingsIntent(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)),
@@ -839,24 +839,24 @@ internal fun buildPermissionItems(
         PermissionSetupItem(
             title = tr("Shizuku"),
             body = when {
-                shizukuReady -> tr("Shizuku is running and access is granted — shell commands, screen wake, screenshot, app freeze/unfreeze and the 物理鍵 key grabber are ready.")
-                shizukuRunning -> tr("Shizuku is running but 白い熊 自由作業盤 has not been granted access — tap Grant to pop Shizuku's permission dialog.")
+                shizukuReady -> tr("Shizuku is running and access is granted. Shell commands, screen wake, screenshots, app freezing and hardware key capture are ready.")
+                shizukuRunning -> tr("Shizuku is running but White Bear Automation has not been granted access — tap Grant to pop Shizuku's permission dialog.")
                 shizukuStatus.managerInstalled -> tr("Shizuku is installed but not running — start it from the Shizuku app.")
-                else -> tr("Shizuku is not installed. It powers shell commands, screen wake, screenshot, app freeze/unfreeze and the 物理鍵 key grabber. The button opens 白い熊 Shizuku's GitHub page.")
+                else -> tr("Shizuku is not installed. It enables shell commands, screen wake, screenshots, app freezing and hardware key capture. The button opens the White Bear Shizuku page on GitHub.")
             },
             granted = shizukuReady,
             actionLabel = when {
                 shizukuReady -> tr("Open Shizuku")
                 shizukuRunning -> tr("Grant access")
                 shizukuStatus.managerInstalled -> tr("Open Shizuku")
-                else -> tr("Get 白い熊 Shizuku")
+                else -> tr("Get White Bear Shizuku")
             },
             action = if (shizukuRunning && !shizukuReady) {
                 PermissionAction.Custom { ShizukuShell.requestPermission() }
             } else {
                 PermissionAction.SettingsIntent(ShizukuPowerBackend.openManagerIntent(context))
             },
-            requiredFor = tr("Shell, wake, screenshot, freeze, 物理鍵"),
+            requiredFor = tr("Shell, wake, screenshot, app freezing, hardware keys"),
             optional = true,
         ),
         PermissionSetupItem(
@@ -938,7 +938,7 @@ private fun openDeviceAdminSettings(context: Context, onMessage: (String) -> Uni
         if (intent.resolveActivity(pm) != null && runCatching { context.startActivity(intent) }.isSuccess) return
     }
     runCatching { context.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-    onMessage(tr("Find it under Security → Advanced → Device admin apps (詳細設定 → 端末管理アプリ)."))
+    onMessage(tr("Find it under Security → Advanced → Device admin apps."))
 }
 
 /**

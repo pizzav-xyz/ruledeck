@@ -316,7 +316,7 @@ object AnkiIslands {
             }
             val answer = withContext(Dispatchers.IO) {
                 runCatching { app.contentResolver.call(DOOR, method, null, extras)?.getString("result") }
-                    .fold({ it ?: "ERROR:暗記 answered nothing" }, { "ERROR:暗記 unreachable — ${it.message}" })
+                    .fold({ it ?: "ERROR:Anki answered nothing" }, { "ERROR:Anki unreachable — ${it.message}" })
             }
             if (!answer.startsWith("OK:")) return Reply(answer)
             val job = answer.removePrefix("OK:").trim()
@@ -326,7 +326,7 @@ object AnkiIslands {
             }
             return withTimeoutOrNull(timeoutMs) { settled.await() } ?: run {
                 runCatching { app.contentResolver.call(DOOR, "cancel", null, Bundle().apply { putString("job_id", job) }) }
-                Reply("ERROR:暗記 did not answer in ${timeoutMs / 1000}s")
+                Reply("ERROR:Anki did not answer in ${timeoutMs / 1000}s")
             }
         } finally {
             runCatching { fd?.close() }

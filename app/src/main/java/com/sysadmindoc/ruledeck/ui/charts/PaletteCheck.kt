@@ -69,10 +69,10 @@ object PaletteCheck {
         // --- lightness band: too dark and it vanishes into the surface, too light and it glares.
         val offBand = entries.filter { (_, c) -> lightness(c).let { it < DARK_L_MIN || it > DARK_L_MAX } }
         findings += if (offBand.isEmpty()) {
-            Finding(Verdict.PASS, "明度", "all ${entries.size} inside L $DARK_L_MIN–$DARK_L_MAX")
+            Finding(Verdict.PASS, "Lightness", "all ${entries.size} inside L $DARK_L_MIN–$DARK_L_MAX")
         } else {
             Finding(
-                Verdict.WARN, "明度",
+                Verdict.WARN, "Lightness",
                 offBand.joinToString(", ") { (n, c) -> "$n L=${fmt(lightness(c))}" },
             )
         }
@@ -80,10 +80,10 @@ object PaletteCheck {
         // --- chroma floor: below it a hue reads as grey, and identity by colour stops working.
         val lowChroma = entries.filter { (_, c) -> chroma(c) < CHROMA_FLOOR }
         findings += if (lowChroma.isEmpty()) {
-            Finding(Verdict.PASS, "彩度", "all ${entries.size} ≥ $CHROMA_FLOOR")
+            Finding(Verdict.PASS, "Chroma", "all ${entries.size} ≥ $CHROMA_FLOOR")
         } else {
             Finding(
-                Verdict.WARN, "彩度",
+                Verdict.WARN, "Chroma",
                 lowChroma.joinToString(", ") { (n, c) -> "$n C=${fmt(chroma(c))} — reads grey" },
             )
         }
@@ -103,13 +103,13 @@ object PaletteCheck {
         }
         findings += when {
             worstCvd >= CVD_TARGET ->
-                Finding(Verdict.PASS, "色覚", "worst adjacent ΔE ${fmt1(worstCvd)} ($worstCvdPair)")
+                Finding(Verdict.PASS, "Color blindness", "worst adjacent ΔE ${fmt1(worstCvd)} ($worstCvdPair)")
             worstCvd >= CVD_FLOOR -> Finding(
-                Verdict.WARN, "色覚",
+                Verdict.WARN, "Color blindness",
                 "$worstCvdPair ΔE ${fmt1(worstCvd)} — legal only because both carry a label",
             )
             else -> Finding(
-                Verdict.FAIL, "色覚",
+                Verdict.FAIL, "Color blindness",
                 "$worstCvdPair ΔE ${fmt1(worstCvd)} — indistinguishable to a red-green reader",
             )
         }
@@ -117,10 +117,10 @@ object PaletteCheck {
         // --- and the same neighbours under ordinary colour vision. A pair that only separates for
         // CVD simulation is a pair nobody can read; this gate is the one that cannot be waived.
         findings += if (worstNormal >= NORMAL_FLOOR) {
-            Finding(Verdict.PASS, "識別", "worst adjacent ΔE ${fmt1(worstNormal)} ($worstNormalPair)")
+            Finding(Verdict.PASS, "Color separation", "worst adjacent ΔE ${fmt1(worstNormal)} ($worstNormalPair)")
         } else {
             Finding(
-                Verdict.FAIL, "識別",
+                Verdict.FAIL, "Color separation",
                 "$worstNormalPair ΔE ${fmt1(worstNormal)} — too close to tell apart at all",
             )
         }
@@ -128,10 +128,10 @@ object PaletteCheck {
         // --- contrast against the surface the mark is drawn on.
         val lowContrast = entries.filter { (_, c) -> contrast(c, surface) < CONTRAST_MIN }
         findings += if (lowContrast.isEmpty()) {
-            Finding(Verdict.PASS, "コントラスト", "all ≥ ${fmt1(CONTRAST_MIN)}:1 vs the card")
+            Finding(Verdict.PASS, "Contrast", "all ≥ ${fmt1(CONTRAST_MIN)}:1 vs the card")
         } else {
             Finding(
-                Verdict.WARN, "コントラスト",
+                Verdict.WARN, "Contrast",
                 lowContrast.joinToString(", ") { (n, c) -> "$n ${fmt1(contrast(c, surface))}:1" },
             )
         }

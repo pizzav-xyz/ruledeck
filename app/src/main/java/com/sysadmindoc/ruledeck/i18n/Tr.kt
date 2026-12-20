@@ -3,30 +3,7 @@ package com.sysadmindoc.ruledeck.i18n
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
-// The fork's screens, and its whole action catalogue, carry their English in the code — the Kotlin
-// literal is the text. Upstream moved to string resources; this fork did not follow, on purpose (see
-// ActionMetadata), and is rebased onto every upstream commit, so thousands of literals cannot be
-// turned into resource ids without every sync fighting it.
-//
-// So the fork's own text is translated the gettext way (白い熊, 2026-11-23: full Japanese): the
-// English literal is the key, and a table per language maps it to its translation. English shows
-// the literal untouched; a string with no entry shows its English. The tables are plain text files
-// on the class path, `i18n/<language>/<area>.txt`, listed in `i18n/<language>/index.txt` — no
-// Context is needed, so a label can be translated wherever it is shown, and JVM tests keep working.
-//
-// Upstream's string RESOURCES are a separate matter and are translated the Android way, in
-// `res/values-ja/`.
-
-/**
- * [text] in the language of the device: its translation where the table has one, else [text] itself.
- * With [args] the result is formatted (`%1$s`, `%2$d`, …) — write the placeholders in [text] and
- * never build a sentence by gluing translated pieces, because Japanese orders them differently.
- *
- * Translate where a text is SHOWN, not where it is defined: a label kept in an enum, a constant or
- * a database row stays English there, and the composable or the notification that shows it calls
- * `tr(label)`. That way a language switched while the app runs is followed, and nothing that is
- * stored or compared ever holds a translation.
- */
+/** Interface strings are English literals. Only explicitly localized exports need a table. */
 fun tr(text: String, vararg args: Any?): String = Translations.translate(null, text, args)
 
 /** As [tr], for a word that needs different translations in different places ([context] tells them apart). */
@@ -42,12 +19,8 @@ fun trIn(language: String, text: String, vararg args: Any?): String = Translatio
 internal object Translations {
     private val tables = ConcurrentHashMap<String, Map<String, String>>()
 
-    /** For tests: translate as if the device spoke this language. Null follows the device again. */
-    @Volatile
-    var forcedLanguage: String? = null
-
-    fun translate(context: String?, text: String, args: Array<out Any?>, inLanguage: String? = null): String {
-        val language = inLanguage ?: forcedLanguage ?: Locale.getDefault().language
+    fun translate(context: String?, text: String, args: Array<out Any?>, inLanguage: String = "en"): String {
+        val language = inLanguage
         val found = if (language == "en" || text.isEmpty()) null else {
             val table = table(language)
             (if (context != null) table["$context|$text"] else null) ?: table[text]
@@ -55,13 +28,10 @@ internal object Translations {
         if (args.isEmpty()) return found ?: text
         if (found != null) {
             // A translation with a broken placeholder must never take the screen down with it.
-            runCatching { return String.format(Locale.getDefault(), found, *args) }
+            runCatching { return String.format(Locale.US, found, *args) }
         }
-        return String.format(Locale.getDefault(), text, *args)
+        return String.format(Locale.US, text, *args)
     }
-
-    /** Whether [language] has an entry for [text] — what the coverage test asks. */
-    fun has(language: String, text: String): Boolean = text in table(language)
 
     fun table(language: String): Map<String, String> = tables.getOrPut(language) { load(language) }
 

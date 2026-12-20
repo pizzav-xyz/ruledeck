@@ -122,11 +122,11 @@ data class ChartStyle(
     /** The series colours in the one order [PaletteCheck] cares about — adjacent pairs. */
     val seriesColors: List<Pair<String, Color>>
         get() = listOf(
-            "心拍" to heartRate,
-            "バンド状態指数" to bandState,
-            "血中酸素" to spo2,
-            "体温" to temperature,
-            "歩数" to steps,
+            "Heart rate" to heartRate,
+            "Band state" to bandState,
+            "Blood oxygen" to spo2,
+            "Body temperature" to temperature,
+            "Steps" to steps,
         )
 
     /**
@@ -138,22 +138,22 @@ data class ChartStyle(
      */
     val huaweiSeriesColors: List<Pair<String, Color>>
         get() = listOf(
-            "歩数" to steps,
-            "心拍" to heartRate,
-            "血中酸素" to spo2,
-            "安静時心拍" to restingHr,
+            "Steps" to steps,
+            "Heart rate" to heartRate,
+            "Blood oxygen" to spo2,
+            "Resting heart rate" to restingHr,
         )
 
     val sleepColors: List<Pair<String, Color>>
         get() = listOf(
-            "深い" to sleepDeep,
-            "浅い" to sleepLight,
+            "Deep" to sleepDeep,
+            "Light" to sleepLight,
             "REM" to sleepRem,
-            "覚醒" to sleepAwake,
+            "Awake" to sleepAwake,
         )
 
     val bloodPressureColors: List<Pair<String, Color>>
-        get() = listOf("収縮期" to systolic, "拡張期" to diastolic)
+        get() = listOf("Systolic" to systolic, "Diastolic" to diastolic)
 
     companion object {
         fun from(p: ThemePrefs) = ChartStyle(

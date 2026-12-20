@@ -549,13 +549,13 @@ class LocalizedProjectExportTest {
     fun `the note is written in the language of whoever imports it`() {
         val report = convert(recipe = recipe(shipped = listOf("Inventura hodinek"))).report
         val note = LocalizedProjectExportRun.noteText(report, "Zdraví_cs_2026-12-11_10-00-00.json", Say("cs"))
-        assertTrue(note, note.startsWith("„Zdraví“ — projekt pro 白い熊 自由作業盤\nSoubor: Zdraví_cs_2026-12-11_10-00-00.json\n"))
+        assertTrue(note, note.startsWith("„Zdraví“ — projekt pro White Bear Automation\nSoubor: Zdraví_cs_2026-12-11_10-00-00.json\n"))
         assertTrue(note, "„Importovat JSON…“" in note)
         assertTrue(note, "„Do stávajícího“" in note)
         assertTrue(note, "Spusťte úlohu „Zdraví -- [000]“" in note)
         assertTrue(note, note.trimEnd().endsWith("Už nejsou součástí projektu — smažte je ručně:\n- Inventura hodinek"))
         val english = LocalizedProjectExportRun.noteText(report, "f.json", Say("en"))
-        assertTrue(english.startsWith("“Zdraví” — a project for 白い熊 自由作業盤"))
+        assertTrue(english.startsWith("“Zdraví” — a project for White Bear Automation"))
         assertEquals("Zdraví_cs_2026-12-11_10-00-00", LocalizedProjectExportRun.fileStem("Zdraví", "cs", "2026-12-11_10-00-00"))
         assertEquals("a_b_cs_s", LocalizedProjectExportRun.fileStem("a/b", "cs", "s"))
     }

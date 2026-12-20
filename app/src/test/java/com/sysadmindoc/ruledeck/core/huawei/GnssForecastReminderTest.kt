@@ -97,7 +97,7 @@ class GnssForecastReminderTest {
         )
         assertTrue(
             "the alert is carried, never overwritten with silence",
-            "buildFailureStanding -> standingAlert" in serve,
+            "buildFailureStanding -> plain(standingAlert)" in serve,
         )
         assertTrue("with a deliberate override for 衛星 再送", "args[\"serve_stale\"]" in serve)
         // The build has to keep writing the words the serve matches on.
@@ -172,7 +172,7 @@ class GnssForecastReminderTest {
         assertTrue("GnssSay lost its lines", lines.size > 30)
         val specifier = Regex("%([0-9]+\\$)?[ds]")
         for ((name, loc) in lines) {
-            assertTrue("$name holds Japanese in English: ${loc.en}", !cjk.containsMatchIn(bare(loc.en)))
+            assertTrue("$name holds Japanese in English: ${loc.en}", !cjk.containsMatchIn(loc.en))
             assertTrue("$name holds Japanese in Czech: ${loc.cs}", !cjk.containsMatchIn(bare(loc.cs)))
             assertTrue("$name has no Japanese: ${loc.ja}", kana.containsMatchIn(loc.ja) || cjk.containsMatchIn(loc.ja))
             assertTrue("$name is bilingual by hand", " / " !in loc.en && " / " !in loc.ja && " / " !in loc.cs)
@@ -182,18 +182,9 @@ class GnssForecastReminderTest {
             assertEquals("$name: Czech takes other arguments", takes, specifier.findAll(loc.cs).count())
         }
         val reminder = ProductionSources.read("com/opentasker/core/huawei/GnssForecastReminder.kt")
-        assertTrue(
-            "the language is asked where the notification is built",
-            "val lang = language(context)" in reminder &&
-                // The app's language since 2026-12-15, the panels' own test — never the 健康 setting.
-                "fun language(context: Context): BandLanguage = com.sysadmindoc.ruledeck.core.huawei.PanelSay.language()" in reminder,
-        )
         for (old in listOf("衛星 / Satellite forecast", "閉じる / Close", "探索をやめる / Stop searching")) {
             assertTrue("$old is back", old !in reminder)
         }
-        // The variables the panel is bound to follow the same language when they are written.
-        val serve = ProductionSources.read("com/sysadmindoc/ruledeck/core/actions/HuaweiGnssAction.kt")
-        assertEquals(3, serve.split(")[GnssForecastReminder.language(ctx.app)]").size - 1)
     }
 
     /** Every surface is built from one text, so the notification and the dialog cannot disagree. */
@@ -203,7 +194,7 @@ class GnssForecastReminderTest {
         val text = GnssForecastReminder.statusText(until, now)
         for (lang in BandLanguage.entries) {
             assertTrue("our own end, in UTC", "2026-09-21 11:59" in text[lang])
-            assertTrue("with the remedy named", "衛星 生成" in text[lang])
+            assertTrue("with the remedy named", HealthTaskNames.shown(HealthTaskNames.BUILD, lang) in text[lang])
         }
         assertTrue("what is left, in days and hours", "2 日 19 時間" in text.ja)
         assertTrue("what is left, in days and hours", "2 d 19 h left" in text.en)
@@ -329,8 +320,8 @@ class GnssForecastReminderTest {
     fun `the stale almanac notification starts the search itself and is never a dead end`() {
         val reminder = ProductionSources.read("com/opentasker/core/huawei/GnssForecastReminder.kt")
         val watch = ProductionSources.read("com/opentasker/core/huawei/AlmanacWatch.kt")
-        // The button is the panel's, under the panel's own name in every language.
-        assertEquals(Loc("概略暦を探し続ける", "概略暦を探し続ける", "概略暦を探し続ける"), GnssSay.keepSearching)
+        // The button should match the panel.
+        assertEquals(Loc("Keep searching", "概略暦を探し続ける", "概略暦を探し続ける"), GnssSay.keepSearching)
         assertEquals(Loc("Dismiss", "閉じる", "Zavřít"), GnssSay.dismiss)
         assertTrue(
             "the search starts from the notification that says it is needed",
@@ -354,7 +345,7 @@ class GnssForecastReminderTest {
         assertTrue("Tuesdays and Fridays" in text.en && "火曜と金曜" in text.ja && "v úterý a v pátek" in text.cs)
         assertTrue("2026-12-15" in text.en && "2026-12-15" in text.ja && "2026-12-15" in text.cs)
         assertTrue("on the panel" !in text.en && "画面の「" !in text.ja && "na panelu" !in text.cs)
-        assertTrue("below" in text.en && "下の「概略暦を探し続ける」" in text.ja && "níže" in text.cs)
+        assertTrue("“${GnssSay.keepSearching.en}” button below" in text.en && "下の「概略暦を探し続ける」" in text.ja && "níže" in text.cs)
         val manifest = java.io.File(ProductionSources.repoRoot.toFile(), "app/src/main/AndroidManifest.xml").readText()
         for (action in listOf("com.opentasker.huawei.ALMANAC_START", "com.opentasker.huawei.ALMANAC_DISMISS")) {
             assertTrue("$action is sent but not declared", "android:name=\"$action\"" in manifest)
@@ -400,7 +391,7 @@ class GnssForecastReminderTest {
         assertTrue("the build writes the stale banner from PanelSay", "PanelSay.alertAlmanacStale.of(" in build)
         assertTrue(
             "the stale banner must name the button as it now reads",
-            "Press 概略暦を探し続ける on the panel" in PanelSay.alertAlmanacStale.en &&
+            "Press “Keep searching” on the panel" in PanelSay.alertAlmanacStale.en &&
                 "「概略暦を探し続ける」" in PanelSay.alertAlmanacStale.ja,
         )
         assertTrue(

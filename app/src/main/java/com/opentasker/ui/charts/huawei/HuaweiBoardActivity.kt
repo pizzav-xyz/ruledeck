@@ -32,7 +32,6 @@ import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncState
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiWorkoutStore
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
-import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.ChartStyle
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 import com.sysadmindoc.ruledeck.ui.charts.LocalBandLanguage
@@ -65,11 +64,7 @@ class HuaweiBoardActivity : ComponentActivity() {
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             val chartStyle = remember(themePrefs) { ChartStyle.from(themePrefs) }
-            var state by remember {
-                mutableStateOf(
-                    HuaweiBoardState(lang = CzechDisplay.shown(HuaweiSettings.language(applicationContext))),
-                )
-            }
+            var state by remember { mutableStateOf(HuaweiBoardState()) }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             // The sync dialog shows the app's one sync run (HuaweiSyncSession), so hiding the dialog
             // or closing this window leaves the run going; this only says whether it is on screen.
@@ -183,7 +178,7 @@ class HuaweiBoardActivity : ComponentActivity() {
                 runCatching {
                     executeAndLogTask(
                         appContext = applicationContext, db = db, task = decoded.value,
-                        source = "健康 board", logTag = "HuaweiBoard",
+                        source = "Health board", logTag = "HuaweiBoard",
                     )
                 }
             }

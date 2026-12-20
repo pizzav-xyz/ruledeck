@@ -613,7 +613,7 @@ object MetricSpecs {
     val STEPS = MetricSpec(
         key = BandMetric.STEPS_MINUTE,
         label = Loc("Steps", "歩数", "Kroky"),
-        unit = "歩",
+        unit = "steps",
         color = ChartPalette.STEPS,
         render = RenderKind.BARS,
         cadenceSec = 60,

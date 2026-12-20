@@ -190,7 +190,7 @@ object CapabilityState {
     fun blockedDetail(req: CapabilityRequirement, context: Context): String? = when (req) {
         CapabilityRequirement.Accessibility ->
             if (ShiroiKumaAccessibilityService.isEnabledButNotRunning(context)) {
-                tr("It IS switched on in System Settings — but Android is not running it. That happens when the service is killed and the system marks it crashed; it will not start again on its own.\n\nFix: open Accessibility settings below, turn 白い熊 自由作業盤 OFF and then ON again.")
+                tr("It IS switched on in System Settings — but Android is not running it. That happens when the service is killed and the system marks it crashed; it will not start again on its own.\n\nFix: open Accessibility settings below, turn White Bear Automation OFF and then ON again.")
             } else {
                 null
             }

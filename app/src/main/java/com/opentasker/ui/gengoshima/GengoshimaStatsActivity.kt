@@ -112,7 +112,7 @@ private fun StatsScreen(onClose: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row {
-            Text(tr("言語島 — Statistics"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+            Text(tr("Language Islands — Statistics"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
             HeaderPill(tr("Close"), onClose)
         }
 

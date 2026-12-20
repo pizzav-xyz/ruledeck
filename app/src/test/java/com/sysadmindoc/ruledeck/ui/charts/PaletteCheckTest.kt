@@ -84,7 +84,7 @@ class PaletteCheckTest {
 
         val report = PaletteCheck.validate(listOf("REM" to humeViolet, "deep" to blue))
         assertEquals(PaletteCheck.Verdict.FAIL, report.verdict)
-        assertTrue(report.failures.any { it.check == "色覚" })
+        assertTrue(report.failures.any { it.check == "Color blindness" })
     }
 
     /** Two colours a full-colour reader cannot separate fail even if a CVD sim pulls them apart. */
@@ -94,7 +94,7 @@ class PaletteCheckTest {
             listOf("a" to 0xFF3987E5.toInt(), "b" to 0xFF3B88E4.toInt()),
         )
         assertEquals(PaletteCheck.Verdict.FAIL, report.verdict)
-        assertTrue(report.failures.any { it.check == "識別" })
+        assertTrue(report.failures.any { it.check == "Color separation" })
     }
 
     /** A grey has no hue to carry identity with, so the chroma floor warns rather than passing it. */
@@ -103,7 +103,7 @@ class PaletteCheckTest {
         val report = PaletteCheck.validate(
             listOf("a" to 0xFF8A8A85.toInt(), "b" to 0xFFD95926.toInt()),
         )
-        assertTrue(report.findings.any { it.check == "彩度" && it.verdict != PaletteCheck.Verdict.PASS })
+        assertTrue(report.findings.any { it.check == "Chroma" && it.verdict != PaletteCheck.Verdict.PASS })
     }
 
     /** A mark too dark to see against the card is a contrast problem, not a taste problem. */
@@ -113,7 +113,7 @@ class PaletteCheckTest {
             listOf("a" to 0xFF141414.toInt(), "b" to 0xFFD95926.toInt()),
         )
         assertTrue(
-            report.findings.any { it.check == "コントラスト" && it.verdict != PaletteCheck.Verdict.PASS },
+            report.findings.any { it.check == "Contrast" && it.verdict != PaletteCheck.Verdict.PASS },
         )
     }
 

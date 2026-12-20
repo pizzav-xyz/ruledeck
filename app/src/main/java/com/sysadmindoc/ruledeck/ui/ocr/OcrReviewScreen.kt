@@ -521,7 +521,7 @@ internal fun flash(context: Context, prefs: ThemePrefs, text: String) {
 
 private fun copyToClipboard(context: Context, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
-    clipboard.setPrimaryClip(ClipData.newPlainText("文字認識", text))
+    clipboard.setPrimaryClip(ClipData.newPlainText("OCR", text))
 }
 
 /** Android bitmap to the engine's plain pixel buffer — the one place the two worlds meet. */

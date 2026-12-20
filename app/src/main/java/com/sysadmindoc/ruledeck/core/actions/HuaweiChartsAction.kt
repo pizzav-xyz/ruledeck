@@ -4,8 +4,6 @@ import com.sysadmindoc.ruledeck.core.engine.Action
 import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
-import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
-import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
 import com.opentasker.ui.charts.huawei.HuaweiChartsActivity
 import com.sysadmindoc.ruledeck.ui.charts.huawei.HuaweiMetricSpecs
 
@@ -32,11 +30,6 @@ class HuaweiChartsAction : Action {
                 "unknown metric '$requested' — one of: " +
                     HuaweiMetricSpecs.ALL.joinToString(", ") { it.key.removePrefix("hw:") },
             )
-        }
-        // Persisted rather than merely passed: the window can be resumed by the system long after
-        // the task that opened it has finished, and it must come back up in the same language.
-        args["lang"]?.trim()?.takeIf { it.isNotEmpty() }?.let {
-            HuaweiSettings.setLanguage(ctx.app, BandLanguage.parse(it).tag)
         }
         HuaweiChartsActivity.open(ctx.app, metric)
         return ActionResult.Success

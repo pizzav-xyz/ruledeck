@@ -36,8 +36,8 @@ class OnseRenderTest {
     @Test
     fun onlyAStartFailureRaisesTheOpenOnseWarning() {
         assertTrue(OnseWarning.needsAttention("ERROR:no-foreground-start"))
-        assertTrue(OnseWarning.needsAttention("ERROR:音声 did not answer — not installed, frozen, or its start was blocked"))
-        assertTrue(OnseWarning.needsAttention("ERROR:音声 answered the wake-up but nothing came back for the render in 90s"))
+        assertTrue(OnseWarning.needsAttention("ERROR:Speech did not answer — not installed, frozen, or its start was blocked"))
+        assertTrue(OnseWarning.needsAttention("ERROR:Speech answered the wake-up but nothing came back for the render in 90s"))
         assertFalse(OnseWarning.needsAttention("OK:2|1|3"))
         assertFalse(OnseWarning.needsAttention("ERROR:voice not installed: 31 (7.vvm)"))
         assertFalse(OnseWarning.needsAttention("ERROR:cancelled|1|0|3"))

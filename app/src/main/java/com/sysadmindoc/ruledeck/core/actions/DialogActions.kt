@@ -469,6 +469,6 @@ class FormDialogAction : Action {
  * A blank translation counts as none.
  */
 internal fun inAppLanguage(args: Map<String, String>, key: String): String {
-    val language = java.util.Locale.getDefault().language
+    val language = com.sysadmindoc.ruledeck.core.engine.ArgLanguage.appLanguage()
     return args["${key}_$language"]?.takeIf { it.isNotBlank() } ?: args[key].orEmpty()
 }

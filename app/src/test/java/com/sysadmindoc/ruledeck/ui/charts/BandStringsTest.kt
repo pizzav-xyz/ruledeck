@@ -104,25 +104,11 @@ class BandStringsTest {
                 val loc = field.get(table) as Loc
                 val name = "${table::class.java.simpleName}.${field.name}"
                 seen++
-                assertFalse("$name holds Japanese in its English slot: ${loc.en.take(60)}", cjk.containsMatchIn(bare(loc.en)))
+                assertFalse("$name holds Japanese in its English slot: ${loc.en.take(60)}", cjk.containsMatchIn(loc.en))
                 assertFalse("$name holds Japanese in its Czech slot: ${loc.cs.take(60)}", cjk.containsMatchIn(bare(loc.cs)))
             }
         }
         assertTrue("the tables lost their lines ($seen)", seen > 300)
-    }
-
-    @Test
-    fun `the language tag parses tolerantly and never throws`() {
-        assertEquals(BandLanguage.EN, BandLanguage.parse("en-US"))
-        assertEquals(BandLanguage.EN, BandLanguage.parse("en"))
-        assertEquals(BandLanguage.EN, BandLanguage.parse("EN_us"))
-        assertEquals(BandLanguage.JA, BandLanguage.parse("ja-JP"))
-        assertEquals(BandLanguage.JA, BandLanguage.parse("ja"))
-        assertEquals(BandLanguage.JA, BandLanguage.parse("日本語"))
-        // A typo in the settings task must not stop the window opening.
-        assertEquals(BandLanguage.DEFAULT, BandLanguage.parse("klingon"))
-        assertEquals(BandLanguage.DEFAULT, BandLanguage.parse(""))
-        assertEquals(BandLanguage.DEFAULT, BandLanguage.parse(null))
     }
 
     @Test
@@ -131,8 +117,6 @@ class BandStringsTest {
         assertEquals("en-US", BandLanguage.EN.tag)
         assertEquals("ja-JP", BandLanguage.JA.tag)
         assertEquals("cs-CZ", BandLanguage.CS.tag)
-        assertEquals(BandLanguage.CS, BandLanguage.parse("cs-CZ"))
-        assertEquals(BandLanguage.CS, BandLanguage.parse("cs"))
     }
 
     @Test

@@ -164,7 +164,7 @@ private fun EntryScreen(onClose: () -> Unit, onGenerate: () -> Unit) {
     ) {
         Row(Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                Text(tr("言語島 — Write sentences"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(tr("Language Islands — Write sentences"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(
                     status ?: tr("When done, press “Translate & voice” below"),
                     fontSize = 13.sp,
@@ -321,7 +321,7 @@ internal fun NewIslandDialog(onDismiss: () -> Unit, onCreate: (String, String) -
                 // tapped explains nothing to someone deciding whether to tap it (白い熊, 2026-09-30).
                 Text(
                     tr(
-                        "Who you're talking to, and how formally: it sets the politeness of every sentence in the island. Blank means polite (です／ます).",
+                        "Who you're talking to, and how formally: it sets the politeness of every sentence in the island. Blank means polite (desu/masu).",
                     ),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

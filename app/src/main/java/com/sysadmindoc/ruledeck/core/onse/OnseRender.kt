@@ -140,8 +140,8 @@ object OnseRender {
         val wakeMs = SystemClock.elapsedRealtime() - started
         if (describe == null) {
             return Result(
-                "ERROR:音声 did not answer — not installed, frozen, or its start was blocked " +
-                    "(set 白い熊 音声 to 手動管理 with every switch on in アプリ起動管理)",
+                "ERROR:Speech did not answer — not installed, frozen, or its start was blocked " +
+                    "(set White Bear Speech to Manage manually with every switch on in App launch)",
                 emptyList(), wakeMs, null, wakeMs, null,
             )
         }
@@ -194,10 +194,10 @@ object OnseRender {
                 if (reply == null) {
                     cancel(app, requestId, token)
                     val what = if (replies.isEmpty()) {
-                        "音声 answered the wake-up but nothing came back for the render in " +
+                        "Speech answered the wake-up but nothing came back for the render in " +
                             "${stallMs / 1000}s — its render service may have been refused a start"
                     } else {
-                        "音声 went quiet for ${stallMs / 1000}s after ${replies.size} of " +
+                        "Speech went quiet for ${stallMs / 1000}s after ${replies.size} of " +
                             "${replies.first().total} — cancelled"
                     }
                     return Result(

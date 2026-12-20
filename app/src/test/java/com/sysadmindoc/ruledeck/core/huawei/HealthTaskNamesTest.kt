@@ -68,50 +68,49 @@ class HealthTaskNamesTest {
     }
 
     @Test
-    fun `a text shows the alias when the map has one, else the Japanese name`() {
+    fun `a text shows the alias when the map has one, else the English label`() {
         map(null)
-        assertEquals(HealthTaskNames.PAIR, HealthTaskNames.shown(HealthTaskNames.PAIR))
-        assertEquals("時計接続（D3）", HealthTaskNames.shownShort(HealthTaskNames.PAIR))
-        assertEquals("健康の設定", HealthTaskNames.shownShort(HealthTaskNames.SETTINGS))
+        assertEquals("Pair watch", HealthTaskNames.shown(HealthTaskNames.PAIR))
+        assertEquals("Health settings", HealthTaskNames.shown(HealthTaskNames.SETTINGS))
+        assertEquals("Task ユーザー -- [1]", HealthTaskNames.shown("Task ユーザー -- [1]"))
         map("${HealthTaskNames.PAIR}\tSpárovat hodinky\n")
         assertEquals("Spárovat hodinky", HealthTaskNames.shown(HealthTaskNames.PAIR))
-        assertEquals("Spárovat hodinky", HealthTaskNames.shownShort(HealthTaskNames.PAIR))
-        assertEquals(HealthTaskNames.BUILD, HealthTaskNames.shown(HealthTaskNames.BUILD))
+        assertEquals("Build satellite forecast", HealthTaskNames.shown(HealthTaskNames.BUILD))
         // The map follows the variable: changed, it is read again.
         map("${HealthTaskNames.PAIR}\tPárování\n")
         assertEquals("Párování", HealthTaskNames.shown(HealthTaskNames.PAIR))
         // A source that throws is no map, not a crash.
         HealthTaskNames.source = { error("not ready") }
-        assertEquals(HealthTaskNames.PAIR, HealthTaskNames.shown(HealthTaskNames.PAIR))
+        assertEquals("Pair watch", HealthTaskNames.shown(HealthTaskNames.PAIR))
     }
 
     @Test
     fun `a text quoting a task names it as this phone does, in every language`() {
-        val text = Loc("Run 「衛星 生成」 now", "いま「衛星 生成」を", "Spusťte úlohu „衛星 生成“ hned")
+        val text = Loc("Run “Build satellite forecast” now", "いま「衛星 生成」を", "Spusťte úlohu „衛星 生成“ hned")
         map(null)
         assertTrue(text === text.named(HealthTaskNames.BUILD))
         map("${HealthTaskNames.BUILD}\tSestavit předpověď 100%\n")
         val named = text.named(HealthTaskNames.BUILD)
         assertEquals("Spusťte úlohu „Sestavit předpověď 100%%“ hned", named.cs)
-        assertEquals("Run 「Sestavit předpověď 100%%」 now", named.en)
+        assertEquals("Run “Sestavit předpověď 100%%” now", named.en)
         assertFalse("衛星" in named.ja)
         // The texts of the app that quote a task do so through the map.
         assertTrue("Sestavit předpověď" in GnssSay.markupDoDead.cs)
         assertTrue("Sestavit předpověď" in PanelSay.alertTooOld.en)
         map(null)
-        assertEquals("Run 「衛星 生成」 now", GnssSay.markupDoDead.en)
-        assertTrue(PanelSay.alertTooOld.en.endsWith("Rebuild with 衛星 生成."))
+        assertEquals("Run “Build satellite forecast” now", GnssSay.markupDoDead.en)
+        assertTrue(PanelSay.alertTooOld.en.endsWith("Rebuild with “Build satellite forecast”."))
     }
 
     @Test
     fun `a step without a watch says so, and names the pairing task as this phone does`() {
         map(null)
-        assertEquals("No watch is paired on this phone — run 「時計接続（D3）」 first.", HuaweiSettings.noWatchSaid(BandLanguage.EN))
-        assertEquals("V tomto telefonu nejsou spárované žádné hodinky — nejprve spusťte úlohu „時計接続（D3）“.", HuaweiSettings.noWatchSaid(BandLanguage.CS))
-        assertTrue("「時計接続（D3）」" in HuaweiSettings.noWatchSaid(BandLanguage.JA))
+        assertEquals("No watch is paired on this phone — run “Pair watch” first.", HuaweiSettings.noWatch())
+        assertEquals("V tomto telefonu nejsou spárované žádné hodinky — nejprve spusťte úlohu „時計接続（D3）“.", HuaweiSettings.noWatch(BandLanguage.CS))
+        assertTrue("「時計接続（D3）」" in HuaweiSettings.noWatch(BandLanguage.JA))
         map("${HealthTaskNames.PAIR}\tSpárovat hodinky\n${HealthTaskNames.SETTINGS}\tNastavení Zdraví\n")
-        assertEquals("V tomto telefonu nejsou spárované žádné hodinky — nejprve spusťte úlohu „Spárovat hodinky“.", HuaweiSettings.noWatchSaid(BandLanguage.CS))
-        assertEquals("Adresa hodinek není nastavena — nejprve ji zadejte v úloze „Nastavení Zdraví“.", HuaweiSettings.noAddressSaid(BandLanguage.CS))
+        assertEquals("V tomto telefonu nejsou spárované žádné hodinky — nejprve spusťte úlohu „Spárovat hodinky“.", HuaweiSettings.noWatch(BandLanguage.CS))
+        assertEquals("Adresa hodinek není nastavena — nejprve ji zadejte v úloze „Nastavení Zdraví“.", HuaweiSettings.noAddress(BandLanguage.CS))
     }
 
     @Test
@@ -139,8 +138,9 @@ class HealthTaskNamesTest {
         assertTrue("„Spárovat hodinky“" in cs)
         assertTrue("bond-lost_x.txt" in cs)
         assertFalse("The watch" in cs)
-        val en = HuaweiBondWatch.lostText(BandLanguage.EN, "20:00", "—", HealthTaskNames.PAIR, null)
-        assertTrue("tapping this runs 「${HealthTaskNames.PAIR}」." in en)
+        map(null)
+        val en = HuaweiBondWatch.lostText(BandLanguage.EN, "20:00", "—", HealthTaskNames.shown(HealthTaskNames.PAIR), null)
+        assertTrue("tapping this runs “Pair watch”." in en)
         assertTrue(en.endsWith("The evidence could not be saved."))
         val ja = HuaweiBondWatch.lostText(BandLanguage.JA, "20:00", "16:00", HealthTaskNames.PAIR, "f.txt")
         assertTrue(ja.lineSequence().first().startsWith("20:00 に時計の接続が外れているのに気づきました"))

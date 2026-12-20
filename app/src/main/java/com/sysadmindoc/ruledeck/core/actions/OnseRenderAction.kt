@@ -71,7 +71,7 @@ class OnseRenderAction : Action {
             stallMs = stallSec * 1000L,
         ) { reply ->
             ctx.logger(
-                "音声 ${reply.index}/${reply.total}: " +
+                "Speech ${reply.index}/${reply.total}: " +
                     if (reply.ok) "${File(reply.outPath).name} (${reply.durationMs} ms)"
                     else "FAILED — ${reply.error}",
             )
@@ -90,7 +90,7 @@ class OnseRenderAction : Action {
         ctx.variables.set("${store}_first_ms", result.firstItemMs?.toString().orEmpty())
         ctx.variables.set("${store}_elapsed_ms", result.elapsedMs.toString())
         ctx.logger(
-            "音声 render: ${result.result} — woke in ${result.wakeMs} ms, first file at " +
+            "Speech render: ${result.result} — woke in ${result.wakeMs} ms, first file at " +
                 "${result.firstItemMs ?: "—"} ms, all in ${result.elapsedMs} ms",
         )
         // Not a run-log line nobody reads: when 音声 could not be started at all, say what fixes it

@@ -2,22 +2,7 @@ package com.sysadmindoc.ruledeck.ui.charts
 
 import androidx.compose.runtime.staticCompositionLocalOf
 
-/**
- * 「健康」 in three languages.
- *
- * The window is opened from a task, so the language is a setting in `健康の設定 -- [727][01]` like
- * every other 健康 setting — `%Band_Language`, `en-US`, `ja-JP` or `cs-CZ` (Czech since 2026-12-10).
- *
- * ## Why a pair type rather than Android resources
- *
- * `strings.xml` would tie the display language to the **device** locale, and this has to follow a
- * workspace variable instead: 白い熊 reads these tables in English on a Japanese phone. Resource
- * qualifiers cannot express "this one screen, in the language a task chose".
- *
- * The type also makes a missing translation a **compile error** rather than a silent fallback to
- * another language. There is no shorter constructor and no default, so a string cannot be added
- * without all three languages.
- */
+/** Health text variants and watch locale tags. The app always displays English. */
 enum class BandLanguage(val tag: String) {
     EN("en-US"),
     JA("ja-JP"),
@@ -26,24 +11,6 @@ enum class BandLanguage(val tag: String) {
 
     companion object {
         val DEFAULT = EN
-
-        /**
-         * Parse a tag, tolerantly.
-         *
-         * `en`, `en-US`, `en_us` and `English` all mean English; `cs`, `cs-CZ`, `cz` and `Čeština`
-         * mean Czech. An unrecognised value falls back to
-         * [DEFAULT] rather than failing: a typo in the settings task must not stop the window opening.
-         */
-        fun parse(raw: String?): BandLanguage {
-            val v = raw?.trim()?.lowercase()?.replace('_', '-').orEmpty()
-            return when {
-                v.isEmpty() -> DEFAULT
-                v.startsWith("ja") || v.startsWith("jp") || v.startsWith("日本") -> JA
-                v.startsWith("cs") || v.startsWith("cz") || v.startsWith("če") -> CS
-                v.startsWith("en") -> EN
-                else -> DEFAULT
-            }
-        }
     }
 }
 
@@ -295,7 +262,7 @@ object BandText {
         "Zaznamenaných nocí: %d · hodnocených: %d",
     )
     val registerEmpty = Loc(
-        "No sessions marked yet. Mark one with 運動記録, and the night that follows it will appear here beside it.",
+        "No sessions marked yet. Log a workout, and the night that follows it will appear here beside it.",
         "まだ運動が記録されていない。運動記録で記録すれば、その次の夜がここに並んで出る。",
         "Zatím není označené žádné cvičení. Označte ho úlohou 運動記録 a noc, která po něm následuje, "
             + "se zobrazí zde vedle něj.",
@@ -347,7 +314,7 @@ object BandText {
         "Všechny noci a všechna hodnocení — řádků: %d, hodnocených: %d",
     )
     val registerNightsNote = Loc(
-        "Newest first. Woke is the number you tapped. Night HR, the low, time asleep, HRV and blood oxygen are graded against published ranges — tap the i above for the cut points and their sources. Skin temperature, deep, deep+REM, bed HR, the swing and breathing are graded against your own recent nights, because no absolute band fits them. These are the same grades as everywhere else in 健康. A dash is a value the band never recorded; a row of dashes is a rating with no night beside it.",
+        "Newest first. Woke is the number you tapped. Night HR, the low, time asleep, HRV and blood oxygen are graded against published ranges — tap the i above for the cut points and their sources. Skin temperature, deep, deep+REM, bed HR, the swing and breathing are graded against your own recent nights, because no absolute band fits them. These are the same grades as everywhere else in Health. A dash is a value the band never recorded; a row of dashes is a rating with no night beside it.",
         "新しい順。体感は押した数字そのもの。夜間心拍・最低心拍・実睡眠・心拍変動・血中酸素は公表された範囲で採点する — 区切りと出典は上の i を押せば出る。皮膚温・深い睡眠・深＋レム・就床心拍・振れ・呼吸数は自分自身の直近の夜と比べる。当てはまる絶対的な基準がないため。健康のほかの画面と同じ採点である。ダッシュはバンドが記録しなかった値、全部ダッシュの行は夜のない評価。",
         "Nejnovější první. Probuzení je číslo, na které jste klepli. Noční TF, minimum, doba spánku, HRV a okysličení "
             + "krve se hodnotí podle publikovaných rozsahů — hranice a jejich zdroje zobrazíte klepnutím "
@@ -447,7 +414,7 @@ object BandText {
         "Číslo, na které jste klepli. Není co převádět ani s čím srovnávat — samo už je stupnicí.",
     )
     val bandsRingNote = Loc(
-        "These are the grades everywhere in 健康: the deviation strip, the Recovery card and the health index "
+        "These are the grades everywhere in Health: the deviation strip, the Recovery card and the health index "
             + "colour and word the same number the same way. Where \"usual …\" is printed beside a "
             + "reading, that is your own recent range — a fact about your nights, not the grade.",
         "これが健康のどこでも同じ採点である。平常との差、回復のカード、健康指数は、同じ数字を同じ色と言葉で"
@@ -790,7 +757,7 @@ object BandText {
     )
     /** The same note before there is a baseline to quote a threshold from. */
     val registerNightsNotePlain = Loc(
-        "Newest first. Woke is the number you tapped. Heart rate, the low, sleep, HRV and blood oxygen are graded on published ranges; the other measured columns against your own recent nights — 3 inside your usual range, 4 and 5 outside it on the worse side, 2 and 1 on the better. These are the same grades as everywhere else in 健康. A dash is a value the band never recorded; a row of dashes is a rating with no night beside it. Grey means there is no baseline yet to judge against.",
+        "Newest first. Woke is the number you tapped. Heart rate, the low, sleep, HRV and blood oxygen are graded on published ranges; the other measured columns against your own recent nights — 3 inside your usual range, 4 and 5 outside it on the worse side, 2 and 1 on the better. These are the same grades as everywhere else in Health. A dash is a value the band never recorded; a row of dashes is a rating with no night beside it. Grey means there is no baseline yet to judge against.",
         "新しい順。体感はあなたが押した数字そのもの。心拍・最低心拍・睡眠・心拍変動・血中酸素は公表された範囲で採点し、ほかの測定値は自分自身の直近の夜と比べる：3 は平常の範囲内、4 と 5 は悪い側の外、2 と 1 は良い側の外。健康のほかの画面と同じ採点である。ダッシュはバンドが記録しなかった値、全部ダッシュの行は夜のない評価。灰色はまだ比べる基準がない値。",
         "Nejnovější první. Probuzení je číslo, na které jste klepli. Tepová frekvence, minimum, spánek, HRV "
             + "a okysličení krve se hodnotí podle publikovaných rozsahů, ostatní měřené sloupce podle "

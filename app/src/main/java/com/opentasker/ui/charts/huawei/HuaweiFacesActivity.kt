@@ -29,7 +29,6 @@ import com.sysadmindoc.ruledeck.core.huawei.saidOrNull
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
-import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.ChartStyle
 import com.sysadmindoc.ruledeck.ui.charts.LocalBandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.LocalChartStyle
@@ -68,7 +67,7 @@ class HuaweiFacesActivity : ComponentActivity() {
     private fun renderFrom(intent: Intent?) {
         val dir = intent?.getStringExtra(EXTRA_DIR)?.takeIf { it.isNotBlank() }
             ?: com.sysadmindoc.ruledeck.core.huawei.HealthDirectories.faces().orEmpty()
-        val lang = CzechDisplay.shown(HuaweiSettings.language(applicationContext))
+        val lang = BandLanguage.DEFAULT
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             val chartStyle = remember(themePrefs) { ChartStyle.from(themePrefs) }

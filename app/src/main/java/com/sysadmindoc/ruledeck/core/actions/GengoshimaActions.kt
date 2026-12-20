@@ -40,7 +40,7 @@ class GengoshimaListenAction : Action {
         GengoshimaSettings.remember(ctx.app, GengoshimaSettings.from(ctx.variables))
         val raw = ctx.variables.expand(args["mode"].orEmpty()).trim()
         val mode = com.opentasker.ui.gengoshima.ListenMode.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
-        if (raw.isNotEmpty() && mode == null) return ActionResult.Failure("言語島: mode must be listen, shadow or recall, not '$raw'")
+        if (raw.isNotEmpty() && mode == null) return ActionResult.Failure("Language Islands: mode must be listen, shadow or recall, not '$raw'")
         ctx.app.startActivity(com.opentasker.ui.gengoshima.GengoshimaPlayerActivity.intent(ctx.app, mode))
         return ActionResult.Success
     }
@@ -143,7 +143,7 @@ open class GengoshimaGenerateAction(
         val started = GenerationRunner.start(ctx.app, settings, mode)
         if (window) ctx.app.startActivity(GengoshimaProgressActivity.intent(ctx.app))
         if (!wait) {
-            ctx.logger(if (started) "言語島: generation started" else "言語島: a run is already going")
+            ctx.logger(if (started) "Language Islands: generation started" else "Language Islands: a run is already going")
             return ActionResult.Success
         }
         // Wait for THE run — this one, or the one already going — to finish, and report it.
@@ -153,9 +153,9 @@ open class GengoshimaGenerateAction(
         ctx.variables.set("${store}_translated", summary.translated.toString())
         ctx.variables.set("${store}_voiced", summary.voiced.toString())
         ctx.variables.set("${store}_failed", summary.failed.toString())
-        ctx.logger("言語島: ${summary.line()}")
+        ctx.logger("Language Islands: ${summary.line()}")
         return if (summary.error == null && summary.failed == 0) ActionResult.Success
-        else ActionResult.Failure("言語島: ${summary.line()}")
+        else ActionResult.Failure("Language Islands: ${summary.line()}")
     }
 }
 
@@ -191,11 +191,11 @@ class GengoshimaCaptureAction : Action {
         val line = when (op) {
             "mode" -> capture.toggleMode(ctx.app)
             "sentence" -> capture.sentence(ctx.app)
-            else -> return ActionResult.Failure("言語島 capture: op must be mode or sentence, not '$op'")
+            else -> return ActionResult.Failure("Language Islands capture: op must be mode or sentence, not '$op'")
         }
         ctx.variables.expand(args["store"].orEmpty()).trim().removePrefix("%").takeIf { it.isNotEmpty() }
             ?.let { ctx.variables.set(it, line) }
-        ctx.logger("言語島 capture: $line")
+        ctx.logger("Language Islands capture: $line")
         return ActionResult.Success
     }
 }

@@ -590,8 +590,8 @@
 : vynecháno: %1$d
 = %1$d settings keep their value on import
 : nastavení, která si při importu ponechají hodnotu: %1$d
-= 1. In 白い熊 自由作業盤 press “+” and choose “Import JSON…”.
-: 1. V aplikaci 白い熊 自由作業盤 stiskněte „+“ a zvolte „Importovat JSON…“.
+= 1. In White Bear Automation press “+” and choose “Import JSON…”.
+: 1. V aplikaci White Bear Automation stiskněte „+“ a zvolte „Importovat JSON…“.
 = 2. Pick this file.
 : 2. Vyberte tento soubor.
 = 3. On an update, choose “Into existing” for the project “%1$s” and leave the items on overwrite. The settings you entered are kept.
@@ -634,8 +634,8 @@
 : Příliš krátké na kontrolu
 = Written: %1$s
 : Zapsáno: %1$s
-= “%1$s” — a project for 白い熊 自由作業盤
-: „%1$s“ — projekt pro 白い熊 自由作業盤
+= “%1$s” — a project for White Bear Automation
+: „%1$s“ — projekt pro White Bear Automation
 = “%1$s”: %2$d tasks, %3$d profiles, %4$d scenes
 : „%1$s“: úlohy %2$d, profily %3$d, scény %4$d
 = transfer|Speed

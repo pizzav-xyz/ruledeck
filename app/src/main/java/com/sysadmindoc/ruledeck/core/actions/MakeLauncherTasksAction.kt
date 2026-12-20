@@ -240,7 +240,7 @@ class MakeLauncherTasksAction : Action {
         ctx.logger("Created $created launcher tasks in $groupName ($skipped already had one)")
         if (createdNames.isNotEmpty()) {
             withContext(Dispatchers.Main) { TaskShortcutClip.copy(ctx.app, createdNames.sorted()) }
-            ctx.logger("Copied ${createdNames.size} task name(s) for 白い熊 雷起動盤's 「貼り付け」")
+            ctx.logger("Copied ${createdNames.size} task name(s) for the Paste command in White Bear Lightning Launcher")
         }
         return ActionResult.Success
     }

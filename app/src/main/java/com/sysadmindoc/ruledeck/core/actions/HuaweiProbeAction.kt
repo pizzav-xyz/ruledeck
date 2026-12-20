@@ -178,12 +178,12 @@ class HuaweiProbeAction : Action {
 
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val address = HuaweiSettings.addressFor(ctx.app, args)
-            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch())
         // No path given: into the diagnostics directory chosen on this phone. There is no default.
         val out = args["out"]?.trim()?.ifEmpty { null }
             ?: com.sysadmindoc.ruledeck.core.huawei.HealthDirectories.diagnostics()
                 ?.let { File(it, "huawei-probe_${System.currentTimeMillis()}.txt").path }
-            ?: return ActionResult.Failure(HuaweiSettings.noDirectory(ctx.app))
+            ?: return ActionResult.Failure(HuaweiSettings.noDirectory())
         val report = StringBuilder()
         fun line(s: String = "") = report.append(s).append('\n')
 
@@ -683,7 +683,7 @@ class HuaweiProbeAction : Action {
                             "1a05" -> session.request(
                                 HuaweiCommands.SVC_ACCOUNT, HuaweiCommands.ACC_EXTENDED_ACCOUNT,
                                 HuaweiCommands.extendedAccount(
-                                    HuaweiSettings.accountId(ctx.app) ?: throw IllegalStateException("no account ID — run ${com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.shownShort(com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.SETTINGS)} and a sync first"),
+                                    HuaweiSettings.accountId(ctx.app) ?: throw IllegalStateException("no account ID — run ${com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.shown(com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.SETTINGS)} and a sync first"),
                                 ),
                             )
                             else -> throw IllegalArgumentException("unknown warm-up step '$which'")
@@ -746,8 +746,7 @@ class HuaweiProbeAction : Action {
                         val at = "  +%3ds  [%s]".format((System.currentTimeMillis() - started) / 1000, alive)
                         heardLine(at)
                         if (alive.startsWith("LINK")) {
-                            heardLine("  giving up: nothing can be heard over a dead link, and pretending")
-                            heardLine("  otherwise is what wasted 白い熊's time this morning.")
+                            heardLine("  giving up: nothing can be heard over a dead link.")
                             line("  the link died during the listen — see ${liveFile.path}")
                             break
                         }

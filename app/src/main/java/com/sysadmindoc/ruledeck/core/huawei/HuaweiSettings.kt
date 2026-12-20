@@ -3,6 +3,7 @@ package com.sysadmindoc.ruledeck.core.huawei
 import android.content.Context
 import org.json.JSONObject
 import androidx.core.content.edit
+import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
 
 /**
  * Connection settings and the band's bind credentials, in SharedPreferences.
@@ -43,7 +44,6 @@ object HuaweiSettings {
     private const val KEY_LOOKBACK_HOURS = "lookback_hours"
     private const val KEY_TIMEOUT_SEC = "timeout_sec"
     private const val KEY_BOUND_AT = "bound_at"
-    private const val KEY_LANGUAGE = "language"
     private const val KEY_BAND_LOCALE = "band_locale"
     private const val KEY_FACE_NAMES = "face_names"
 
@@ -118,35 +118,23 @@ object HuaweiSettings {
         args["address"]?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("%") }
 
     private val NO_WATCH = com.sysadmindoc.ruledeck.ui.charts.Loc(
-        "No watch is paired on this phone — run 「%s」 first.",
+        "No watch is paired on this phone — run “%s” first.",
         "この電話にはまだ時計が接続されていません — 先に「%s」を実行してください。",
         "V tomto telefonu nejsou spárované žádné hodinky — nejprve spusťte úlohu „%s“.",
     )
     private val NO_ADDRESS = com.sysadmindoc.ruledeck.ui.charts.Loc(
-        "No watch address is set — enter it in 「%s」 first.",
+        "No watch address is set — enter it in “%s” first.",
         "時計のアドレスが設定されていません — 先に「%s」で入力してください。",
         "Adresa hodinek není nastavena — nejprve ji zadejte v úloze „%s“.",
     )
 
-    /** The language a text without a window is said in — the one the 「健康」 windows show now. */
-    private fun shownLanguage(context: Context) =
-        com.sysadmindoc.ruledeck.ui.charts.CzechDisplay.shown(language(context))
+    fun noWatch(language: BandLanguage = BandLanguage.DEFAULT): String =
+        NO_WATCH[language].replace("%s", HealthTaskNames.shown(HealthTaskNames.PAIR, language))
 
-    /** What a step says when there is no device to talk to; it names the pairing task. */
-    fun noWatch(context: Context): String = noWatchSaid(shownLanguage(context))
+    fun noDirectory(): String = com.sysadmindoc.ruledeck.ui.charts.huawei.noDirectorySaid(BandLanguage.DEFAULT)
 
-    internal fun noWatchSaid(language: com.sysadmindoc.ruledeck.ui.charts.BandLanguage): String =
-        NO_WATCH[language].replace("%s", HealthTaskNames.shownShort(HealthTaskNames.PAIR))
-
-    /** What an action says when it needs a directory nobody chose; it names the task that chooses. */
-    fun noDirectory(context: Context): String =
-        com.sysadmindoc.ruledeck.ui.charts.huawei.noDirectorySaid(shownLanguage(context))
-
-    /** What the pairing itself says when it was given no address; it names the settings task. */
-    fun noAddress(context: Context): String = noAddressSaid(shownLanguage(context))
-
-    internal fun noAddressSaid(language: com.sysadmindoc.ruledeck.ui.charts.BandLanguage): String =
-        NO_ADDRESS[language].replace("%s", HealthTaskNames.shownShort(HealthTaskNames.SETTINGS))
+    fun noAddress(language: BandLanguage = BandLanguage.DEFAULT): String =
+        NO_ADDRESS[language].replace("%s", HealthTaskNames.shown(HealthTaskNames.SETTINGS, language))
 
     /**
      * 白い熊's Huawei account ID, the one Health sends in `0x1A/0x05` and `0x1A/0x01`. Private: it
@@ -250,23 +238,7 @@ object HuaweiSettings {
     }
 
     /**
-     * The 健康（Huawei） window's display language, held SEPARATELY from the Hume band's.
-     *
-     * Two windows, two settings tasks, two of everything else — one shared key would mean flipping
-     * the language in one window silently flipping the other. It is a stored preference rather than
-     * an argument passed at launch because the system can resume the window long after the task that
-     * opened it has finished, and it has to come back up in the language it was left in.
-     */
-    fun language(context: Context): String =
-        prefs(context).getString(KEY_LANGUAGE, null)?.ifEmpty { null } ?: "en-US"
-
-    fun setLanguage(context: Context, value: String) =
-        prefs(context).edit { putString(KEY_LANGUAGE, value) }
-
-    /**
-     * The language shown ON THE BAND — a different thing from [language], which is the language of
-     * OUR window, and the two are set independently on purpose. 白い熊 runs the report in English
-     * and the band in Japanese.
+     * The language shown on the watch is independent of the app's display language.
      *
      * Null means "never chosen here", and that is load-bearing: the band's own first-run picker is
      * the only other way this gets set, so asserting a locale we were never given would overwrite a

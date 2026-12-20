@@ -102,7 +102,7 @@ internal object BusyDialog {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(18), dp(16), dp(18), dp(16))
             background = GradientDrawable().apply {
-                setColor(Color.BLACK)
+                setColor(prefs.flashBackground)
                 cornerRadius = dp(22).toFloat()
                 setStroke(dp(2), accent)
             }

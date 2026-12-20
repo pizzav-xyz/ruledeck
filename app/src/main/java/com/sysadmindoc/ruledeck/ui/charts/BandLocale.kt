@@ -25,21 +25,3 @@ fun weekdayShort(epochMillis: Long, lang: BandLanguage): String {
     // Calendar counts from Sunday = 1.
     return weekdayShort((calendar.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7 + 1, lang)
 }
-
-/**
- * Czech in the health windows follows the APP's language (白い熊, 2026-12-10): while the app is in
- * Czech the windows show Czech; in any other language they show the stored `%Huawei_Language`, and a
- * stored `cs-CZ` shows English there.
- *
- * The language pill that could override this per window belonged to the Hume report and went with
- * it (2026-12-11), so nothing is stored here any more.
- */
-object CzechDisplay {
-    fun appIsCzech(): Boolean = Locale.getDefault().language == "cs"
-
-    /** The language a health window shows, given its [stored] setting. */
-    fun shown(stored: String?): BandLanguage {
-        if (appIsCzech()) return BandLanguage.CS
-        return BandLanguage.parse(stored).let { if (it == BandLanguage.CS) BandLanguage.EN else it }
-    }
-}

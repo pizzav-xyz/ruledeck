@@ -28,7 +28,6 @@ import com.sysadmindoc.ruledeck.core.huawei.of
 import com.sysadmindoc.ruledeck.core.huawei.plain
 import com.sysadmindoc.ruledeck.core.huawei.plus
 import com.sysadmindoc.ruledeck.core.huawei.said
-import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -95,10 +94,6 @@ object HuaweiSyncSession {
     fun cancel() {
         run?.cancel()
     }
-
-    /** The language the Huawei windows show now — what the notification, which has no window, follows. */
-    private fun lang(context: Context) =
-        CzechDisplay.shown(HuaweiSettings.language(context))
 
     private fun at(startedAt: Long) = ((System.currentTimeMillis() - startedAt) / 1000).toInt()
 
@@ -253,7 +248,7 @@ object HuaweiSyncSession {
         if (decoded.issue != null) return
         executeAndLogTask(
             appContext = context, db = db, task = decoded.value,
-            source = "健康 board", logTag = "HuaweiBoard",
+            source = "Health board", logTag = "HuaweiBoard",
         )
     }
 
@@ -311,15 +306,14 @@ object HuaweiSyncSession {
 
     private fun notifyRunning(context: Context) {
         val nm = manager(context) ?: return
-        val lang = lang(context)
         val cuts = _state.value.cuts
         nm.notify(
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(UiRoles.argb(UiRole.NOTIFICATION_ACCENT))
-                .setContentTitle(NOTE_RUNNING[lang])
-                .setContentText(if (cuts > 0) NOTE_CUTS[lang].format(cuts) else NOTE_TAP[lang])
+                .setContentTitle(NOTE_RUNNING.en)
+                .setContentText(if (cuts > 0) NOTE_CUTS.en.format(cuts) else NOTE_TAP.en)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(reopen(context))
@@ -329,16 +323,15 @@ object HuaweiSyncSession {
 
     private fun notifyDone(context: Context, summary: Loc) {
         val nm = manager(context) ?: return
-        val lang = lang(context)
         val cuts = _state.value.cuts
-        val text = listOfNotNull(NOTE_CUTS[lang].format(cuts).takeIf { cuts > 0 }, summary[lang].takeIf { it.isNotBlank() })
+        val text = listOfNotNull(NOTE_CUTS.en.format(cuts).takeIf { cuts > 0 }, summary.en.takeIf { it.isNotBlank() })
             .joinToString("\n")
         nm.notify(
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(UiRoles.argb(UiRole.NOTIFICATION_ACCENT))
-                .setContentTitle(NOTE_DONE[lang])
+                .setContentTitle(NOTE_DONE.en)
                 .setContentText(text.lineSequence().firstOrNull().orEmpty())
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setAutoCancel(true)
@@ -361,7 +354,7 @@ object HuaweiSyncSession {
     const val BLUETOOTH_WAIT_MS = 60_000L
 
     private const val CHANNEL_ID = "opentasker.huawei.sync"
-    private const val CHANNEL_NAME = "健康 sync"
+    private const val CHANNEL_NAME = "Health sync"
     private const val NOTIFICATION_ID = 727_001
 
     private val CUT_LINE = Loc(
@@ -372,8 +365,8 @@ object HuaweiSyncSession {
     private val CUT_ALL = Loc("nothing was read", "何も読めませんでした", "nic se nenačetlo")
     private val CUT_LOST = Loc("not read: %s", "読めなかったもの: %s", "nenačteno: %s")
     private val CANCELLED = Loc("Cancelled.", "中止しました。", "Zrušeno.")
-    private val NOTE_RUNNING = Loc("健康: sync running", "健康: 同期中", "健康: synchronizace běží")
-    private val NOTE_DONE = Loc("健康: sync finished", "健康: 同期が終わりました", "健康: synchronizace dokončena")
+    private val NOTE_RUNNING = Loc("Health: sync running", "健康: 同期中", "健康: synchronizace běží")
+    private val NOTE_DONE = Loc("Health: sync finished", "健康: 同期が終わりました", "健康: synchronizace dokončena")
     private val NOTE_TAP = Loc("Tap to watch it.", "押すと進み具合を表示します。", "Klepnutím zobrazíte průběh.")
     private val NOTE_CUTS = Loc(
         "Bluetooth link cut %d× — restarted.",

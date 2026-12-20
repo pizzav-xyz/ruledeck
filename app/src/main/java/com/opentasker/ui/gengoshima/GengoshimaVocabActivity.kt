@@ -381,7 +381,7 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                tr("言語島 — Vocabulary"),
+                tr("Language Islands — Vocabulary"),
                 fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
@@ -444,7 +444,7 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
             item { OutlinedButton(onClick = { play(islandId, ListenMode.SHADOW) }) { Text(tr(ListenMode.SHADOW.label)) } }
             item { OutlinedButton(onClick = { play(islandId, ListenMode.RECALL) }) { Text(tr(ListenMode.RECALL.label)) } }
             if (islandId != null) item {
-                OutlinedButton(onClick = { islandById[islandId]?.let { message = studyInJisho(context, it) } }) { Text(tr("Study in 辞書")) }
+                OutlinedButton(onClick = { islandById[islandId]?.let { message = studyInJisho(context, it) } }) { Text(tr("Study in Dictionary")) }
             }
         }
 
@@ -559,11 +559,11 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
                         MenuAction(tr("Fold every heading"), Icons.Filled.UnfoldLess, IconRole.VIEW) { ui.fold(ui.folded + keys) }
                     }
                 },
-                MenuAction(tr("Ask 辞書 again"), Icons.Filled.Refresh, IconRole.CONNECT) {
-                    message = tr("Asking 辞書…")
+                MenuAction(tr("Ask Dictionary again"), Icons.Filled.Refresh, IconRole.CONNECT) {
+                    message = tr("Asking Dictionary…")
                     scope.launch {
                         message = runCatching { VocabJisho.fetch(context.applicationContext, dao, all = true).line }
-                            .getOrElse { tr("辞書: %1\$s", it.message) }
+                            .getOrElse { tr("Dictionary: %1\$s", it.message) }
                     }
                     Unit
                 },
@@ -595,7 +595,7 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
                 MenuAction(tr(ListenMode.LISTEN.label), Icons.Filled.Headphones, IconRole.CONNECT, opens = true) { play(id, ListenMode.LISTEN) },
                 MenuAction(tr(ListenMode.SHADOW.label), Icons.Filled.RecordVoiceOver, IconRole.CONNECT, opens = true) { play(id, ListenMode.SHADOW) },
                 MenuAction(tr(ListenMode.RECALL.label), Icons.Filled.Psychology, IconRole.CONNECT, opens = true) { play(id, ListenMode.RECALL) },
-                MenuAction(tr("Study in 辞書"), Icons.Filled.School, IconRole.VIEW, opens = true) { message = studyInJisho(context, island) },
+                MenuAction(tr("Study in Dictionary"), Icons.Filled.School, IconRole.VIEW, opens = true) { message = studyInJisho(context, island) },
                 MenuAction(tr("Edit the island"), Icons.Filled.Edit, IconRole.WRITE, opens = true) {
                     context.startActivity(GengoshimaIslandsActivity.intent(context))
                 },
@@ -773,13 +773,13 @@ private fun SingleTerm(
             // opening 辞書 on that word (白い熊, 2026-12-17).
             val longerWords = remember(entry.vocab.term, longer) { longer(entry) }
             if (longerWords.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                item { Text(tr("Longer in 辞書"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { Text(tr("Longer in Dictionary"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 items(longerWords.size) { k -> OutlinedButton(onClick = { onLongerWord(longerWords[k]) }) { Text("${longerWords[k]} ›") } }
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { OutlinedButton(onClick = { onEdit(entry) }) { Text(tr("Edit")) } }
                 item { OutlinedButton(onClick = { onAddExample(entry) }) { Text(tr("Add an example")) } }
-                item { OutlinedButton(onClick = { onJisho(entry) }) { Text(tr("Open in 辞書")) } }
+                item { OutlinedButton(onClick = { onJisho(entry) }) { Text(tr("Open in Dictionary")) } }
                 item { OutlinedButton(onClick = { onCopy(entry) }) { Text(tr("Copy")) } }
                 item { OutlinedButton(onClick = { onShare(entry) }) { Text(tr("Share")) } }
                 item { OutlinedButton(onClick = { deleting = entry }, colors = destructiveButtonColors()) { Text(tr("Delete")) } }

@@ -204,7 +204,7 @@ object ActionCapabilityRegistry {
         // Freeze/unfreeze have TWO transports since 2026-09-05: the device-policy suspension 白い熊 雫
         // delegates (no Shizuku at all) and the older pm disable-user (Shizuku). Non-blocking on
         // purpose — a hard Shizuku gate here refused tasks that the policy path runs perfectly.
-        "app.freeze" to ActionCapability(CapabilityLevel.RequiresSetup, "Applies 応用管理's four freeze gates: force-stop and pm disable-user over Shizuku, suspend and hide through 白い熊 雫's device-policy delegation.", CapabilityRequirement.Shizuku),
+        "app.freeze" to ActionCapability(CapabilityLevel.RequiresSetup, "Applies White Bear App Manager's four freeze controls: force-stop and pm disable-user over Shizuku, suspend and hide through White Bear Shizuku's device-policy delegation.", CapabilityRequirement.Shizuku),
         "share.relays" to shizukuCapability("Generate + install per-app share relays"),
         "app.unfreeze" to ActionCapability(CapabilityLevel.RequiresSetup, "Clears every freeze gate: the device-policy hide first, then the shell suspension, the device-policy suspension, and pm disable-user.", CapabilityRequirement.Shizuku),
         "tasks.launchers" to shizukuCapability("Create launcher tasks"),
@@ -235,7 +235,7 @@ object ActionCapabilityRegistry {
         "panel.quicksettings" to accessibilityCapability(),
         "nav.power" to accessibilityCapability(),
         "screen.lock" to accessibilityCapability(),
-        "screen.lockdown" to ActionCapability(CapabilityLevel.RequiresSetup, "Enable 白い熊 自由作業盤 as a Device Admin (Permissions screen) so it can lock and require the PIN/password.", CapabilityRequirement.DeviceAdmin, blocking = true),
+        "screen.lockdown" to ActionCapability(CapabilityLevel.RequiresSetup, "Enable White Bear Automation as a Device Admin (Permissions screen) so it can lock and require the PIN/password.", CapabilityRequirement.DeviceAdmin, blocking = true),
         "scene.show" to accessibilityCapability(),
         "scene.gestures" to ActionCapability(CapabilityLevel.Supported, "Reads the scenes already stored on this device to list their gesture bindings; shows nothing and needs no permission."),
         "key.bindings" to ActionCapability(CapabilityLevel.Supported, "Reads the profiles already stored on this device to list what the physical keys are mapped to; shows nothing and needs no permission."),
@@ -286,27 +286,27 @@ object ActionCapabilityRegistry {
         "huawei.weather" to ActionCapability(CapabilityLevel.RequiresSetup, "Pushes weather to the paired HUAWEI band's display — needs the Nearby devices (Bluetooth) permission. It sends only what the task supplies; nothing is fetched from the network.", CapabilityRequirement.Bluetooth, blocking = true),
         "huawei.gnss" to ActionCapability(CapabilityLevel.RequiresSetup, "Gives the paired HUAWEI band the satellite assistance data it cannot fetch itself, so a GPS fix takes seconds instead of minutes of cold search. Needs the Nearby devices (Bluetooth) permission. It serves files already on disk — it never fetches the URL the band asks for, which would make this app the band's general HTTP client.", CapabilityRequirement.Bluetooth, blocking = true),
         "claude.message" to ActionCapability(CapabilityLevel.RequiresSetup, "Sends a prompt to Anthropic's Claude and keeps the answer in a variable — needs an Anthropic API key, which the task supplies."),
-        "gengoshima.capture" to ActionCapability(CapabilityLevel.RequiresSetup, "言語島 walk capture: records one spoken sentence per press pair (16 kHz WAV) for 白い熊 kxkb to transcribe and review — needs the Microphone permission.", CapabilityRequirement.Microphone, blocking = true),
-        "gengoshima.board" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's board: every 言語島 task as a picture tile, drag-reorderable."),
-        "gengoshima.inbox" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's 未分類 page: sentences handed in by kxkb, each with Claude's proposed island, filed with one tap."),
-        "gengoshima.entry" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's sentence entry: write English sentences into topic islands; its 「訳して音声を作る」 button starts their translation and voicing."),
-        "gengoshima.generate" to ActionCapability(CapabilityLevel.RequiresSetup, "Translates 言語島's new sentences with Claude and has 白い熊 音声 voice them into OGG files — needs an Anthropic API key and 白い熊 音声 installed."),
-        "gengoshima.anki_sync" to ActionCapability(CapabilityLevel.RequiresSetup, "Runs 言語島's generation and then sends every sentence to 白い熊 暗記, deleting 言語島 notes no sentence owns — needs 白い熊 暗記 installed."),
-        "gengoshima.anki_adopt" to ActionCapability(CapabilityLevel.RequiresSetup, "Takes the Language Islands notes in 白い熊 暗記 into 言語島 once, voices them afresh and hands them back adopted — needs 白い熊 暗記, an Anthropic API key and 白い熊 音声."),
-        "gengoshima.listen" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's player: islands played sentence by sentence (Listen, Shadow, Recall), furigana on screen, a tapped word looked up in 白い熊の辞書."),
-        "gengoshima.import" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's import window: a pasted 「言語島 取込」 text of terms, examples and sentences is previewed, filed into its islands and handed to the usual run."),
-        "gengoshima.vocab" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's vocabulary reference: 白い熊's own terms by island, in both directions, searchable, each with its example sentences and 白い熊の辞書's entry."),
-        "gengoshima.stats" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's statistics: the listening calendar, time of day, per-island progress and which islands are due."),
-        "gengoshima.islands" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's island editor: reorder, move and delete sentences, edit their English or Japanese, set a word's reading."),
-        "onse.render" to ActionCapability(CapabilityLevel.RequiresSetup, "Has 白い熊 音声 voice Japanese sentences into OGG files at the paths given — needs 白い熊 音声 installed with All-Files access, and Shizuku so it may start its render service from the background."),
+        "gengoshima.capture" to ActionCapability(CapabilityLevel.RequiresSetup, "Language Islands walk capture: records one spoken sentence per press pair (16 kHz WAV) for White Bear kxkb to transcribe and review — needs the Microphone permission.", CapabilityRequirement.Microphone, blocking = true),
+        "gengoshima.board" to ActionCapability(CapabilityLevel.Supported, "Opens the Language Islands board. Drag the task tiles to reorder them."),
+        "gengoshima.inbox" to ActionCapability(CapabilityLevel.Supported, "Opens Unfiled in Language Islands. Review the islands Claude suggested for sentences from kxkb and file them with one tap."),
+        "gengoshima.entry" to ActionCapability(CapabilityLevel.Supported, "Opens the Language Islands sentence editor. Add sentences by topic, then tap “Translate & voice” to translate and generate audio."),
+        "gengoshima.generate" to ActionCapability(CapabilityLevel.RequiresSetup, "Translates new Language Islands sentences with Claude and generates OGG files with White Bear Speech. Requires an Anthropic API key and White Bear Speech."),
+        "gengoshima.anki_sync" to ActionCapability(CapabilityLevel.RequiresSetup, "Generates audio and sends every sentence to White Bear Anki, deleting Language Islands notes that no longer belong to a sentence. Requires White Bear Anki."),
+        "gengoshima.anki_adopt" to ActionCapability(CapabilityLevel.RequiresSetup, "Imports Language Islands notes from White Bear Anki once, generates new audio and syncs them back. Requires White Bear Anki, an Anthropic API key and White Bear Speech."),
+        "gengoshima.listen" to ActionCapability(CapabilityLevel.Supported, "Opens the Language Islands player: islands played sentence by sentence (Listen, Shadow, Recall), furigana on screen, a tapped word looked up in White Bear Dictionary."),
+        "gengoshima.import" to ActionCapability(CapabilityLevel.Supported, "Opens the Language Islands import window to preview pasted terms, examples and sentences, file them by island and generate audio."),
+        "gengoshima.vocab" to ActionCapability(CapabilityLevel.Supported, "Opens your Language Islands vocabulary by island. Search in either direction and see example sentences and entries from White Bear Dictionary."),
+        "gengoshima.stats" to ActionCapability(CapabilityLevel.Supported, "Opens the Language Islands statistics: the listening calendar, time of day, per-island progress and which islands are due."),
+        "gengoshima.islands" to ActionCapability(CapabilityLevel.Supported, "Opens the Language Islands editor: reorder, move and delete sentences, edit their English or Japanese, set a word's reading."),
+        "onse.render" to ActionCapability(CapabilityLevel.RequiresSetup, "Has White Bear Speech voice Japanese sentences into OGG files at the paths given — needs White Bear Speech installed with All-Files access, and Shizuku so it may start its render service from the background."),
         "huawei.almanacwatch" to ActionCapability(CapabilityLevel.Supported, "Asks the Galileo almanac's publisher, every half hour in the background, whether something newer than the file a set was built on has appeared — and posts a notification when it has. It reads one small public file per check, touches no device, and stops by itself after a day."),
         "huawei.pgnss" to ActionCapability(CapabilityLevel.Supported, "Builds the band's 72-hour predicted-ephemeris set on the phone from free public orbit products, and writes it into the directory the GNSS action serves from. It downloads about 25 MB every run — there is deliberately no cache, because a kept orbit product is a wrong one a day later — and then spends several minutes of every core on the fit. It touches no device and reads nothing personal."),
         "ui.click" to ActionCapability(CapabilityLevel.RequiresSetup, "Presses a control in another app by the words written on it, using the accessibility service. It reads the on-screen labels of whatever app is in front — which is what makes it work over the lock screen, where a screenshot comes back blank.", CapabilityRequirement.Accessibility, blocking = true),
         "ui.type" to ActionCapability(CapabilityLevel.RequiresSetup, "Puts text into a text field of the app in front — a search box — using the accessibility service. Types Japanese too, which the shell's key input cannot.", CapabilityRequirement.Accessibility, blocking = true),
         "huawei.workouts" to ActionCapability(CapabilityLevel.RequiresSetup, "Reads the walks the band recorded and downloads their GPS tracks, writing a .gpx and the raw file to a directory — needs the Nearby devices (Bluetooth) permission. It reads from the band only; nothing is sent anywhere.", CapabilityRequirement.Bluetooth, blocking = true),
         "huawei.probe" to ActionCapability(CapabilityLevel.RequiresSetup, "Asks the paired HUAWEI band which services and commands it supports, and writes the answer to a file. The census and the known count queries only read; the optional unknown-command sweep may set something on the band and is off by default. Needs the Nearby devices (Bluetooth) permission.", CapabilityRequirement.Bluetooth, blocking = true),
-        "huawei.charts" to ActionCapability(CapabilityLevel.Supported, "Opens the 健康（Huawei） window on data already stored on this device. Needs no permission.", blocking = false),
-        "huawei.board" to ActionCapability(CapabilityLevel.Supported, "Opens 健康 -- [727], the board every other band window is reached from. Needs no permission.", blocking = false),
+        "huawei.charts" to ActionCapability(CapabilityLevel.Supported, "Opens the Health (Huawei) window on data already stored on this device. Needs no permission.", blocking = false),
+        "huawei.board" to ActionCapability(CapabilityLevel.Supported, "Opens the Health board for access to all watch screens. No permission required.", blocking = false),
         "huawei.pair" to ActionCapability(CapabilityLevel.RequiresSetup, "Pairs the HUAWEI Band 11 Pro with this phone and provisions it — needs the Nearby devices (Bluetooth) permission, and two confirmations that cannot be automated: one on the band, one on the phone.", CapabilityRequirement.Bluetooth, blocking = true),
         "location.get" to ActionCapability(CapabilityLevel.RequiresSetup, "Reads the device's position into variables — needs the Location permission.", CapabilityRequirement.Location, blocking = true),
         // Upstream 0.2.88. Android returns the last cached scan whether or not a fresh one was
@@ -326,7 +326,7 @@ object ActionCapabilityRegistry {
         "net.speedtest.cancel" to ActionCapability(CapabilityLevel.Supported, "Aborts a running speed test immediately."),
         "net.speedtest" to ActionCapability(CapabilityLevel.Supported, "Measures download/upload throughput over a chosen transport (mobile or WiFi), time-boxed and byte-capped."),
         "audio.record.start" to ActionCapability(CapabilityLevel.RequiresSetup, "Records the microphone — needs the Microphone (RECORD_AUDIO) permission.", CapabilityRequirement.Microphone, blocking = true),
-        "macrodroid.unsupported" to ActionCapability(CapabilityLevel.Unsupported, "Imported MacroDroid action could not be mapped to a supported 白い熊 自由作業盤 action."),
+        "macrodroid.unsupported" to ActionCapability(CapabilityLevel.Unsupported, "Imported MacroDroid action could not be mapped to a supported White Bear Automation action."),
     )
 
     /**
@@ -398,7 +398,7 @@ object ActionCapabilityRegistry {
         ActionCapability(CapabilityLevel.RequiresSetup, "Shows over other apps; from a background trigger it needs the \"display over other apps\" permission. Always works when run from the app.", CapabilityRequirement.Overlay)
 
     private fun accessibilityCapability(): ActionCapability =
-        ActionCapability(CapabilityLevel.RequiresSetup, "Enable the 白い熊 自由作業盤 accessibility service in Android settings.", CapabilityRequirement.Accessibility, blocking = true)
+        ActionCapability(CapabilityLevel.RequiresSetup, "Enable the White Bear Automation accessibility service in Android settings.", CapabilityRequirement.Accessibility, blocking = true)
 
     internal fun mediaKeyCapabilityForSdk(sdkInt: Int, reason: String): ActionCapability =
         if (AndroidAudioHardening.isRestricted(sdkInt)) {

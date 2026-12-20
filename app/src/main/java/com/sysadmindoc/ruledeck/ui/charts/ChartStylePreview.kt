@@ -142,7 +142,7 @@ fun ChartPaletteVerdict(prefs: ThemePrefs, modifier: Modifier = Modifier) {
                 Column {
                     Text(tr(name), style = MaterialTheme.typography.bodyMedium)
                     val detail = report.failures.takeIf { it.isNotEmpty() }
-                        ?: report.findings.filter { it.check == "色覚" || it.check == "識別" }
+                        ?: report.findings.filter { it.check == "Color blindness" || it.check == "Color separation" }
                     detail.forEach {
                         Text(
                             "${it.check}: ${it.detail}",
@@ -161,31 +161,31 @@ fun ChartPaletteVerdict(prefs: ThemePrefs, modifier: Modifier = Modifier) {
 }
 
 private fun seriesEntries(p: ThemePrefs) = listOf(
-    "心拍" to p.chartColorHeartRate,
-    "バンド状態指数" to p.chartColorBandState,
-    "血中酸素" to p.chartColorSpo2,
-    "体温" to p.chartColorTemperature,
-    "歩数" to p.chartColorSteps,
+    "Heart rate" to p.chartColorHeartRate,
+    "Band state" to p.chartColorBandState,
+    "Blood oxygen" to p.chartColorSpo2,
+    "Body temperature" to p.chartColorTemperature,
+    "Steps" to p.chartColorSteps,
 )
 
 /** The Huawei screen's cards, in the order they are drawn — see ChartPalette.RESTING_HEART_RATE. */
 private fun huaweiEntries(p: ThemePrefs) = listOf(
-    "歩数" to p.chartColorSteps,
-    "心拍" to p.chartColorHeartRate,
-    "血中酸素" to p.chartColorSpo2,
-    "安静時心拍" to p.chartColorRestingHr,
+    "Steps" to p.chartColorSteps,
+    "Heart rate" to p.chartColorHeartRate,
+    "Blood oxygen" to p.chartColorSpo2,
+    "Resting heart rate" to p.chartColorRestingHr,
 )
 
 private fun sleepEntries(p: ThemePrefs) = listOf(
-    "深い" to p.chartColorSleepDeep,
-    "浅い" to p.chartColorSleepLight,
+    "Deep" to p.chartColorSleepDeep,
+    "Light" to p.chartColorSleepLight,
     "REM" to p.chartColorSleepRem,
-    "覚醒" to p.chartColorSleepAwake,
+    "Awake" to p.chartColorSleepAwake,
 )
 
 private fun bpEntries(p: ThemePrefs) = listOf(
-    "収縮期" to p.chartColorSystolic,
-    "拡張期" to p.chartColorDiastolic,
+    "Systolic" to p.chartColorSystolic,
+    "Diastolic" to p.chartColorDiastolic,
 )
 
 /**

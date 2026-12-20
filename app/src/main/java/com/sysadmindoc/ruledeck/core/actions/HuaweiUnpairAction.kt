@@ -39,7 +39,7 @@ class HuaweiUnpairAction : Action {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
         val address = HuaweiSettings.addressFor(ctx.app, args)
-            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch())
 
         val hadBind = HuaweiSettings.isBound(ctx.app, address)
         HuaweiSettings.clearBind(ctx.app, address)

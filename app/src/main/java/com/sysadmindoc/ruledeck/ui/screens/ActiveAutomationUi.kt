@@ -821,7 +821,7 @@ fun ActiveAutomationUi(
                         }
                     }
                     Text(
-                        tr("This report is also written to the run log. Nothing will restart the app by itself afterwards — not the per-minute alarm, a widget, the tile or a sister app; open 白い熊 自由作業盤 to start it again."),
+                        tr("This report is also written to the run log. Nothing will restart the app by itself afterwards — not the per-minute alarm, a widget, the tile or a sister app; open White Bear Automation to start it again."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -860,7 +860,7 @@ fun ActiveAutomationUi(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(
-                                "白い熊 自由作業盤",
+                                "White Bear Automation",
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 // fill = false: the name yields width first, so the version is never the
@@ -924,11 +924,11 @@ fun ActiveAutomationUi(
                             },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = tr("More options (long-press: 白い熊 自由作業盤 UI)"))
+                        Icon(Icons.Filled.MoreVert, contentDescription = tr("More options (long-press: White Bear Automation UI)"))
                     }
                     ThemedDropdownMenu(expanded = showOverflow, onDismissRequest = { showOverflow = false }) {
                         DropdownMenuItem(
-                            text = { Text(tr("白い熊 自由作業盤 UI")) },
+                            text = { Text(tr("White Bear Automation UI")) },
                             icon = Icons.Filled.Settings,
                             role = IconRole.VIEW,
                             opens = true,

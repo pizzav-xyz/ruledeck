@@ -28,13 +28,13 @@ object OnseWarning {
 
     private const val TAG = "OnseWarning"
     private const val CHANNEL_ID = "opentasker.urgent"
-    private const val CHANNEL_NAME = "白い熊 自由作業盤 urgent"
+    private const val CHANNEL_NAME = "White Bear Automation urgent"
     private const val NOTIFICATION_ID = 0x0A5E
     private const val REQUEST_OPEN = 0x0A5E
 
     /** Is [result] one of the failures a battery exemption (or 音声 being reachable at all) fixes? */
     fun needsAttention(result: String): Boolean =
-        result.startsWith("ERROR:音声 did not answer") ||
+        result.startsWith("ERROR:Speech did not answer") ||
             result.startsWith("ERROR:no-foreground-start") ||
             result.contains("nothing came back for the render")
 
@@ -44,7 +44,7 @@ object OnseWarning {
             ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            AppLogger.warn(TAG, "No notification permission — 音声's failure went unreported: $result")
+            AppLogger.warn(TAG, "No notification permission — Speech's failure went unreported: $result")
             return
         }
         val nm = app.getSystemService(NotificationManager::class.java) ?: return
@@ -53,12 +53,12 @@ object OnseWarning {
         )
         // One literal, on one line: the translation tables are keyed by the whole English text.
         @Suppress("MaxLineLength")
-        val text = tr("白い熊 音声 could not be started from the background. Open it with the button below and exempt it from battery optimisation (Settings → Apps → 白い熊 音声 → Battery → don't optimise); in App launch, set it to manage manually with every switch on.") +
+        val text = tr("White Bear Speech could not be started from the background. Open it with the button below and exempt it from battery optimisation (Settings → Apps → White Bear Speech → Battery → don't optimise); in App launch, set it to manage manually with every switch on.") +
             "\n\n" + result.removePrefix("ERROR:")
         val builder = NotificationCompat.Builder(app, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(com.sysadmindoc.ruledeck.ui.theme.UiRoles.argb(com.sysadmindoc.ruledeck.ui.theme.UiRole.NOTIFICATION_ACCENT))
-            .setContentTitle(tr("Exempt 白い熊 音声 from battery optimisation"))
+            .setContentTitle(tr("Exempt White Bear Speech from battery optimisation"))
             .setContentText(text.lineSequence().first())
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
@@ -67,8 +67,8 @@ object OnseWarning {
                 app, REQUEST_OPEN, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             builder.setContentIntent(open)
-            builder.addAction(0, tr("Open 白い熊 音声"), open)
-        } ?: AppLogger.warn(TAG, "白い熊 音声 has no launcher entry — the notification cannot open it")
+            builder.addAction(0, tr("Open White Bear Speech"), open)
+        } ?: AppLogger.warn(TAG, "White Bear Speech has no launcher entry — the notification cannot open it")
         nm.notify(NOTIFICATION_ID, builder.build())
     }
 }

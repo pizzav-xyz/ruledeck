@@ -34,7 +34,7 @@ class HuaweiWatchFaceAction : Action {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
         val address = HuaweiSettings.addressFor(ctx.app, args)
-            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch())
         // A directory instead of a file opens the library rather than installing anything. Kept on
         // this action rather than given its own id because it is the same job seen from the other
         // end — 白い熊 picking the face instead of a task naming it.

@@ -775,7 +775,7 @@ internal object ConnectionPanel {
             imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
             setPadding(dp(14), dp(10), dp(14), dp(10))
             background = GradientDrawable().apply {
-                setColor(Color.BLACK)
+                setColor(ThemeStore.state.value.flashBackground)
                 cornerRadius = dp(12).toFloat()
                 setStroke(dp(1), accent)
             }
@@ -1341,7 +1341,7 @@ internal object ConnectionPanel {
             }
             val density = context.resources.displayMetrics.density
             tile.frame.background = GradientDrawable().apply {
-                setColor(Color.BLACK)
+                setColor(ThemeStore.state.value.flashBackground)
                 cornerRadius = 14 * density
                 setStroke(((if (on && available) 3f else 1.5f) * density).toInt(), frame)
             }
@@ -1456,7 +1456,7 @@ internal object ConnectionPanel {
             addView(recordText)
             setPadding(dp(10), dp(8), dp(10), dp(8))
             background = GradientDrawable().apply {
-                setColor(Color.BLACK)
+                setColor(ThemeStore.state.value.flashBackground)
                 cornerRadius = dp(10).toFloat()
                 setStroke(dp(1), accent)
             }
@@ -1547,7 +1547,7 @@ internal object ConnectionPanel {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(14), dp(14), dp(14))
             background = GradientDrawable().apply {
-                setColor(Color.BLACK)
+                setColor(ThemeStore.state.value.flashBackground)
                 cornerRadius = dp(22).toFloat()
                 setStroke(dp(2), accent)
             }

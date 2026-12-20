@@ -140,7 +140,7 @@ object SentenceCapture {
             // walk no longer opens with a clip of the triple press and the pause after it (白い熊,
             // 2026-10-12). The mic is checked now, so a refusal is felt before the first sentence.
             if (ContextCompat.checkSelfPermission(app, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                AppLogger.warn(TAG, "言語島 capture: RECORD_AUDIO not granted")
+                AppLogger.warn(TAG, "Language Islands capture: RECORD_AUDIO not granted")
                 buzz(app, BUZZ_ERROR)
                 return "capture mode not entered, mic refused"
             }
@@ -181,7 +181,7 @@ object SentenceCapture {
     @SuppressLint("MissingPermission") // checked just below
     private fun begin(app: Context): Boolean {
         if (ContextCompat.checkSelfPermission(app, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            AppLogger.warn(TAG, "言語島 capture: RECORD_AUDIO not granted")
+            AppLogger.warn(TAG, "Language Islands capture: RECORD_AUDIO not granted")
             buzz(app, BUZZ_ERROR)
             return false
         }
@@ -192,7 +192,7 @@ object SentenceCapture {
                 .takeIf { it.state == AudioRecord.STATE_INITIALIZED }
         }.getOrNull()
         if (record == null) {
-            AppLogger.warn(TAG, "言語島 capture: AudioRecord did not initialise")
+            AppLogger.warn(TAG, "Language Islands capture: AudioRecord did not initialise")
             buzz(app, BUZZ_ERROR)
             return false
         }
@@ -205,7 +205,7 @@ object SentenceCapture {
             record.startRecording()
             if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) error("not recording")
         } catch (e: Exception) {
-            AppLogger.warn(TAG, "言語島 capture: startRecording failed: ${e.message}")
+            AppLogger.warn(TAG, "Language Islands capture: startRecording failed: ${e.message}")
             runCatching { record.release() }
             buzz(app, BUZZ_ERROR)
             return false
@@ -213,7 +213,7 @@ object SentenceCapture {
         recording = rec
         thread.start()
         buzz(app, BUZZ_START)
-        AppLogger.info(TAG, "言語島 capture: sentence $uuid started")
+        AppLogger.info(TAG, "Language Islands capture: sentence $uuid started")
         return true
     }
 
@@ -245,13 +245,13 @@ object SentenceCapture {
                         out.seek(end)
                         out.fd.sync()
                         if (rec.part.parentFile?.usableSpace?.let { it < MIN_FREE_BYTES } == true) {
-                            AppLogger.warn(TAG, "言語島 capture: storage under ${MIN_FREE_BYTES / 1048576} MB, saving ${rec.uuid}")
+                            AppLogger.warn(TAG, "Language Islands capture: storage under ${MIN_FREE_BYTES / 1048576} MB, saving ${rec.uuid}")
                             Thread({ capReached(app, rec) }, "gengoshima-capture-cap").start()
                             break
                         }
                     }
                     if (rec.dataBytes >= CAP_DATA_BYTES) {
-                        AppLogger.info(TAG, "言語島 capture: ${rec.uuid} reached ${CAP_MS / 3_600_000} h, saving")
+                        AppLogger.info(TAG, "Language Islands capture: ${rec.uuid} reached ${CAP_MS / 3_600_000} h, saving")
                         Thread({ capReached(app, rec) }, "gengoshima-capture-cap").start()
                         break
                     }
@@ -260,7 +260,7 @@ object SentenceCapture {
                 out.fd.sync()
             }
         } catch (e: Exception) {
-            AppLogger.warn(TAG, "言語島 capture: write failed: ${e.message}")
+            AppLogger.warn(TAG, "Language Islands capture: write failed: ${e.message}")
             rec.failed = true
         }
         if (rec.failed) Thread({ failed(app, rec) }, "gengoshima-capture-fail").start()
@@ -276,7 +276,7 @@ object SentenceCapture {
     @Synchronized
     private fun failed(app: Context, rec: Recording) {
         if (recording !== rec) return
-        AppLogger.warn(TAG, "言語島 capture: mic lost, sentence ${rec.uuid} dropped")
+        AppLogger.warn(TAG, "Language Islands capture: mic lost, sentence ${rec.uuid} dropped")
         recording = null
         runCatching { rec.record.stop() }
         runCatching { rec.record.release() }
@@ -298,14 +298,14 @@ object SentenceCapture {
         if (rec.failed) { rec.part.delete(); return null }
         if (!keep || rec.dataBytes < MIN_DATA_BYTES) {
             rec.part.delete()
-            if (keep) { AppLogger.info(TAG, "言語島 capture: stray press (${rec.dataBytes} B) dropped"); buzz(app, BUZZ_ERROR) }
+            if (keep) { AppLogger.info(TAG, "Language Islands capture: stray press (${rec.dataBytes} B) dropped"); buzz(app, BUZZ_ERROR) }
             return null
         }
         val wav = File(rec.part.parentFile, "${rec.uuid}.wav")
         if (!rec.part.renameTo(wav)) { rec.part.delete(); buzz(app, BUZZ_ERROR); return null }
         writeSidecar(wav, rec.uuid, rec.capturedAt, rec.dataBytes, salvaged = false)
         buzz(app, BUZZ_SAVED)
-        AppLogger.info(TAG, "言語島 capture: sentence ${rec.uuid} saved (${rec.dataBytes * 1000L / BYTES_PER_SEC} ms)")
+        AppLogger.info(TAG, "Language Islands capture: sentence ${rec.uuid} saved (${rec.dataBytes * 1000L / BYTES_PER_SEC} ms)")
         return rec.uuid
     }
 
@@ -343,7 +343,7 @@ object SentenceCapture {
             val wav = File(part.parentFile, "$uuid.wav")
             if (!part.renameTo(wav)) return@forEach
             writeSidecar(wav, uuid, wav.lastModified() - dataBytes * 1000L / BYTES_PER_SEC, dataBytes, salvaged = true)
-            AppLogger.warn(TAG, "言語島 capture: salvaged $uuid after a kill (${dataBytes * 1000L / BYTES_PER_SEC} ms)")
+            AppLogger.warn(TAG, "Language Islands capture: salvaged $uuid after a kill (${dataBytes * 1000L / BYTES_PER_SEC} ms)")
         }
     }
 

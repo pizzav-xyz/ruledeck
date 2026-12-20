@@ -52,13 +52,7 @@ class RotationStatsTest {
         assertEquals(2, s.streak)
         assertEquals(2, s.longest)
         assertEquals(26 * 60_000L, s.totalMs)
-        // The text follows the app's language; English is the literal itself.
-        com.sysadmindoc.ruledeck.i18n.Translations.forcedLanguage = "en"
-        try {
-            assertEquals("1 h 5 min", ListeningStats.duration(65 * 60_000L))
-        } finally {
-            com.sysadmindoc.ruledeck.i18n.Translations.forcedLanguage = null
-        }
+        assertEquals("1 h 5 min", ListeningStats.duration(65 * 60_000L))
     }
 
     @Test

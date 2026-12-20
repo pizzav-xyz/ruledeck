@@ -54,7 +54,7 @@ object ArticleWriter {
             .map { if (it.isISOControl() || it in FORBIDDEN) '_' else it }
             .joinToString("")
             .trim()
-            .ifEmpty { "記事" }
+            .ifEmpty { "Article" }
         return if (cleaned.endsWith(".html", ignoreCase = true)) cleaned else "$cleaned.html"
     }
 

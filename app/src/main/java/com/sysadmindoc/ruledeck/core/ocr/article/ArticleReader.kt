@@ -231,6 +231,6 @@ object ArticleReader {
         texts.filter { it.kind.isHeading }.maxByOrNull { it.sizeRatio }?.let { return it.plain }
         texts.firstOrNull { it.kind == ArticleKind.PARAGRAPH }
             ?.let { return it.plain.take(60).trim() }
-        return "記事"
+        return "Article"
     }
 }

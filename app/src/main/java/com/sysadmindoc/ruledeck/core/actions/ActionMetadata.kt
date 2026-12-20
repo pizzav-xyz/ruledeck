@@ -1228,11 +1228,11 @@ fun registerActionMetadata() {
             category = "Alert",
             fields = listOf(
                 ActionField("scenes", "Scenes", FieldType.MULTILINE, hint = "comma-separated scene names, in the order to list them. One line per section to group them: \"右辺|Right edge: 右上, 右中, 右下\". Blank = every scene in this project"),
-                ActionField("lang", "Language", hint = "blank = follow the device; ja / en force one. Only the words this action supplies are translated — your scene and task names stay as written"),
-                ActionField("title", "Sheet name", hint = "optional, \"日本語|English\" — resolved into <store>_title for the dialog to use as its title"),
-                ActionField("footer", "Footer", hint = "optional, \"日本語|English\" — closes the sheet with a rule and an italic line. {count} = how many were listed"),
+                ActionField("lang", "Language", hint = "blank = English; ja = Japanese, en = English. Only the words this action supplies are translated — your scene and task names stay as written"),
+                ActionField("title", "Sheet name", hint = "optional, \"Japanese|English\" — resolved into <store>_title for the dialog to use as its title"),
+                ActionField("footer", "Footer", hint = "optional, \"Japanese|English\" — closes the sheet with a rule and an italic line. {count} = how many were listed"),
                 ActionField("store", "Store in", hint = "variable name (default: gestures). Also writes <name>_count and <name>_title"),
-                ActionField("empty_text", "When nothing is bound", hint = "text stored if no scene has a gesture (\"日本語|English\")"),
+                ActionField("empty_text", "When nothing is bound", hint = "text stored if no scene has a gesture (\"Japanese|English\")"),
             )
         )
     )
@@ -1245,11 +1245,11 @@ fun registerActionMetadata() {
             category = "Alert",
             fields = listOf(
                 ActionField("scope", "Scope", hint = "blank = this task's project (default); \"all\" = every project on the device"),
-                ActionField("lang", "Language", hint = "blank = follow the device; ja / en force one. Only the words this action supplies are translated — your profile and task names stay as written"),
-                ActionField("title", "Sheet name", hint = "optional, \"日本語|English\" — resolved into <store>_title for the dialog to use as its title"),
-                ActionField("footer", "Footer", hint = "optional, \"日本語|English\" — closes the sheet with a rule and an italic line. {count} = how many were listed"),
+                ActionField("lang", "Language", hint = "blank = English; ja = Japanese, en = English. Only the words this action supplies are translated — your profile and task names stay as written"),
+                ActionField("title", "Sheet name", hint = "optional, \"Japanese|English\" — resolved into <store>_title for the dialog to use as its title"),
+                ActionField("footer", "Footer", hint = "optional, \"Japanese|English\" — closes the sheet with a rule and an italic line. {count} = how many were listed"),
                 ActionField("store", "Store in", hint = "variable name (default: bindings). Also writes <name>_count and <name>_title"),
-                ActionField("empty_text", "When nothing is bound", hint = "text stored if no profile triggers on a hardware key (\"日本語|English\")"),
+                ActionField("empty_text", "When nothing is bound", hint = "text stored if no profile triggers on a hardware key (\"Japanese|English\")"),
             )
         )
     )
@@ -1309,7 +1309,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "band.session",
             name = "Mark Training Session",
-            description = "Bookend a workout the band cannot see \u2014 strength work leaves almost no trace in a wrist sensor. Bind it to a shortcut or widget and tap at the start and end; 回復 then counts the session's real heart-rate load instead of missing it",
+            description = "Bookend a workout the band cannot see \u2014 strength work leaves almost no trace in a wrist sensor. Bind it to a shortcut or widget and tap at the start and end; Recovery then counts the session's real heart-rate load instead of missing it",
             category = "Health",
             fields = listOf(
                 ActionField("mode", "Mode", FieldType.DROPDOWN, hint = "toggle (default) starts or ends whichever applies \u2014 the one to put on a button. Or start / end / log", options = listOf("toggle", "start", "end", "log", "clear")),
@@ -1324,7 +1324,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "ocr.models",
             name = "Set OCR Models",
-            description = "Point 文字認識 at the directory holding its ONNX weight files. They are not in the APK — about 100 MB that never changes — so this is where that location is declared. Blank re-runs discovery over the usual directories",
+            description = "Point OCR at the directory holding its ONNX weight files. They are not in the APK — about 100 MB that never changes — so this is where that location is declared. Blank re-runs discovery over the usual directories",
             category = "Text",
             fields = listOf(
                 ActionField("folder", "Model directory", FieldType.TEXT, hint = "blank = look in the usual places. e.g. /sdcard/〇/[227] 日本語/[227][66] 辞書/[227][66][362] 文字認識モデル"),
@@ -1336,7 +1336,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "ocr.recognize",
             name = "Recognise Text (OCR)",
-            description = "Read the text in an image entirely on-device (PP-OCRv5) into a variable. The same engine as the 文字認識 share tile — share a screenshot cut-out to that, or point this at a saved image",
+            description = "Read the text in an image entirely on-device (PP-OCRv5) into a variable. The same engine as the OCR share tile — share a screenshot cut-out to that, or point this at a saved image",
             category = "Text",
             fields = listOf(
                 ActionField("image", "Image", FieldType.TEXT, hint = "a file path, or a content:// / file:// URI. Leave blank with \"Open the review window\" on to open 文字認識 and pick an image there"),
@@ -1366,9 +1366,9 @@ fun registerActionMetadata() {
                 ActionField("crop_top", "Ignore at the top (px)", FieldType.NUMBER, hint = "default 0. The status bar is detected and dropped on its own; this is for anything else"),
                 ActionField("crop_bottom", "Ignore at the bottom (px)", FieldType.NUMBER, hint = "default 0 — useful for an app's own \"read next\" cards at the end of the last page"),
                 ActionField("var", "Variable prefix", FieldType.TEXT, hint = "default ART — writes <prefix>_File, _Title, _Blocks, _Figures, _Chars, _Pages, _Ms, and _Phase/_Pct while it runs"),
-                ActionField("show", "Open the 記事変換 window", FieldType.TEXT, hint = "true = open the window instead of converting silently: add pages with +, reorder them, pick the model, watch the three progress bars and stop it with 中止. Any screenshots above are queued in it. What it reads goes to 記事編集 to be checked, and is written only when 保存 is pressed there"),
-                ActionField("edit", "Open the 記事編集 window", FieldType.TEXT, hint = "true = open the editor on its own: the article above its screenshots, tap a line on the image to put the caret in it, correct it, drop what you do not want, then 保存. Its menu opens an HTML and the images"),
-                ActionField("html", "Article to edit", FieldType.TEXT, hint = "with \"Open the 記事編集 window\" on: the .html to load. Blank opens it empty, to be filled from its own menu"),
+                ActionField("show", "Open Article conversion", FieldType.TEXT, hint = "true = open the window to add and reorder pages, pick the model and monitor progress. Tap Cancel to stop. Any screenshots above are queued. Check the result in the article editor and tap Save to write the file"),
+                ActionField("edit", "Open Article editor", FieldType.TEXT, hint = "true = open the editor on its own. Tap a line in a screenshot to edit it in the article above, then tap Save. The menu opens HTML files and images"),
+                ActionField("html", "Article to edit", FieldType.TEXT, hint = "with \"Open Article editor\" on: the .html to load. Blank opens it empty, to be filled from its own menu"),
             )
         )
     )
@@ -1427,7 +1427,7 @@ fun registerActionMetadata() {
                 ActionField("ids", "sequence_data stream ids", FieldType.TEXT, hint = "comma-separated. Default 700004,700013,700021 — the three Huawei Health was captured asking for"),
                 ActionField("min_gap_min", "Leave between pulls (minutes)", FieldType.NUMBER, hint = "default 10; 0 disables. The Band 11 Pro's file channel degraded under repeated use — a pull six minutes after two large ones returned 8 blocks where a rested one returned 60 — so a pull inside the window is refused with the time remaining rather than attempted"),
                 ActionField("force", "Ignore the gap", FieldType.CHECKBOX, hint = "pull now regardless. The window is a judgement from one morning's evidence, not a measurement, so it must never be a wall"),
-                ActionField("out", "Write the files to", FieldType.TEXT, hint = "a directory. Blank = the diagnostics directory chosen for 健康"),
+                ActionField("out", "Write the files to", FieldType.TEXT, hint = "a directory. Blank = the diagnostics directory chosen for Health"),
                 ActionField("address", "Watch address", FieldType.TEXT, hint = "blank = the watch's known address"),
                 ActionField("prefix", "Variable prefix", FieldType.TEXT, hint = "default HUAWEI_ — writes <prefix>Files and <prefix>Summary"),
                 ActionField("store", "Store the result in", FieldType.TEXT, hint = "a variable name to receive the per-file summary"),
@@ -1552,8 +1552,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.entry",
-            name = "言語島: write sentences",
-            description = "Open 言語島's sentence entry; its 「訳して音声を作る」 button starts translation and voicing",
+            name = "Language Islands: write sentences",
+            description = "Open the sentence editor in Language Islands. Tap “Translate & voice” to translate the sentences and generate audio",
             category = "App",
             fields = emptyList(),
         )
@@ -1562,8 +1562,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.capture",
-            name = "言語島: walk capture",
-            description = "Eyes-free sentence capture for 物理鍵: mode toggles capture mode (start buzz / three buzzes off), sentence starts or saves one sentence (one buzz / two buzzes). Clips go to 白い熊 kxkb for review",
+            name = "Language Islands: walk capture",
+            description = "Capture sentences with a hardware key. Use mode to toggle capture (one buzz on, three off) and sentence to start or save a recording (one buzz to start, two to save). Review the clips in White Bear kxkb",
             category = "Media",
             fields = listOf(
                 ActionField("op", "What the press does", FieldType.DROPDOWN, options = listOf("mode", "sentence"), hint = "mode = vol-down triple (toggle capture mode); sentence = vol-down single (start / save)"),
@@ -1575,8 +1575,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.inbox",
-            name = "言語島: file captured sentences",
-            description = "Open 言語島's 未分類 page — sentences reviewed in kxkb, each with Claude's proposed island; change one or many, then すべて確定",
+            name = "Language Islands: file captured sentences",
+            description = "Open Unfiled in Language Islands. Review the islands Claude suggested for sentences from kxkb, change any selections, then tap “File all”",
             category = "App",
             fields = emptyList(),
         )
@@ -1585,8 +1585,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.listen",
-            name = "言語島: listen",
-            description = "Open 言語島's player — Listen, Shadow or Recall, over the lock screen, a tapped word looked up in 白い熊の辞書",
+            name = "Language Islands: listen",
+            description = "Open the Language Islands player over the lock screen in Listen, Shadow or Recall mode. Tap a word to look it up in White Bear Dictionary",
             category = "Media",
             fields = listOf(
                 ActionField("mode", "Open on", FieldType.DROPDOWN, options = listOf("listen", "shadow", "recall"), hint = "optional — the mode the picker starts on (default listen)"),
@@ -1597,8 +1597,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.board",
-            name = "言語島: board",
-            description = "Open 言語島's board — every 言語島 task as a picture tile; long-press and drag to reorder",
+            name = "Language Islands: board",
+            description = "Open the Language Islands board. Each task has a picture tile. Long-press and drag to reorder",
             category = "App",
             fields = emptyList(),
         )
@@ -1607,8 +1607,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.stats",
-            name = "言語島: statistics",
-            description = "Open 言語島's statistics — the listening calendar, time of day, per-island progress, what is due",
+            name = "Language Islands: statistics",
+            description = "Open Language Islands statistics to see the listening calendar, time of day, progress by island and what is due",
             category = "App",
             fields = emptyList(),
         )
@@ -1617,8 +1617,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.import",
-            name = "言語島: import",
-            description = "Open 言語島's import window — paste a 「言語島 取込」 text of terms, examples and sentences, check the preview, file and voice it",
+            name = "Language Islands: import",
+            description = "Open the Language Islands import window. Paste terms, examples and sentences, check the preview, then file them and generate audio",
             category = "App",
             fields = emptyList(),
         )
@@ -1627,8 +1627,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.vocab",
-            name = "言語島: vocabulary",
-            description = "Open 言語島's vocabulary reference — 白い熊's own terms by island, Japanese→English and back, searchable, with examples and 辞書's entry",
+            name = "Language Islands: vocabulary",
+            description = "Search your Language Islands vocabulary by island, from Japanese to English or the other way around. See examples and entries from White Bear Dictionary",
             category = "App",
             fields = emptyList(),
         )
@@ -1637,8 +1637,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.islands",
-            name = "言語島: edit islands",
-            description = "Open 言語島's island editor — reorder, move, delete, edit English or Japanese, set a word's reading",
+            name = "Language Islands: edit islands",
+            description = "Open the Language Islands editor to reorder, move or delete sentences, edit the English or Japanese text, or set a word’s reading",
             category = "App",
             fields = emptyList(),
         )
@@ -1647,8 +1647,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.generate",
-            name = "言語島: translate and voice",
-            description = "Translate 言語島's new sentences with Claude, have 白い熊 音声 voice them, and tidy the directories",
+            name = "Language Islands: translate and voice",
+            description = "Translate new Language Islands sentences with Claude, generate audio with White Bear Speech and tidy the directories",
             category = "App",
             fields = listOf(
                 ActionField("wait", "Wait until done", FieldType.CHECKBOX, hint = "on by default; off starts it in the background"),
@@ -1661,8 +1661,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.anki_sync",
-            name = "言語島: sync everything with 暗記",
-            description = "The usual run, ending in a FULL sync with 白い熊 暗記 — every sentence sent, 言語島 notes no sentence owns any more deleted",
+            name = "Language Islands: sync everything with Anki",
+            description = "Generate audio, then sync all sentences with White Bear Anki. This deletes Language Islands notes that no longer belong to a sentence",
             category = "App",
             fields = listOf(
                 ActionField("wait", "Wait until done", FieldType.CHECKBOX, hint = "on by default; off starts it in the background"),
@@ -1675,8 +1675,8 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "gengoshima.anki_adopt",
-            name = "言語島: take the islands from 暗記",
-            description = "Once: the Language Islands notes in 白い熊 暗記 become 言語島 islands and sentences, are voiced afresh, and are handed back adopted — review history kept",
+            name = "Language Islands: import islands from Anki",
+            description = "Import Language Islands notes from White Bear Anki once, generate new audio and sync the notes back without losing review history",
             category = "App",
             fields = listOf(
                 ActionField("wait", "Wait until done", FieldType.CHECKBOX, hint = "on by default; off starts it in the background"),
@@ -1689,21 +1689,21 @@ fun registerActionMetadata() {
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "onse.render",
-            name = "Voice sentences with 白い熊 音声",
-            description = "Have 白い熊 音声 read Japanese sentences aloud into OGG files, one per line, and report how long it took",
+            name = "Voice sentences with White Bear Speech",
+            description = "Have White Bear Speech read Japanese sentences aloud into OGG files, one per line, and report how long it took",
             category = "App",
             fields = listOf(
                 ActionField("texts", "Sentences", required = true, hint = "one per line; what VOICEVOX reads — write a word in katakana to force its reading"),
                 ActionField("dir", "Directory to write into", required = true, hint = "absolute path; the files are <prefix>001.ogg, <prefix>002.ogg, …"),
                 ActionField("prefix", "File name prefix"),
-                ActionField("speaker", "Voice (style id)", hint = "default 31 — No.7 / 読み聞かせ"),
+                ActionField("speaker", "Voice (style id)", hint = "default 31 — No.7 / Storytelling"),
                 ActionField("speed", "Speed", hint = "default 1.15"),
                 ActionField("pitch", "Pitch", hint = "−0.15…+0.15, default 0"),
                 ActionField("intonation", "Intonation", hint = "default 1.0"),
                 ActionField("gap_pre", "Silence before (s)", hint = "default 0.1"),
                 ActionField("gap_post", "Silence after (s)", hint = "default 0.1"),
                 ActionField("bitrate_kbps", "Opus bitrate (kbps)", hint = "default 32"),
-                ActionField("token", "Automation token", hint = "only if 白い熊 音声 asks for one"),
+                ActionField("token", "Automation token", hint = "only if White Bear Speech asks for one"),
                 ActionField("stall", "Give up after this much silence (s)", FieldType.NUMBER, hint = "default 90 — the longest wait between two replies; the first also loads the voice"),
                 ActionField("store", "Variable prefix", hint = "default onse — writes onse_result, onse_ok, onse_files, onse_durations, onse_errors, onse_wake_ms, onse_first_ms, onse_elapsed_ms"),
             )
@@ -1739,7 +1739,7 @@ fun registerActionMetadata() {
                 ActionField("announce", "Send the ready signal anyway", FieldType.CHECKBOX, hint = "on by default. The Band 11 Pro opened the transfer 24 ms after this signal, so it may be the whole trigger"),
                 ActionField("panel", "Drive the four-step panel", FieldType.CHECKBOX, hint = "off by default. On, this reports into <prefix>PgnssSteps as steps 3 and 4 — the second half of a run whose first half was the predicted-ephemeris action, so one panel follows the whole flow"),
                 ActionField("min_hours", "Refuse a set with less than this left", hint = "hours. What the caller asserts about the set it is handing over: a run that has just BUILT one holds 72, so a smaller number means the build did not happen and the store still has yesterday's. Empty = no bar (only a wholly expired set is refused)"),
-                ActionField("serve_stale", "Hand over an old set on purpose", FieldType.CHECKBOX, hint = "off by default: while a failed build is standing, nothing is handed over, because the watch must not be given the previous set as though it were new. 衛星 再送 is the deliberate exception"),
+                ActionField("serve_stale", "Hand over an old set on purpose", FieldType.CHECKBOX, hint = "off by default: while a failed build is standing, nothing is handed over, because the watch must not be given the previous set as though it were new. Enable this only to resend the previous set"),
                 ActionField("address", "Watch address", hint = "defaults to the paired watch"),
                 ActionField("prefix", "Variable prefix", hint = "default HUAWEI_"),
                 ActionField("store", "Store the summary in"),
@@ -1808,11 +1808,11 @@ fun registerActionMetadata() {
             description = "Read the workouts the watch recorded — walks with their GPS tracks, and strength sessions, which have none. A workout is not part of the ordinary sync: it is an object the device numbered, with its own summary, its own heart rate stream (every five seconds on the Band 11 Pro) and the recovery curve it takes afterwards. Two things about a track file's decoding are unproven, so the raw bytes are always kept beside the GPX",
             category = "Health",
             fields = listOf(
-                ActionField("chizu_token", "白い熊 地図 token", FieldType.TEXT, hint = "from 地図 → Export / Import. Kept once given, because the window's Send button runs long after this action has finished"),
+                ActionField("chizu_token", "White Bear Maps token", FieldType.TEXT, hint = "from Maps → Export / Import. Kept once given, because the window's Send button runs long after this action has finished"),
                 ActionField("browse", "Or open the window", FieldType.TEXT, hint = "a directory of workouts — opens the grid instead of asking the watch. Blank = ask the watch for new ones"),
-                ActionField("kind", "Which workouts", FieldType.TEXT, hint = "strength = 「重量挙げ」, the lifting sessions. Blank = 「運動」, the walks. The watch is always asked for the whole window either way; this decides what the window shows"),
+                ActionField("kind", "Which workouts", FieldType.TEXT, hint = "strength = weightlifting sessions. Blank = walks. The watch is always asked for the whole window either way; this decides what the window shows"),
                 ActionField("days", "How far back (days)", FieldType.NUMBER, hint = "default 7, coerced to 1..30. The Band 11 Pro discarded older tracks, so a long window mostly costs round trips"),
-                ActionField("out", "Keep walks in", FieldType.TEXT, hint = "one directory per walk, holding the route as GPX, the raw bytes off the watch, and the map 地図 draws. The raw file is kept because a format understood slightly wrongly can only be corrected by re-reading it — which has already happened once"),
+                ActionField("out", "Keep walks in", FieldType.TEXT, hint = "one directory per walk, holding the route as GPX, the raw bytes off the watch, and the map Maps draws. The raw file is kept because a format understood slightly wrongly can only be corrected by re-reading it — which has already happened once"),
                 ActionField("address", "Watch address", FieldType.TEXT, hint = "blank = the watch's known address"),
                 ActionField("prefix", "Variable prefix", FieldType.TEXT, hint = "default HUAWEI_ — writes <prefix>Workouts, <prefix>Tracks, <prefix>Lifts, <prefix>Gpx (the newest track's path) and <prefix>Summary"),
                 ActionField("store", "Store the summary in", FieldType.TEXT, hint = "a variable name to receive the one-line result"),
@@ -1828,7 +1828,7 @@ fun registerActionMetadata() {
             category = "Health",
             fields = listOf(
                 ActionField("address", "Watch address", FieldType.TEXT, hint = "blank = the watch's known address"),
-                ActionField("out", "Write the report to", FieldType.TEXT, hint = "blank = huawei-probe_<millis>.txt in the diagnostics directory chosen for 健康. The path is also left in %HUAWEI_ProbeFile"),
+                ActionField("out", "Write the report to", FieldType.TEXT, hint = "blank = huawei-probe_<millis>.txt in the diagnostics directory chosen for Health. The path is also left in %HUAWEI_ProbeFile"),
                 ActionField("store", "Store the path in", FieldType.TEXT, hint = "a variable name to receive the report's path, or the reason it failed"),
                 ActionField("full", "Full capability census", FieldType.CHECKBOX, hint = "default off. Asks the device about EVERY service id 0x01-0xFF, every command of each supported service and the expand bitmap — reads only, the same three questions Health asks on every connect — then stops. Saved per device and written beside the report as <out>_capabilities.json. For a new device (the Watch D3): the ordinary census only asks about the Band's 46 services"),
                 ActionField("sweep", "Also probe unknown commands", FieldType.CHECKBOX, hint = "default off. Sends a count-shaped payload to fitness commands whose meaning is unknown — on the Band 11 Pro five of them ACCEPTED it and returned nothing, so this may set something on the watch. Only turn it on deliberately"),
@@ -1843,11 +1843,11 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "huawei.charts",
             name = "Show Huawei Charts",
-            description = "Open 健康（Huawei） in its own fullscreen window — the Huawei steps, heart rate, blood oxygen and resting heart rate (the HUAWEI Band 11 Pro until 2026-10-17, the HUAWEI WATCH D3 since), plus the coverage card that measures how much it actually recorded. Separate from the Hume band's 健康 window; the two data sets are never pooled",
+            description = "Open Health (Huawei) in its own fullscreen window — the Huawei steps, heart rate, blood oxygen and resting heart rate (the HUAWEI Band 11 Pro until 2026-10-17, the HUAWEI WATCH D3 since), plus the coverage card that measures how much it actually recorded. Separate from the Hume band's Health window; the two data sets are never pooled",
             category = "Health",
             fields = listOf(
                 ActionField("metric", "Only this metric", FieldType.TEXT, hint = "blank = the dashboard. One of: steps, hr, spo2, resting_hr"),
-                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP (while the app is in Czech the windows show Czech). Blank keeps whatever was set last"),
+                ActionField("lang", "Display language (legacy)", FieldType.TEXT, hint = "The app always displays charts in English. This value is ignored"),
             ),
         ),
     )
@@ -1856,10 +1856,10 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "huawei.board",
             name = "Huawei watch board",
-            description = "Open 健康 -- [727], the one page the whole watch is driven from: sixteen cards — sync, the report, walks, satellites, weather, watch faces, the settings and the diagnostics — each a picture over a button, in the order the watch is actually used. Tapping a card runs its task and closes the board, so it never covers the window it just opened; sync alone opens a dialog here, with the full backfill and the sync state beside it",
+            description = "Open the Health board, the one page the whole watch is driven from: sixteen cards — sync, the report, walks, satellites, weather, watch faces, the settings and the diagnostics — each a picture over a button, in the order the watch is actually used. Tapping a card runs its task and closes the board, so it never covers the window it just opened; sync alone opens a dialog here, with the full backfill and the sync state beside it",
             category = "Health",
             fields = listOf(
-                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP (while the app is in Czech the windows show Czech). Shares the setting with 健康（Huawei）. Blank keeps whatever was set last"),
+                ActionField("lang", "Display language (legacy)", FieldType.TEXT, hint = "The app always displays the board in English. This value is ignored"),
             ),
         ),
     )
@@ -1872,7 +1872,7 @@ fun registerActionMetadata() {
             category = "Health",
             fields = listOf(
                 ActionField("address", "Watch address", FieldType.TEXT, hint = "blank = the watch's known address. It is a PUBLIC address (on the Band 11 Pro it survived a factory reset), so there is nothing to scan for"),
-                ActionField("account", "Huawei account ID", FieldType.TEXT, hint = "%Huawei_AccountId from 健康の設定. Private: stored only in the app's own settings, never exported. Blank keeps the stored one; with none stored the account steps are skipped"),
+                ActionField("account", "Huawei account ID", FieldType.TEXT, hint = "%Huawei_AccountId from Health settings. Private: stored only in the app's own settings, never exported. Blank keeps the stored one; with none stored the account steps are skipped"),
                 ActionField("device_name", "Device name", FieldType.TEXT, hint = "e.g. HUAWEI Band 11 Pro-90F — the device expects to be told its own name during provisioning. Blank keeps whatever is stored"),
                 ActionField("make_active", "Make it the active device", FieldType.TEXT, hint = "true = once paired, every Huawei task without its own address talks to this device. Default false, so pairing a second device (the Watch D3) leaves the Band syncing as before; each device keeps its own bind either way"),
                 ActionField("timeout_sec", "Time limit (seconds)", FieldType.NUMBER, hint = "default 180, and it covers the two human confirmations — generous by design. Two more minutes are allowed on top for the pairing itself"),
@@ -1892,9 +1892,9 @@ fun registerActionMetadata() {
             fields = listOf(
                 ActionField("from", "Read from", FieldType.TEXT, hint = "blank or auto = continue from the last successful sync with the configured overlap. all = walk back as far as the cap allows, which is also how the watch's buffer depth gets measured. Or an epoch-seconds instant"),
                 ActionField("address", "Watch address", FieldType.TEXT, hint = "blank = the address from 健康の設定. A PUBLIC address, so unlike the Hume band there is nothing to scan for"),
-                ActionField("account", "Huawei account ID", FieldType.TEXT, hint = "%Huawei_AccountId from 健康の設定. Private: stored only in the app's own settings, never exported. Blank keeps the stored one; with none stored the account steps are skipped"),
+                ActionField("account", "Huawei account ID", FieldType.TEXT, hint = "%Huawei_AccountId from Health settings. Private: stored only in the app's own settings, never exported. Blank keeps the stored one; with none stored the account steps are skipped"),
                 ActionField("prefix", "Variable prefix", FieldType.TEXT, hint = "default HUAWEI_ — writes <prefix>Phase, Pct, Records, Inserted, Ok, Summary, SyncId, LastSuccess, AgeHours, BatteryPct, BatteryAgeHours, Firmware, ObservedDepthHours, MissingCount, SyncCount"),
-                ActionField("timeout_sec", "Time limit (seconds)", FieldType.NUMBER, hint = "blank = the value from 健康の設定 (180), coerced to 10..1800. Wider than the Hume band's range because this device is fetched record by record, so a busy day is simply more round trips"),
+                ActionField("timeout_sec", "Time limit (seconds)", FieldType.NUMBER, hint = "blank = the value from Health settings (180), coerced to 10..1800. Wider than the Hume band's range because this device is fetched record by record, so a busy day is simply more round trips"),
                 ActionField("max_records", "Record cap per window", FieldType.NUMBER, hint = "default 4096 — a runaway guard, not a target"),
                 ActionField("lookback_hours", "Always look back (hours)", FieldType.NUMBER, hint = "default 26 — the floor every sync covers regardless of when the last one finished. Without it a record the watch closes late falls outside every later window and the gap never heals"),
                 ActionField("store", "Store the summary in", FieldType.TEXT, hint = "a variable name to receive the one-line result, success or failure"),
@@ -2324,7 +2324,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "provider.call",
             name = "Call Provider",
-            description = "Call another app's content provider method (e.g. 白い熊 GNU Jami's or 白い熊 メッセージ's bridge methods) and spread its answer into variables",
+            description = "Call a method on another app’s content provider, such as the bridge in White Bear GNU Jami or White Bear Messages, and save the response in variables",
             category = "App",
             fields = listOf(
                 ActionField("authority", "Provider authority", required = true, hint = "shiroikuma.jami.automation"),
@@ -2461,7 +2461,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "progress.show",
             name = "Progress Panel — Show",
-            description = "Raise the two-pane progress panel over everything: the run's steps on top, the current step's items below, real counters, finished work ticked and dimmed above the active line, and an optional 中止 button. Declare the steps once here; afterwards just say which is current.",
+            description = "Raise the two-pane progress panel over everything: the run's steps on top, the current step's items below, real counters, finished work ticked and dimmed above the active line, and an optional Abort button. Declare the steps once here; afterwards just say which is current.",
             category = "System",
             fields = listOf(
                 ActionField("rows", "Steps", required = true, hint = "the outer list (e.g. the packages to back up), joined by the separator"),
@@ -2469,12 +2469,12 @@ fun registerActionMetadata() {
                 ActionField("separator", "Separator", hint = "how Steps / labels / items are split (default a comma)"),
                 ActionField("packages", "Steps are packages", FieldType.CHECKBOX, hint = "resolve each app's name and draw its icon — frozen apps included"),
                 ActionField("title", "Title", hint = "panel heading"),
-                ActionField("unit", "Step counter noun", hint = "e.g. アプリ → 「アプリ 7/31」"),
-                ActionField("item_unit", "Item counter noun", hint = "e.g. 項目 → 「項目 3/7」"),
+                ActionField("unit", "Step counter noun", hint = "e.g. App → “App 7/31”"),
+                ActionField("item_unit", "Item counter noun", hint = "e.g. Item → “Item 3/7”"),
                 ActionField("lines", "Step lines", FieldType.NUMBER, hint = "rows visible in the top pane (default 10); the active row sits with 4 done above it"),
                 ActionField("item_lines", "Item lines", FieldType.NUMBER, hint = "rows visible in the bottom pane (default 8)"),
-                ActionField("cancel_var", "Cancel variable", hint = "set to 1 when 中止 is pressed — and any waiting Send Intent gives up at once. Blank = no button"),
-                ActionField("cancel_label", "Cancel label", hint = "button text (default 中止)"),
+                ActionField("cancel_var", "Cancel variable", hint = "set to 1 when Abort is pressed — and any waiting Send Intent gives up at once. Blank = no button"),
+                ActionField("cancel_label", "Cancel label", hint = "button text (default Abort)"),
                 ActionField("scale", "Text scale", FieldType.NUMBER, hint = "1 = normal, 1.5 = half again — match the plan window it follows"),
                 ActionField("fill", "Fill the screen", FieldType.CHECKBOX, hint = "take the whole height, dividing it between the two panes, instead of a fixed row count"),
                 ActionField("single", "No item pane", FieldType.CHECKBOX, hint = "the steps have no items of their own — drop the lower pane and give the step list the whole window"),
@@ -2507,7 +2507,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "progress.item",
             name = "Progress Panel — Item",
-            description = "Mark one item of the current step, and/or refresh the live counter line drawn under it (「書籍 1234/8942 · 512 MB / 4.2 GB」, straight from the app's own progress broadcast). Address the item by Item id whenever the app reports one — a number cannot be trusted as a position, because an app counts whatever it is working through at the time. Activating an item marks the ones above it done.",
+            description = "Mark one item of the current step, and/or refresh the live counter line drawn under it (“Books 1234/8942 · 512 MB / 4.2 GB”, straight from the app's own progress broadcast). Address the item by Item id whenever the app reports one — a number cannot be trusted as a position, because an app counts whatever it is working through at the time. Activating an item marks the ones above it done.",
             category = "System",
             fields = listOf(
                 ActionField("key", "Item id", hint = "the category id the app says it is on — the reliable way to address a row"),
@@ -2530,7 +2530,7 @@ fun registerActionMetadata() {
             description = "Turn the running panel into the run's report and leave it up: the item pane folds away, the button becomes OK, and the list stays browsable — every row opening to its items, its written path, and, when it failed, the full error plus buttons to grant the app storage access or re-run just that row.",
             category = "System",
             fields = listOf(
-                ActionField("summary", "Summary", hint = "appended to the live ✓/✗ counts in the header, e.g. 合計 約 122 MB"),
+                ActionField("summary", "Summary", hint = "appended to the live ✓/✗ counts in the header, e.g. about 122 MB total"),
                 ActionField("retry_task", "Retry task", hint = "task name run by a row's re-run button; {key} is replaced by that row's key (e.g. 保存 ⇨ {key}). Blank = no repair buttons"),
                 ActionField("row_var", "Row number variable", hint = "set to the row's 1-based number just before a retry, so the task updates that row (e.g. BR_N)"),
                 ActionField("cleanup_dir", "Backup directory", hint = "a repair first deletes that app's UNREADABLE archives here (a killed export leaves a ZIP with no end-of-archive record); readable backups are never touched", pathPicker = true),
@@ -2706,7 +2706,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "intent.send",
             name = "Send Intent",
-            description = "Fire an arbitrary Android intent (action, component, data URI, MIME, string extras) as an activity, service, or broadcast — e.g. the 白い熊 GNU Jami automation intents",
+            description = "Fire an arbitrary Android intent (action, component, data URI, MIME, string extras) as an activity, service, or broadcast — e.g. the White Bear GNU Jami automation intents",
             category = "App",
             fields = listOf(
                 ActionField("action", "Intent action", hint = "shiroikuma.jami.action.SEND_MESSAGE or android.intent.action.VIEW"),
@@ -3239,8 +3239,8 @@ fun registerActionMetadata() {
                 ActionField("apps", "Apps", required = true, hint = "the roster, split by Separator"),
                 ActionField("separator", "Separator", hint = "default a space"),
                 ActionField("confirm_task", "Run task", required = true, hint = "the task the button runs, e.g. 保存実行"),
-                ActionField("confirm", "Button label", hint = "default 保存開始"),
-                ActionField("title", "Title", hint = "default 保存"),
+                ActionField("confirm", "Button label", hint = "default Start the backup"),
+                ActionField("title", "Title", hint = "default Backup"),
                 ActionField("preselect", "Apps ticked", hint = "saved (default) = every app ticked · none = nothing ticked, pick one or two"),
                 ActionField("dir", "Destination", hint = "shown as a tappable pill above the list, e.g. %BR_Dir; blank = no pill"),
                 ActionField("dir_var", "Destination variable", hint = "where a directory chosen from the pill is written — this run only, never over the setting (default BR_RunDir)"),
@@ -3258,8 +3258,8 @@ fun registerActionMetadata() {
                 ActionField("apps", "Apps", required = true, hint = "the roster, split by Separator"),
                 ActionField("separator", "Separator", hint = "default a space"),
                 ActionField("settings_task", "Settings task", required = true, hint = "the 01 task the choices are baked into, e.g. 保存復元の設定 -- [979][01]"),
-                ActionField("confirm", "Button label", hint = "default 保存"),
-                ActionField("title", "Title", hint = "default 保存項目"),
+                ActionField("confirm", "Button label", hint = "default Save"),
+                ActionField("title", "Title", hint = "default Backup items"),
             )
         )
     )
@@ -3288,7 +3288,7 @@ fun registerActionMetadata() {
                 ActionField("apps", "Apps", required = true, hint = "the roster, split by Separator — only these apps are listed"),
                 ActionField("separator", "Separator", hint = "how Apps is split (default a space)"),
                 ActionField("keep", "Keep newest", FieldType.NUMBER, hint = "how many newest archives per app start UNticked (default 1)"),
-                ActionField("title", "Title", hint = "panel heading (default 保存の整理)"),
+                ActionField("title", "Title", hint = "panel heading (default Tidy the backups)"),
                 ActionField("lines", "Visible rows", FieldType.NUMBER, hint = "default 14"),
             )
         )
@@ -3308,7 +3308,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "bubble.flash_add",
             name = "Flash Bubble Add",
-            description = "Show a flash bubble for an app down the Desktop's LEFT edge (通知明滅) — new apps stack below existing ones and push the kill-all icon to the bottom. Tap / long-tap behavior is set in UI customization → Flash bubbles.",
+            description = "Show a flash bubble for an app down the Desktop's LEFT edge — new apps stack below existing ones and push the kill-all icon to the bottom. Tap / long-tap behavior is set in UI customization → Flash bubbles.",
             category = "System",
             fields = listOf(
                 ActionField("package", "App", FieldType.APP_PACKAGE, required = true, hint = "pick an app, or type a package / %var (usually %NOTIF_PACKAGE)"),
@@ -3333,7 +3333,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "bubble.flash_clear",
             name = "Flash Bubbles Clear",
-            description = "Remove every flash bubble AND the kill-all icon (the 無効 / full-reset path)",
+            description = "Remove all flash bubbles and the kill-all icon for a full reset",
             category = "System",
             fields = emptyList()
         )
@@ -3363,7 +3363,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "bubble.freeze_add",
             name = "Freeze Bubble Add",
-            description = "Queue a re-freeze bubble for an app down the Desktop's RIGHT edge (凍結融解). Running a task on the roster already queues one — this is for an app thawed some other way, or a bubble whose freeze set is not what any task thawed. Tap / long-tap / ↗ each run a workspace task",
+            description = "Queue a re-freeze bubble for an app down the Desktop's RIGHT edge. Running a task on the roster already queues one — this is for an app thawed some other way, or a bubble whose freeze set is not what any task thawed. Tap / long-tap / ↗ each run a workspace task",
             category = "System",
             fields = listOf(
                 ActionField("package", "App", FieldType.APP_PACKAGE, required = true, hint = "the app the bubble is FOR — its icon, label and dedupe key"),
@@ -3453,12 +3453,12 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "tasks.copyshortcut",
             name = "Copy Launcher Shortcut",
-            description = "Tap an app in the grid of launcher tasks: its task goes on the clipboard for 白い熊 雷起動盤's 「貼り付け」 add item, and the dialog closes",
+            description = "Tap an app in the launcher task grid to copy its task to the clipboard and close the dialog. Use Paste in White Bear Lightning Launcher to add it",
             category = "App",
             fields = listOf(
                 ActionField("project", "Project", hint = "narrow the list to this project; empty = every project"),
                 ActionField("group", "Group", hint = "narrow it further to this Tasks-tab group; empty = the whole project"),
-                ActionField("title", "Title", hint = "dialog title (default: Copy for 貼り付け)"),
+                ActionField("title", "Title", hint = "dialog title (default: Copy launcher shortcut)"),
                 ActionField("timeout", "Close after (s)", FieldType.NUMBER, hint = "0 = wait indefinitely"),
             )
         )
@@ -3475,7 +3475,7 @@ fun registerActionMetadata() {
                 ActionField("title", "Title", hint = "dialog title"),
                 ActionField("separator", "Separator", hint = "joins the packages (default: space)"),
                 ActionField("include_self", "Include this app", FieldType.DROPDOWN, options = listOf("", "true"),
-                    hint = "true = 白い熊 自由作業盤 itself appears in the grid (for backup-target lists); default hides it"),
+                    hint = "true = White Bear Automation itself appears in the grid (for backup-target lists); default hides it"),
                 ActionField("timeout", "Close after (s)", FieldType.NUMBER, hint = "0 = wait indefinitely"),
             )
         )
@@ -3485,7 +3485,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "dialog.pickmulti",
             name = "Pick From List → Variable",
-            description = "Multi-select arbitrary items with checkboxes (全選択 master toggle on top, sub-options indented under their parent; the variable's current values pre-ticked); write the chosen values back to the variable.",
+            description = "Multi-select arbitrary items with checkboxes (Select all master toggle on top, sub-options indented under their parent; the variable's current values pre-ticked); write the chosen values back to the variable.",
             category = "Alert",
             fields = listOf(
                 ActionField("variable", "Variable", required = true, hint = "read pre-selection from + write back, e.g. BR_Items_Jami"),

@@ -135,9 +135,9 @@ class ShizukuKeyEventListener {
             }
             val result = answer.getOrNull()
             when {
-                result == "OK" -> AppLogger.info(TAG, "$key short press silenced 臨電話's ringer")
-                answer.isFailure -> trace("臨電話 silence_ringer failed: ${answer.exceptionOrNull()?.message}")
-                else -> trace("臨電話 silence_ringer answered: ${result ?: "nothing (no such provider?)"}")
+                result == "OK" -> AppLogger.info(TAG, "$key short press silenced the SIP phone's ringer")
+                answer.isFailure -> trace("SIP phone silence_ringer failed: ${answer.exceptionOrNull()?.message}")
+                else -> trace("SIP phone silence_ringer answered: ${result ?: "nothing (no such provider?)"}")
             }
         }
     }
@@ -149,11 +149,11 @@ class ShizukuKeyEventListener {
         if (on) {
             sipTimeoutJob = appScope?.launch(Dispatchers.IO) {
                 delay(SIP_RING_MAX_MS + 250)
-                AppLogger.warn(TAG, "臨電話 never said its ring ended; dropping the SIP ringing state after ${SIP_RING_MAX_MS / 1000} s")
+                AppLogger.warn(TAG, "SIP phone never said its ring ended; dropping the SIP ringing state after ${SIP_RING_MAX_MS / 1000} s")
                 pushEffectiveRinging()
             }
         }
-        trace("臨電話 ringing=$on")
+        trace("SIP phone ringing=$on")
         pushEffectiveRinging()
     }
 
@@ -322,7 +322,7 @@ class ShizukuKeyEventListener {
                 ContextCompat.registerReceiver(
                     context.applicationContext, recv, IntentFilter(SIP_RINGING_ACTION), ContextCompat.RECEIVER_EXPORTED,
                 )
-            }.onFailure { AppLogger.warn(TAG, "臨電話 ringing receiver not registered: ${it.message}") }
+            }.onFailure { AppLogger.warn(TAG, "SIP phone ringing receiver not registered: ${it.message}") }
         }
         screenReceiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, intent: Intent?) {
@@ -686,7 +686,7 @@ class ShizukuKeyEventListener {
         fun setConsumeShort(on: Boolean) {
             consumeShort = on
             live?.pushConsumeShort(on)
-            AppLogger.info(TAG, "consumeShort=$on (言語島 capture)")
+            AppLogger.info(TAG, "consumeShort=$on (Language Islands capture)")
         }
         private const val DEFAULT_LONG_MS = 500L
         private const val DEFAULT_DOUBLE_MS = 120L

@@ -4,22 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 
-// The role table of the black-yellow theme (白い熊, 2026-11-21: “nothing hard-coded, everything
-// settable via UI settings … for all items separately, in appropriate sections”).
-//
-// Every item 白い熊 can see as a separate thing has a role here: a button's frame and its label, a
-// dialog's ground and its title, a switch that is on and one that is off, each icon colour of a menu.
-// A role's DEFAULT is derived from the page's foundation colours (background, text, accent, …) or
-// from another role, so a fresh install is black and yellow and a changed accent still carries
-// through everything that was not set apart; a role that 白い熊 sets is stored as an override and
-// stops following. The two primaries themselves are written once, in [ThemePrefs]'s companion.
-//
-// The mixed way (白い熊, 2026-11-22, as for 臨電話 and 考直): this fork is rebased onto every upstream
-// commit, so upstream's screens keep naming a Material scheme entry — and each scheme entry is a
-// role of its own here ([RoleSection.SCREENS]) instead of all of them sharing the accent. What is
-// ours — pills, dialogs, switches, menus, rows, the UI page, the fork's own screens, the overlays —
-// reads the per-item roles.
+// Compose, widgets and overlays share the current system palette and the same user overrides.
 
 /** Where a role's swatch row sits on the UI page: the section of the item it colours. */
 enum class RoleSection(val title: String) {
@@ -35,8 +23,8 @@ enum class RoleSection(val title: String) {
     SCENES("Scenes"),
     WIDGETS("Widgets and notifications"),
     PROGRESS("Progress panel"),
-    CHARTS("「健康」 screens"),
-    ISLANDS("「言語島」 screens"),
+    CHARTS("Health screens"),
+    ISLANDS("Language island screens"),
     FILTERS("Filters"),
     SCREENS("Screens — shared entries"),
 }
@@ -49,6 +37,7 @@ class RoleScope internal constructor(private val prefs: ThemePrefs) {
     val textSecondary get() = prefs.textSecondary
     val accent get() = prefs.accent
     val border get() = prefs.border
+    val scheme get() = prefs.scheme
 
     /** Another role, as it stands now (its override, or its own default). */
     operator fun get(role: UiRole): Int = UiRoles.argb(role, prefs)
@@ -65,8 +54,7 @@ class RoleScope internal constructor(private val prefs: ThemePrefs) {
 
     /** Black or white, whichever reads on [argb]. */
     fun on(argb: Int): Int {
-        val luminance = 0.299f * ((argb shr 16) and 0xFF) + 0.587f * ((argb shr 8) and 0xFF) + 0.114f * (argb and 0xFF)
-        return if (luminance > 127.5f) ThemePrefs.BLACK else 0xFFFFFFFF.toInt()
+        return if (Color(argb).luminance() > 0.179f) ThemePrefs.BLACK else 0xFFFFFFFF.toInt()
     }
 }
 
@@ -82,7 +70,7 @@ enum class UiRole(
     internal val default: RoleScope.() -> Int,
 ) {
     // ---- text
-    DIM_GOLD("dim_gold", RoleSection.TEXT, "Explanations", "The description under a setting, and the rule at its left", { ThemePrefs.DIM_GOLD }),
+    DIM_GOLD("dim_gold", RoleSection.TEXT, "Explanations", "The description under a setting, and the rule at its left", { textSecondary }),
     HEADING("heading", RoleSection.TEXT, "Section headings", "The heading of a section on a settings page", { accent }),
 
     // ---- buttons
@@ -90,22 +78,22 @@ enum class UiRole(
     BUTTON_MAIN_LABEL("button_main_label", RoleSection.BUTTONS, "Main button · label", "The bold label of a block's main action", { accent }),
     BUTTON_FRAME("button_frame", RoleSection.BUTTONS, "Button · frame", "The thin frame of every other action", { accent }),
     BUTTON_LABEL("button_label", RoleSection.BUTTONS, "Button · label", "The label of every other action", { accent }),
-    DELETE("delete", RoleSection.BUTTONS, "Delete", "Frame and label of an action that deletes, and the icon of such a menu row", { ThemePrefs.DELETE_RED }),
-    FAB_RING("fab_ring", RoleSection.BUTTONS, "Floating button · ring", "The ring of the round + button", { accent }),
-    FAB_GLYPH("fab_glyph", RoleSection.BUTTONS, "Floating button · glyph", "The + inside the round button", { accent }),
-    FAB_GROUND("fab_ground", RoleSection.BUTTONS, "Floating button · ground", "What shows inside the ring", { background }),
+    DELETE("delete", RoleSection.BUTTONS, "Delete", "Frame and label of an action that deletes, and the icon of such a menu row", { scheme.error.toArgb() }),
+    FAB_RING("fab_ring", RoleSection.BUTTONS, "Floating button · ring", "The ring of the round + button", { scheme.primaryContainer.toArgb() }),
+    FAB_GLYPH("fab_glyph", RoleSection.BUTTONS, "Floating button · glyph", "The + inside the round button", { scheme.onPrimaryContainer.toArgb() }),
+    FAB_GROUND("fab_ground", RoleSection.BUTTONS, "Floating button · ground", "What shows inside the ring", { scheme.primaryContainer.toArgb() }),
 
     // ---- dialogs
-    DIALOG_GROUND("dialog_ground", RoleSection.DIALOGS, "Dialog · ground", "The panel of every dialog", { background }),
-    DIALOG_FRAME("dialog_frame", RoleSection.DIALOGS, "Dialog · frame", "The line round every dialog", { accent }),
+    DIALOG_GROUND("dialog_ground", RoleSection.DIALOGS, "Dialog · ground", "The panel of every dialog", { scheme.surfaceContainerHigh.toArgb() }),
+    DIALOG_FRAME("dialog_frame", RoleSection.DIALOGS, "Dialog · frame", "The line round every dialog", { scheme.outlineVariant.toArgb() }),
     DIALOG_TITLE("dialog_title", RoleSection.DIALOGS, "Dialog · title", "A dialog's heading", { text }),
     DIALOG_BODY("dialog_body", RoleSection.DIALOGS, "Dialog · text", "A dialog's own text", { text }),
     DIALOG_ICON("dialog_icon", RoleSection.DIALOGS, "Dialog · icon", "The icon above a dialog's title", { accent }),
 
     // ---- switches
-    SWITCH_ON_FRAME("switch_on_frame", RoleSection.SWITCHES, "On · outline", "The outline of a switch that is on", { accent }),
-    SWITCH_ON_DOT("switch_on_dot", RoleSection.SWITCHES, "On · dot", "The dot of a switch that is on", { accent }),
-    SWITCH_OFF_FRAME("switch_off_frame", RoleSection.SWITCHES, "Off · outline", "The outline of a switch that is off — an opaque darker yellow, not a faded one", { mix(background, accent, 0.55f) }),
+    SWITCH_ON_FRAME("switch_on_frame", RoleSection.SWITCHES, "On · track", "The filled track of a switch that is on", { accent }),
+    SWITCH_ON_DOT("switch_on_dot", RoleSection.SWITCHES, "On · dot", "The dot of a switch that is on", { on(this[SWITCH_ON_FRAME]) }),
+    SWITCH_OFF_FRAME("switch_off_frame", RoleSection.SWITCHES, "Off · outline", "The outline of a switch that is off", { border }),
     SWITCH_OFF_DOT("switch_off_dot", RoleSection.SWITCHES, "Off · dot", "The dot of a switch that is off", { this[SWITCH_OFF_FRAME] }),
 
     // ---- selection marks
@@ -116,11 +104,11 @@ enum class UiRole(
     RADIO_OFF("radio_off", RoleSection.MARKS, "Radio button · not chosen", "The others of a group", { mix(background, accent, 0.55f) }),
 
     // ---- menus
-    MENU_GROUND("menu_ground", RoleSection.MENUS, "Menu · ground", "The panel of a popup menu", { background }),
-    MENU_FRAME("menu_frame", RoleSection.MENUS, "Menu · frame", "The line round a popup menu", { accent }),
-    MENU_ROW_FRAME("menu_row_frame", RoleSection.MENUS, "Menu row · frame", "The pill of an action row", { accent }),
-    MENU_LABEL("menu_label", RoleSection.MENUS, "Menu row · label", "The words of a menu row", { accent }),
-    MENU_DIVIDER("menu_divider", RoleSection.MENUS, "Menu · divider", "The line between two groups of rows", { mix(background, accent, 0.7f) }),
+    MENU_GROUND("menu_ground", RoleSection.MENUS, "Menu · ground", "The panel of a popup menu", { scheme.surfaceContainer.toArgb() }),
+    MENU_FRAME("menu_frame", RoleSection.MENUS, "Menu · frame", "The line round a popup menu", { scheme.outlineVariant.toArgb() }),
+    MENU_ROW_FRAME("menu_row_frame", RoleSection.MENUS, "Menu row · frame", "The pill of an action row", { scheme.outlineVariant.toArgb() }),
+    MENU_LABEL("menu_label", RoleSection.MENUS, "Menu row · label", "The words of a menu row", { text }),
+    MENU_DIVIDER("menu_divider", RoleSection.MENUS, "Menu · divider", "The line between two groups of rows", { scheme.outlineVariant.toArgb() }),
     ICON_CONNECT("icon_connect", RoleSection.MENUS, "Icon · run, start, connect", "Rows that run or start something, place a call, load", { ThemePrefs.HEAVY_GREEN }),
     ICON_MESSAGE("icon_message", RoleSection.MENUS, "Icon · write, edit", "Rows that write, rename, edit or reply", { ThemePrefs.HEAVY_BLUE }),
     ICON_CONTACT("icon_contact", RoleSection.MENUS, "Icon · person, group, project", "Rows about a person, a group or a project", { ThemePrefs.LIGHT_BLUE }),
@@ -135,13 +123,13 @@ enum class UiRole(
     LIST_NOTE("list_note", RoleSection.LISTS, "List · second line", "The second line of a list row", { this[DIM_GOLD] }),
     LIST_SELECTED("list_selected", RoleSection.LISTS, "List · chosen mark", "The ✓ beside the chosen entry of a choice list", { accent }),
     BADGE_GROUND("badge_ground", RoleSection.LISTS, "Badge · ground", "The ground of a badge in a form or a list when it is given no colour", { mix(background, text, 0.5f) }),
-    WARNING("warning", RoleSection.LISTS, "Warning", "A warning tag or note: needs setup, unsupported, a conflict", { 0xFFFF6B6B.toInt() }),
+    WARNING("warning", RoleSection.LISTS, "Warning", "A warning tag or note: needs setup, unsupported, a conflict", { scheme.error.toArgb() }),
 
     // ---- this page
-    PAGE_DIVIDER("page_divider", RoleSection.PAGE, "Section divider", "The thin line above each section", { mix(background, accent, 0.7f) }),
-    PAGE_CHIP_FRAME("page_chip_frame", RoleSection.PAGE, "Index chip · frame", "The chips of the index at the top", { accent }),
-    PAGE_CHIP_LABEL("page_chip_label", RoleSection.PAGE, "Index chip · label", "The words on the index chips", { accent }),
-    PAGE_LABEL("page_label", RoleSection.PAGE, "Setting · label", "The bold label of a setting", { accent }),
+    PAGE_DIVIDER("page_divider", RoleSection.PAGE, "Section divider", "The thin line above each section", { scheme.outlineVariant.toArgb() }),
+    PAGE_CHIP_FRAME("page_chip_frame", RoleSection.PAGE, "Index chip · frame", "The chips of the index at the top", { border }),
+    PAGE_CHIP_LABEL("page_chip_label", RoleSection.PAGE, "Index chip · label", "The words on the index chips", { textSecondary }),
+    PAGE_LABEL("page_label", RoleSection.PAGE, "Setting · label", "The bold label of a setting", { text }),
     PAGE_VALUE("page_value", RoleSection.PAGE, "Setting · value", "The value shown at a setting's right", { text }),
 
     // The icon of a section's heading and of its chip says what KIND of thing the section is. These
@@ -188,10 +176,10 @@ enum class UiRole(
     PROGRESS_FAIL("progress_fail", RoleSection.PROGRESS, "Panel · failure", "A line of the panel that reports a failure", { this[WARNING] }),
 
     // ---- 健康: the chrome of the health screens. Series, grades and stages are data and are set under 「健康」 charts.
-    ANNOTATION_INK("annotation_ink", RoleSection.CHARTS, "Annotation · ink", "Frame and words of everything 白い熊 wrote on a chart: notes, marks, sessions", { accent }),
+    ANNOTATION_INK("annotation_ink", RoleSection.CHARTS, "Annotation · ink", "Frame and text of your chart notes, marks and sessions", { accent }),
     ANNOTATION_GROUND("annotation_ground", RoleSection.CHARTS, "Annotation · ground", "The ground an annotation brings with it, so that it reads on any colour", { background }),
-    CHART_NOTE("chart_note", RoleSection.CHARTS, "Explanations", "The explanation ink of the health screens — a soft cyan, apart from every series colour", { 0xFF8FCBE8.toInt() }),
-    CHART_TRACK("chart_track", RoleSection.CHARTS, "Tracks and quiet grids", "The empty track behind a bar and the quiet grid of a card, drawn faintly", { 0xFFFFFFFF.toInt() }),
+    CHART_NOTE("chart_note", RoleSection.CHARTS, "Explanations", "The explanation text on health screens", { textSecondary }),
+    CHART_TRACK("chart_track", RoleSection.CHARTS, "Tracks and quiet grids", "The empty track behind a bar and the quiet grid of a card, drawn faintly", { text }),
 
     // ---- 言語島
     ISLAND_CHIP_GROUND("island_chip_ground", RoleSection.ISLANDS, "Language chip · ground", "The filled chip that marks the second language, and a count badge", { accent }),
@@ -213,31 +201,34 @@ enum class UiRole(
 
     // ---- screens: the Material scheme entries that upstream's screens name (the mixed way)
     SCHEME_PRIMARY("scheme_primary", RoleSection.SCREENS, "Primary", "Accent of upstream's screens: icons, marks, highlighted text", { accent }),
-    SCHEME_ON_PRIMARY("scheme_on_primary", RoleSection.SCREENS, "On primary", "What is drawn on a primary-coloured ground", { on(this[SCHEME_PRIMARY]) }),
-    SCHEME_PRIMARY_CONTAINER("scheme_primary_container", RoleSection.SCREENS, "Primary container", "A panel that stands for the accent", { surface }),
-    SCHEME_ON_PRIMARY_CONTAINER("scheme_on_primary_container", RoleSection.SCREENS, "On primary container", "What is drawn on such a panel", { accent }),
-    SCHEME_SECONDARY("scheme_secondary", RoleSection.SCREENS, "Secondary", "The second accent of upstream's screens", { accent }),
-    SCHEME_ON_SECONDARY("scheme_on_secondary", RoleSection.SCREENS, "On secondary", "What is drawn on a secondary-coloured ground", { on(this[SCHEME_SECONDARY]) }),
-    SCHEME_SECONDARY_CONTAINER("scheme_secondary_container", RoleSection.SCREENS, "Secondary container", "A panel that stands for the second accent", { surface }),
-    SCHEME_ON_SECONDARY_CONTAINER("scheme_on_secondary_container", RoleSection.SCREENS, "On secondary container", "What is drawn on such a panel", { accent }),
-    SCHEME_TERTIARY("scheme_tertiary", RoleSection.SCREENS, "Tertiary", "The third accent of upstream's screens", { accent }),
-    SCHEME_ON_TERTIARY("scheme_on_tertiary", RoleSection.SCREENS, "On tertiary", "What is drawn on a tertiary-coloured ground", { on(this[SCHEME_TERTIARY]) }),
-    SCHEME_TERTIARY_CONTAINER("scheme_tertiary_container", RoleSection.SCREENS, "Tertiary container", "A panel that stands for the third accent", { surface }),
-    SCHEME_ON_TERTIARY_CONTAINER("scheme_on_tertiary_container", RoleSection.SCREENS, "On tertiary container", "What is drawn on such a panel", { accent }),
-    SCHEME_ERROR("scheme_error", RoleSection.SCREENS, "Error", "Errors and failures on upstream's screens", { this[WARNING] }),
-    SCHEME_ON_ERROR("scheme_on_error", RoleSection.SCREENS, "On error", "What is drawn on an error-coloured ground", { on(this[SCHEME_ERROR]) }),
-    SCHEME_ERROR_CONTAINER("scheme_error_container", RoleSection.SCREENS, "Error container", "A panel that reports an error", { surface }),
-    SCHEME_ON_ERROR_CONTAINER("scheme_on_error_container", RoleSection.SCREENS, "On error container", "What is drawn on such a panel", { this[SCHEME_ERROR] }),
+    SCHEME_ON_PRIMARY("scheme_on_primary", RoleSection.SCREENS, "On primary", "What is drawn on a primary-coloured ground", {
+        val primary = this[SCHEME_PRIMARY]
+        if (primary == scheme.primary.toArgb()) scheme.onPrimary.toArgb() else on(primary)
+    }),
+    SCHEME_PRIMARY_CONTAINER("scheme_primary_container", RoleSection.SCREENS, "Primary container", "A panel that stands for the accent", { scheme.primaryContainer.toArgb() }),
+    SCHEME_ON_PRIMARY_CONTAINER("scheme_on_primary_container", RoleSection.SCREENS, "On primary container", "Text on a primary panel", { scheme.onPrimaryContainer.toArgb() }),
+    SCHEME_SECONDARY("scheme_secondary", RoleSection.SCREENS, "Secondary", "The second accent", { scheme.secondary.toArgb() }),
+    SCHEME_ON_SECONDARY("scheme_on_secondary", RoleSection.SCREENS, "On secondary", "Text on a secondary background", { scheme.onSecondary.toArgb() }),
+    SCHEME_SECONDARY_CONTAINER("scheme_secondary_container", RoleSection.SCREENS, "Secondary container", "A panel for the second accent", { scheme.secondaryContainer.toArgb() }),
+    SCHEME_ON_SECONDARY_CONTAINER("scheme_on_secondary_container", RoleSection.SCREENS, "On secondary container", "Text on a secondary panel", { scheme.onSecondaryContainer.toArgb() }),
+    SCHEME_TERTIARY("scheme_tertiary", RoleSection.SCREENS, "Tertiary", "The third accent", { scheme.tertiary.toArgb() }),
+    SCHEME_ON_TERTIARY("scheme_on_tertiary", RoleSection.SCREENS, "On tertiary", "Text on a tertiary background", { scheme.onTertiary.toArgb() }),
+    SCHEME_TERTIARY_CONTAINER("scheme_tertiary_container", RoleSection.SCREENS, "Tertiary container", "A panel for the third accent", { scheme.tertiaryContainer.toArgb() }),
+    SCHEME_ON_TERTIARY_CONTAINER("scheme_on_tertiary_container", RoleSection.SCREENS, "On tertiary container", "Text on a tertiary panel", { scheme.onTertiaryContainer.toArgb() }),
+    SCHEME_ERROR("scheme_error", RoleSection.SCREENS, "Error", "Errors and failures", { this[WARNING] }),
+    SCHEME_ON_ERROR("scheme_on_error", RoleSection.SCREENS, "On error", "Text on an error background", { scheme.onError.toArgb() }),
+    SCHEME_ERROR_CONTAINER("scheme_error_container", RoleSection.SCREENS, "Error container", "A panel that reports an error", { scheme.errorContainer.toArgb() }),
+    SCHEME_ON_ERROR_CONTAINER("scheme_on_error_container", RoleSection.SCREENS, "On error container", "Text on an error panel", { scheme.onErrorContainer.toArgb() }),
     SCHEME_ON_BACKGROUND("scheme_on_background", RoleSection.SCREENS, "On background", "Text drawn straight on the background", { text }),
     SCHEME_ON_SURFACE("scheme_on_surface", RoleSection.SCREENS, "On surface", "Text on cards and panels", { text }),
-    SCHEME_SURFACE_VARIANT("scheme_surface_variant", RoleSection.SCREENS, "Surface variant", "The ground of chips, fields and quiet panels", { surface }),
-    SCHEME_ON_SURFACE_VARIANT("scheme_on_surface_variant", RoleSection.SCREENS, "On surface variant", "Second lines, hints and icon tints of upstream's screens", { text }),
-    SCHEME_CONTAINER("scheme_container", RoleSection.SCREENS, "Raised panels", "The ground of popups, sheets and other raised panels", { background }),
-    SCHEME_INVERSE_SURFACE("scheme_inverse_surface", RoleSection.SCREENS, "Inverse surface", "The ground of a snackbar", { text }),
-    SCHEME_INVERSE_ON_SURFACE("scheme_inverse_on_surface", RoleSection.SCREENS, "Inverse on surface", "Text on a snackbar", { background }),
+    SCHEME_SURFACE_VARIANT("scheme_surface_variant", RoleSection.SCREENS, "Surface variant", "The ground of chips, fields and quiet panels", { scheme.surfaceVariant.toArgb() }),
+    SCHEME_ON_SURFACE_VARIANT("scheme_on_surface_variant", RoleSection.SCREENS, "On surface variant", "Second lines, hints and icon tints", { textSecondary }),
+    SCHEME_CONTAINER("scheme_container", RoleSection.SCREENS, "Raised panels", "The ground of popups, sheets and other raised panels", { scheme.surfaceContainer.toArgb() }),
+    SCHEME_INVERSE_SURFACE("scheme_inverse_surface", RoleSection.SCREENS, "Inverse surface", "The ground of a snackbar", { scheme.inverseSurface.toArgb() }),
+    SCHEME_INVERSE_ON_SURFACE("scheme_inverse_on_surface", RoleSection.SCREENS, "Inverse on surface", "Text on a snackbar", { scheme.inverseOnSurface.toArgb() }),
     SCHEME_OUTLINE("scheme_outline", RoleSection.SCREENS, "Outline", "Frames of fields and cards", { border }),
-    SCHEME_OUTLINE_VARIANT("scheme_outline_variant", RoleSection.SCREENS, "Outline variant", "Quiet dividers and frames", { border }),
-    SCHEME_SCRIM("scheme_scrim", RoleSection.SCREENS, "Scrim", "The shade behind a dialog", { ThemePrefs.BLACK }),
+    SCHEME_OUTLINE_VARIANT("scheme_outline_variant", RoleSection.SCREENS, "Outline variant", "Quiet dividers and frames", { scheme.outlineVariant.toArgb() }),
+    SCHEME_SCRIM("scheme_scrim", RoleSection.SCREENS, "Scrim", "The shade behind a dialog", { scheme.scrim.toArgb() }),
     ;
 
     companion object {

@@ -30,7 +30,7 @@ class HuaweiWeatherAction : Action {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
         val address = HuaweiSettings.addressFor(ctx.app, args)
-            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch())
 
         val place = args["place"]?.trim()?.ifEmpty { null } ?: "—"
         val temp = args["temperature"]?.trim()?.toDoubleOrNull()?.toInt()

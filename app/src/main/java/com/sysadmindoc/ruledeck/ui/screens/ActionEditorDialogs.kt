@@ -331,21 +331,15 @@ internal fun actionFormRows(
     }
 }
 
-/** A language in its own language, as the app's language picker names it: 日本語, Čeština. */
-internal fun languageOwnName(language: String): String {
-    val locale = java.util.Locale.forLanguageTag(language)
-    return locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }.ifEmpty { language }
-}
+private fun languageName(language: String): String =
+    java.util.Locale.forLanguageTag(language).getDisplayLanguage(java.util.Locale.ENGLISH).ifEmpty { language }
 
-/** The label of a field's text in another language: its own label with the language's own name. */
 internal fun languageVariantLabel(baseLabel: String, language: String): String =
-    "$baseLabel — ${languageOwnName(language)}"
+    "$baseLabel — ${languageName(language)}"
 
-/** The line under such a field: when it is shown, and what a blank one falls back to. */
-internal fun languageVariantHint(baseLabel: String, language: String): String {
-    val shownIn = java.util.Locale.forLanguageTag(language).getDisplayLanguage(java.util.Locale.getDefault())
-    return tr("shown instead when the app's language is %1\$s; blank = %2\$s", shownIn, baseLabel)
-}
+internal fun languageVariantHint(baseLabel: String, language: String): String =
+    if (language == "en") "Used in this app. Leave blank to use $baseLabel."
+    else "For ${languageName(language)} exports. Leave blank to use $baseLabel."
 
 /** The pill that reveals the empty fields for the other languages — the action and the scene element editor share it. */
 @Composable

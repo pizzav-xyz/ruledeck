@@ -23,7 +23,7 @@ object ArticleHtml {
         append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n")
         append("<meta charset=\"utf-8\">\n")
         append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
-        append("<meta name=\"generator\" content=\"白い熊 自由作業盤 文字認識\">\n")
+        append("<meta name=\"generator\" content=\"White Bear Automation OCR\">\n")
         append("<meta name=\"ocr-built\" content=\"").append(escape(builtAt)).append("\">\n")
         // The editor reopens exactly these, in this order; data-p on every run indexes into the list.
         append("<meta name=\"ocr-pages\" content=\"")
@@ -39,7 +39,7 @@ object ArticleHtml {
         }
 
         append("</article>\n<footer>")
-        append(escape("文字認識 · "))
+        append("OCR · ")
         append(document.blocks).append(" blocks · ").append(document.figures).append(" figures · ")
         append(document.characters).append(" characters · ").append(escape(builtAt))
         document.sources.forEach { append("<br>").append(escape(it)) }
@@ -86,7 +86,7 @@ object ArticleHtml {
         } else {
             append("<div class=\"nofig\">")
             append(node.width).append("×").append(node.height)
-            append(escape(" — 図はページ ")).append(node.page + 1).append(escape(" の y "))
+            append(" — figure on page ").append(node.page + 1).append(", y ")
             append(node.top).append('–').append(node.bottom)
             append("</div>")
         }
@@ -146,7 +146,7 @@ object ArticleHtml {
             .trim()
             .take(MAX_TITLE)
             .trim()
-        return cleaned.ifEmpty { "記事" }
+        return cleaned.ifEmpty { "Article" }
     }
 
     private const val MAX_TITLE = 60

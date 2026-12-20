@@ -518,7 +518,7 @@ private fun PickerScreen(onStart: (List<MediaItem>, ListenMode, List<Long>, Bool
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("言語島 — Listen"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+            Text(tr("Language Islands — Listen"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
             HeaderPill(tr("Close"), onClose)
         }
         Text(tr("Islands"), fontWeight = FontWeight.Bold)

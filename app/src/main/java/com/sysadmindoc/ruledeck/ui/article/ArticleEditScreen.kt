@@ -314,7 +314,7 @@ fun ArticleEditScreen(
             Button(
                 onClick = {
                     val document = ArticleDocument(
-                        title = initial?.title ?: "記事",
+                        title = initial?.title ?: "Article",
                         sources = pages.map { it.absolutePath },
                         nodes = applyEdits(nodes, edits),
                     )

@@ -163,7 +163,7 @@ object HuaweiSay {
     val pairingForgotten get() = pairingForgottenRaw.named(HealthTaskNames.PAIR)
     private val pairingForgottenRaw = Loc(
         "the watch no longer recognises this pairing — it was reset or " +
-            "connected to something else. Run 時計接続（D3） to re-bind.",
+            "connected to something else. Run “${HealthTaskNames.PAIR_LABEL}” to re-bind.",
         "時計がこのペアリングを認識しなくなりました — 初期化されたか、別の機器に接続されました。" +
             "時計接続（D3）を実行して登録し直してください。",
         "hodinky toto spárování už neznají — byly obnoveny do výchozího stavu nebo připojeny " +

@@ -72,7 +72,7 @@ object HuaweiMetricSpecs {
     val STEPS = MetricSpec(
         key = HuaweiKeys.STEPS,
         label = Loc("Steps", "歩数", "Kroky"),
-        unit = "歩",
+        unit = "steps",
         color = ChartPalette.STEPS,
         render = RenderKind.BARS,
         cadenceSec = 60,

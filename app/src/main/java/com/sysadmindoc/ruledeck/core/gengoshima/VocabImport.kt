@@ -291,7 +291,7 @@ object VocabImport {
         val sentences: List<Long> = emptyList(),
     ) {
         val empty get() = islands.isEmpty() && vocab.isEmpty() && sentences.isEmpty()
-        val summary get() = "島 +${islands.size} · 語 +${vocab.size} · 文 +${sentences.size}"
+        val summary get() = "Islands +${islands.size} · Terms +${vocab.size} · Sentences +${sentences.size}"
     }
 
     /** File the plan. Call inside one transaction. */

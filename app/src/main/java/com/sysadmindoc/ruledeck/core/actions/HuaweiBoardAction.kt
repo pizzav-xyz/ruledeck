@@ -4,8 +4,6 @@ import com.sysadmindoc.ruledeck.core.engine.Action
 import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
-import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
-import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
 import com.opentasker.ui.charts.huawei.HuaweiBoardActivity
 
 /**
@@ -20,12 +18,6 @@ class HuaweiBoardAction : Action {
     override val category = ActionCategory.SYSTEM
 
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
-        // Persisted rather than merely passed, exactly as the charts window does it: the board can be
-        // resumed by the system long after the task that opened it has gone, and it must come back up
-        // in the language it was left in.
-        args["lang"]?.trim()?.takeIf { it.isNotEmpty() }?.let {
-            HuaweiSettings.setLanguage(ctx.app, BandLanguage.parse(it).tag)
-        }
         HuaweiBoardActivity.open(ctx.app)
         return ActionResult.Success
     }

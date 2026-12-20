@@ -1,25 +1,20 @@
 <div align="center">
 
-<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="120" alt="白い熊 自由作業盤"/>
+<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" width="120" alt="White Bear Automation"/>
 
-# 白い熊 自由作業盤
-## ShiroiKuma Jiyūsagyōban
+# White Bear Automation
 
-**A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
-
-**📥 Latest release: [`1.1.2+003`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
-
-[![version](https://img.shields.io/badge/version-1.1.1-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
-[![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
-
-> The version is the fork's own since 2026-12-14: `<three numbers>+<build>`, from `1.1.0+000`.
-> Upstream took its repository private on 2026-11-27, so the earlier names, which carried the
-> upstream commit the fork was rebased on (`1.0.0+2026-11-26.20-07.g734d4dbe+093` was the last),
-> had nothing left to say. The fork stands on upstream's last public commit, `734d4dbe`.
+**English-only Android automation with Material 3 Expressive**
 
 </div>
 
-“自由作業盤” *Jiyūsagyōban* means: **“FREE (as in Freedom) task launcher”**!
+This fork of [ShiroiKuma Jiyūsagyōban](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban) keeps the interface in English regardless of the phone's language. It follows light and dark mode and uses wallpaper colors on Android 12 and newer. Use **Appearance** to override colors or restore Material You.
+
+The original package ID is unchanged. An APK signed with a different key cannot update the original app. Back up your workspace before switching builds. The debug build has a separate package ID.
+
+## Inherited features and project history
+
+The following notes describe the upstream project, including its original names, languages and release history. Upstream downloads do not contain this fork's changes.
 
 It is a native **Kotlin + Jetpack Compose** automation engine — profiles bind **triggers** to **tasks**, tasks run **actions**, all persisted in Room, no Hilt, no native code. Built on RuleDeck and extended into a markedly more capable tool than RuleDeck — and, in everyday use, than Tasker itself. It installs **side-by-side** with upstream (application id `shiroikuma.jiyusagyoban`), so both can coexist.
 
@@ -38,17 +33,7 @@ Carry a phone with no SIM and leave the SIM cards in phones at home: a task bund
 ### 🖼️ Wallpapers, without the picker
 Switching to a **live wallpaper** is guarded by a `signature|privileged` permission, so the only route an app has is the system preview screen and a confirming tap — which is why the Tasker original drove that screen with AutoInput across six taps, complete with an `If`/`Else` on the system locale because the button's label follows the system language. Shell holds that permission, so with Shizuku the `wallpaper.live` action sets the component outright: under half a second, no picker, no locale branch. Without Shizuku it opens the preview and says so rather than claiming success. `wallpaper.set` covers the still side, including the **lock screen** — which the API leaves alone unless you ask for it by name.
 
-### 🇯🇵 日本語 — the whole app, not just upstream's half
-The app speaks Japanese on a Japanese phone, completely: upstream's 3,082 string resources, and — the larger half — everything this fork wrote itself. That second half is the unusual part. The fork's screens and its **entire action catalogue** (every action's name, description, field labels and hints) carry their English in the code, and the fork is rebased onto every upstream commit, so turning thousands of literals into resource ids would fight every sync. Instead the fork's own text is translated **by its English**: the literal is the key, a table maps it to its Japanese, and it is translated where it is *shown* — never where it is stored or compared, so nothing saved in a task, a variable or an export ever holds a translation. English shows exactly what it always showed. The action picker's search matches both languages, so `通知` finds the action as readily as `notify`.
-
-**Your own tasks speak the app's language too.** Any text of any action — a flash, a dialog, a notification, the value of a variable that is shown later — and any label of a scene element can carry a variant beside it: `text_ja` beside `text`, `title_cs` beside `title`. When the app is in that language the variant is shown; otherwise the main text, exactly as before. Both editors show the variants under their fields. A whole workspace written in English, or bilingual by hand, so becomes Japanese on a Japanese phone without a second copy of any task — and a project's guide task holds all its languages in one dialog.
-
-A build cannot ship a gap: a test compares the key sets on every run — every resource key, every wrapped literal, the whole catalogue and every colour role must have its Japanese, with the same placeholders. A directory is ディレクトリ, never the other word.
-
-### 🇨🇿 Čeština — the whole app as well
-Since 2026-12-10 the app is translated into Czech in full, by the same means: upstream's string resources, the fork's own tables keyed by their English, and a third language in every text of the 「健康」 windows. The same test runs once per language, so a string that lacks its Czech fails the build exactly as one that lacks its Japanese. The 「健康」 windows follow suit: Czech while the app is in Czech, otherwise their own English-or-Japanese setting.
-
-### 📦 A project for another phone, in another language
+### A project for another phone, in another language
 A whole project can be handed to someone else's phone in their language. A project that carries a recipe is written under other names, with that language's texts, and **without anything private of the phone it comes from** — no watch address, no account, no token, no place, no path. The export refuses to write a file in which one of those would remain. The other phone imports it, and later imports a newer one over it: what was entered there is kept. First use: 「健康」, the Huawei watch project, exported in Czech as „Zdraví“. Nothing in it is preset — the directories it saves into are chosen on the receiving phone with the directory picker, and are created only when the first file is saved.
 
 
@@ -379,7 +364,7 @@ there**. It is written to your own tree as append-only JSON lines, so renaming c
 the name costs a line, and nothing already recorded is ever rewritten.
 
 ### 📊 Monitor, widgets & theme
-A **Monitor** tab aggregates engine task-activity and widget pulls. A styled-bitmap **home-screen widget engine** with a visual layout editor (Tasker Widget V2 import) and a **named-template library**. A black-and-yellow **AMOLED theme** + a kxkb-styled UI-customization page (text-wide underlined headings), unified JSON import/export, multi-select, and an in-app Help/Docs tab.
+The **Monitor** tab aggregates engine task activity and widget updates. The visual widget editor supports Tasker Widget V2 import and a named template library. **Appearance** controls colors, fonts and sizes.
 
 ### ⌨️ Physical volume keys, remapped
 A Shizuku **UserService** loads a native evdev grabber straight from the APK — no binary copied to

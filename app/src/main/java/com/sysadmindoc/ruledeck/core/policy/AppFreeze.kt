@@ -68,8 +68,8 @@ object AppFreeze {
 
     /** Why [pkg] may never be frozen, or null when it may. */
     fun protectedReason(pkg: String): String? = when (pkg) {
-        "shiroikuma.shizuku" -> "白い熊 雫 is the Device Owner — freezing it would strand every policy lock on this phone"
-        "shiroikuma.oyokanri" -> "白い熊 応用管理 is the other way to lift a hard freeze"
+        "shiroikuma.shizuku" -> "White Bear Shizuku is the Device Owner — freezing it would strand every policy lock on this phone"
+        "shiroikuma.oyokanri" -> "White Bear App Manager is the other way to lift a hard freeze"
         "shiroikuma.jiyusagyoban" -> "this app runs the task that would thaw it"
         else -> null
     }
@@ -256,7 +256,7 @@ object AppFreeze {
         return when {
             (state.hidden || state.suspended) && !policy ->
                 "$pkg is held by device policy (${state.summary}) and this app is not a " +
-                    "DELEGATION_PACKAGE_ACCESS delegate — grant 自由作業盤 the device-policy powers in 白い熊 雫"
+                    "DELEGATION_PACKAGE_ACCESS delegate — grant White Bear Automation the device-policy powers in White Bear Shizuku"
             state.disabled && !shell ->
                 "$pkg is disabled and Shizuku is not available to run pm enable"
             else -> "$pkg is still held (${state.summary})"

@@ -323,7 +323,7 @@ object HuaweiChizu {
                         // picture with a coastline somewhere off the edge of it.
                         "basemap" -> HuaweiText.chizuNoDetail[lang]
                         "none", null, "" -> HuaweiText.chizuNothingDrawn[lang]
-                        else -> "地図: $detail"
+                        else -> "White Bear Maps: $detail"
                     },
                 )
             }

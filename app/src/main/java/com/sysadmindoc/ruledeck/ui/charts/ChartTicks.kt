@@ -107,7 +107,7 @@ object ChartTicks {
      * the year was missing is not.
      */
     private val DAY_LABEL: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    private val MONTH_LABEL: DateTimeFormatter = DateTimeFormatter.ofPattern("M月")
+    private val MONTH_LABEL: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM", java.util.Locale.ENGLISH)
 
     private fun labelFor(t: ZonedDateTime, scale: TickScale, spanMs: Long): String = when (scale) {
         TickScale.MINUTE -> t.format(HHMM)

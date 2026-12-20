@@ -27,7 +27,7 @@ enum class ThemeMode {
             "light" -> Light
             "high_contrast" -> HighContrast
             "dynamic" -> Dynamic
-            else -> Amoled
+            else -> Dynamic
         }
     }
 

@@ -78,7 +78,7 @@ object HuaweiText {
      * 2026-09-04). The screen knows what is missing and who to ask, so it asks; this says so.
      */
     val walksAskingMap = Loc(
-        "Asking 白い熊 地図 for this area…",
+        "Asking White Bear Maps for this area…",
         "白い熊 地図 にこの辺りの地図を頼んでいます…",
         "Žádám 白い熊 地図 o mapu této oblasti…",
     )
@@ -110,7 +110,7 @@ object HuaweiText {
         "Sevřením přiblížíte · přetažením posunete · dvojím klepnutím vyplníte nebo přizpůsobíte",
     )
     val walksZoomFetching = Loc(
-        "Asking 白い熊 地図 for a sharper map of this walk…",
+        "Asking White Bear Maps for a sharper map of this walk…",
         "白い熊 地図 にこの運動の詳しい地図を頼んでいます…",
         "Žádám 白い熊 地図 o ostřejší mapu této procházky…",
     )
@@ -347,16 +347,16 @@ object HuaweiText {
         "経路は在るが、読めなかった",
         "trasa je uložena, ale nešla načíst",
     )
-    val walksSend = Loc("Send to 地図", "地図へ送る", "Odeslat do 地図")
+    val walksSend = Loc("Send to White Bear Maps", "地図へ送る", "Odeslat do 地図")
     val walksFixes = Loc("fixes", "点", "bodů")
     val walksNoneFound = Loc(
         "The watch had no new walks.",
         "時計に新しい運動は無かった。",
         "Hodinky neměly žádné nové procházky.",
     )
-    val walksOpenIn = Loc("Open in 地図", "地図で開く", "Otevřít v 地図")
+    val walksOpenIn = Loc("Open in White Bear Maps", "地図で開く", "Otevřít v 地図")
     val walksRedraw = Loc("Draw the map again", "地図を描き直す", "Vykreslit mapu znovu")
-    val walksChizuFigures = Loc("地図's own reading of the route", "地図が読んだ経路", "Trasa, jak ji změřil 地図")
+    val walksChizuFigures = Loc("Route data from White Bear Maps", "地図が読んだ経路", "Trasa, jak ji změřil 地図")
     val walksMoving = Loc("moving", "移動", "v pohybu")
     /** The band's own figure, which is time-with-the-recorder-running, not wall clock. */
     val walksActive = Loc("active", "実動", "aktivně")
@@ -557,7 +557,7 @@ object HuaweiText {
     val effortSplits = Loc("Per kilometre", "1キロごと", "Po kilometrech")
     val walksExportTitle = Loc("Export", "書き出し", "Export")
     val chizuNoDetail = Loc(
-        "白い熊 地図 has no map data for this area — only its world basemap, which at this zoom is " +
+        "White Bear Maps has no map data for this area — only its world basemap, which at this zoom is " +
             "an empty picture. Nothing was cached.",
         "白い熊 地図 にこの辺りの地図が入っていない — 世界地図だけで、この倍率では白紙。" +
             "何も保存していない。",
@@ -565,7 +565,7 @@ object HuaweiText {
             "při tomto přiblížení prázdný obrázek. Nic nebylo uloženo.",
     )
     val chizuNothingDrawn = Loc(
-        "白い熊 地図 answered but drew nothing — the picture would have been solid black. " +
+        "White Bear Maps answered but drew nothing — the picture would have been solid black. " +
             "Nothing was cached; try again.",
         "白い熊 地図 は答えたが何も描かれなかった — 真っ黒な絵になるところだった。" +
             "何も保存していない。もう一度。",
@@ -573,8 +573,8 @@ object HuaweiText {
             "Nic nebylo uloženo; zkuste to znovu.",
     )
     val chizuNeedsRebuild = Loc(
-        "白い熊 地図 has not been rebuilt for the new hand-over yet. Nothing was sent and nothing " +
-            "was lost — opening a walk already in 地図 still works.",
+        "White Bear Maps has not been rebuilt for the new hand-over yet. Nothing was sent and nothing " +
+            "was lost — opening a walk already in White Bear Maps still works.",
         "白い熊 地図 がまだ新しい受け渡しに対応していない。何も送られず、何も失われていない — " +
             "すでに 地図 にある散歩を開くのは今でも動く。",
         "白い熊 地図 ještě nebyl sestaven pro nové předávání. Nic nebylo odesláno a nic se " +
@@ -587,24 +587,24 @@ object HuaweiText {
         "toto cvičení nemá žádnou trasu k odeslání",
     )
     val chizuNoToken = Loc(
-        "no 地図 token — set %Huawei_ChizuToken",
+        "no White Bear Maps token — set %Huawei_ChizuToken",
         "地図 のトークンが無い — %Huawei_ChizuToken を設定すること",
         "chybí token pro 地図 — nastavte %Huawei_ChizuToken",
     )
     val chizuStageTrackFailed = Loc(
-        "could not stage the track for 地図",
+        "could not stage the track for White Bear Maps",
         "地図 に渡す軌跡を用意できなかった",
         "trasu se nepodařilo připravit pro 地図",
     )
     val chizuStageMapFailed = Loc(
-        "could not stage the map for 地図",
+        "could not stage the map for White Bear Maps",
         "地図 に渡す地図の置き場を用意できなかった",
         "mapu se nepodařilo připravit pro 地図",
     )
-    val chizuNoAnswer = Loc("地図 did not answer", "地図 から返事が無かった", "地図 neodpověděl")
-    val chizuSent = Loc("sent to 地図", "地図 に送った", "odesláno do 地図")
+    val chizuNoAnswer = Loc("White Bear Maps did not answer", "地図 から返事が無かった", "地図 neodpověděl")
+    val chizuSent = Loc("sent to White Bear Maps", "地図 に送った", "odesláno do 地図")
     val chizuNoMapWritten = Loc(
-        "地図 answered but wrote no map",
+        "White Bear Maps answered but wrote no map",
         "地図 は答えたが地図を書き出さなかった",
         "地図 odpověděl, ale žádnou mapu nezapsal",
     )
@@ -613,17 +613,17 @@ object HuaweiText {
         "この辺りの地図を保存した",
         "mapa této oblasti uložena",
     )
-    val chizuNotSentYet = Loc("not sent to 地図 yet", "まだ 地図 に送っていない", "zatím neodesláno do 地図")
-    val chizuOpened = Loc("opened 地図", "地図 を開いた", "地図 otevřen")
-    val chizuOpenFailed = Loc("could not open 地図", "地図 を開けなかった", "地図 se nepodařilo otevřít")
+    val chizuNotSentYet = Loc("not sent to White Bear Maps yet", "まだ 地図 に送っていない", "zatím neodesláno do 地図")
+    val chizuOpened = Loc("opened White Bear Maps", "地図 を開いた", "地図 otevřen")
+    val chizuOpenFailed = Loc("could not open White Bear Maps", "地図 を開けなかった", "地図 se nepodařilo otevřít")
     val chizuNotInstalled = Loc(
-        "白い熊 地図 is not installed",
+        "White Bear Maps is not installed",
         "白い熊 地図 が入っていない",
         "白い熊 地図 není nainstalován",
     )
     /** Says different words from [chizuOpened] on purpose: which path ran is visible on the card. */
     val chizuOpenedOldPath = Loc(
-        "opened 地図 — old path, install 地図 5.4.0+024",
+        "opened White Bear Maps — old path, install version 5.4.0+024",
         "地図 を開いた — 古い経路。地図 5.4.0+024 を入れること",
         "地図 otevřen — starou cestou, nainstalujte 地図 5.4.0+024",
     )
@@ -664,8 +664,8 @@ object HuaweiText {
     /** 地図's active time — the figure that stands directly against the band's own. */
     val walksAgainstBand = Loc("vs the device", "機器比", "vs. zařízení")
     val walksNoRegion = Loc(
-        "This is the route on a blank ground: 地図 has no offline map covering this walk, so there " +
-            "was nothing to draw underneath. Download the region in 地図, then press Draw the map " +
+        "This is the route on a blank ground: White Bear Maps has no offline map covering this walk, so there " +
+            "was nothing to draw underneath. Download the region in White Bear Maps, then press Draw the map " +
             "again — the walk itself does not need re-sending.",
         "経路だけで下地が無い。この散歩を覆う地図を 地図 が持っていないので、下に描くものが無かった。" +
             "地図 でその地域を落としてから「地図を描き直す」を押せばよい。散歩そのものを送り直す必要はない。",
@@ -674,7 +674,7 @@ object HuaweiText {
             "„Vykreslit mapu znovu“ — samotnou procházku není třeba odesílat znovu.",
     )
     val walksNoMapLong = Loc(
-        "No map yet. 白い熊 地図 draws it: send the track over and it keeps it as one of its own " +
+        "No map yet. White Bear Maps draws it: send the track over and it keeps it as one of its own " +
             "tracks, then hands back a picture which is stored here.",
         "地図はまだ無い。描くのは白い熊 地図 — 軌跡を送るとあちらの軌跡として保存され、" +
             "絵が返ってきて、それをここに置く。",
@@ -683,7 +683,7 @@ object HuaweiText {
     )
     val walksFilesTitle = Loc("Files", "書類", "Soubory")
     val walksSharedNote = Loc(
-        "The map comes from 白い熊 地図. It keeps the track; this keeps a copy of the picture, so the " +
+        "The map comes from White Bear Maps. It keeps the track; this keeps a copy of the picture, so the " +
             "grid draws without asking another app anything.",
         "地図は白い熊 地図が描いたもの。軌跡はあちらに、絵の写しはこちらに置く — " +
             "一覧を出すのに毎回よそへ問い合わせなくて済むように。",
@@ -882,7 +882,7 @@ object HuaweiText {
     // --- failures ------------------------------------------------------------------------------
     val notPaired get() = notPairedRaw.named(HealthTaskNames.PAIR)
     private val notPairedRaw = Loc(
-        "The watch is not paired with this phone. Run 時計接続（D3）.",
+        "The watch is not paired with this phone. Run “${HealthTaskNames.PAIR_LABEL}”.",
         "このスマホと時計が接続されていません。「時計接続（D3）」を実行してください。",
         "Hodinky nejsou s tímto telefonem spárovány. Spusťte 時計接続（D3）.",
     )
@@ -893,5 +893,5 @@ object HuaweiText {
 /** “No directory chosen yet — run … first”, naming the task as this phone calls it. */
 fun noDirectorySaid(lang: com.sysadmindoc.ruledeck.ui.charts.BandLanguage): String =
     HuaweiText.noDirectory[lang].format(
-        com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.shown(com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.DIRECTORIES),
+        HealthTaskNames.shown(HealthTaskNames.DIRECTORIES, lang),
     )

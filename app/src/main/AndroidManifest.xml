@@ -312,7 +312,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".huawei"
-            android:label="健康（Huawei）"
+            android:label="Huawei Health"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
@@ -329,7 +329,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".gengoshima"
-            android:label="言語島"
+            android:label="Language islands"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
@@ -342,7 +342,7 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:taskAffinity=".gengoshima.import"
-            android:label="言語島 取り込む"
+            android:label="Import language islands"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck">
@@ -360,7 +360,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".gengoshima"
-            android:label="言語島 未分類"
+            android:label="Language islands inbox"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
@@ -370,7 +370,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".gengoshimaboard"
-            android:label="言語島"
+            android:label="Language islands"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
@@ -408,7 +408,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".gengoshima.stats"
-            android:label="言語島"
+            android:label="Language islands"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
@@ -418,7 +418,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".gengoshima.vocab"
-            android:label="言語島 語彙"
+            android:label="Language islands vocabulary"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
@@ -429,7 +429,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".gengoshima.islands"
-            android:label="言語島"
+            android:label="Language islands"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
@@ -440,7 +440,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".gengoshima.player"
-            android:label="言語島"
+            android:label="Language islands"
             android:showWhenLocked="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
@@ -473,7 +473,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".walks"
-            android:label="運動（Huawei）"
+            android:label="Huawei workouts"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
@@ -484,7 +484,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".huaweiboard"
-            android:label="健康"
+            android:label="Health"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
@@ -495,7 +495,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".bandclock"
-            android:label="バンドの時計"
+            android:label="Band clock"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck.Dialog" />
 
@@ -504,7 +504,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".watchfaces"
-            android:label="文字盤（Huawei）"
+            android:label="Huawei watch faces"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
@@ -513,7 +513,7 @@
         <activity
             android:name="com.opentasker.ui.screens.UiCustomizationActivity"
             android:exported="false"
-            android:label="白い熊 自由作業盤 UI"
+            android:label="Appearance"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
@@ -524,7 +524,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".ocr"
-            android:label="文字認識"
+            android:label="Text recognition"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
@@ -538,7 +538,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".article"
-            android:label="記事変換"
+            android:label="Convert article"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
@@ -551,7 +551,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".article"
-            android:label="記事編集"
+            android:label="Edit article"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
@@ -567,7 +567,7 @@
             android:grantUriPermissions="true"
             android:noHistory="true"
             android:taskAffinity=""
-            android:label="文字認識"
+            android:label="Text recognition"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -665,7 +665,7 @@
             android:foregroundServiceType="specialUse|location|microphone">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="白い熊 自由作業盤 automation engine — runs user-defined profiles when their contexts match" />
+                android:value="White Bear Automation engine — runs user-defined profiles when their contexts match" />
         </service>
 
         <service
@@ -1266,7 +1266,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Automation data export/import — writes this app's backup into a descriptor supplied by 白い熊 応用管理" />
+                android:value="Automation data export/import — writes this app's backup into a descriptor supplied by White Bear App Manager" />
         </service>
 
         <!--

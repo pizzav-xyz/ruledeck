@@ -30,7 +30,7 @@ class HuaweiWorkoutsAction : Action {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
         val address = HuaweiSettings.addressFor(ctx.app, args)
-            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch())
         val days = args["days"]?.trim()?.toIntOrNull()?.coerceIn(1, 30) ?: 7
 
         // The 地図 token is carried by the task and kept, because the window's Send button runs

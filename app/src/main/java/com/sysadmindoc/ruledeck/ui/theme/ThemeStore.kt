@@ -1,6 +1,14 @@
 package com.sysadmindoc.ruledeck.ui.theme
 
 import android.content.Context
+import android.content.res.Configuration
+import android.os.Build
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.expressiveLightColorScheme
+import androidx.compose.ui.graphics.toArgb
 import com.sysadmindoc.ruledeck.core.ocr.OcrTuning
 import com.sysadmindoc.ruledeck.i18n.tr
 import android.content.SharedPreferences
@@ -14,22 +22,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 
-/**
- * User-settable appearance for 白い熊 自由作業盤, mirroring the sister apps' "白い熊 … UI" page.
- *
- * Colours are packed ARGB ints. The defaults are the fork's signature look: a black background
- * with pure-yellow (#FFFF00) text, accent, and borders — set as the default so a fresh install
- * starts black-and-yellow without any user action. [fontFileName] selects the app-wide font:
- * "" = system default, [MONOSPACE] = monospace, otherwise a .ttf/.otf file imported into the
- * app's private fonts directory.
- */
+/** Appearance overrides and the Material palette they follow. Only overrides are saved. */
 data class ThemePrefs(
-    val background: Int = BLACK,
-    val text: Int = YELLOW,
-    val textSecondary: Int = YELLOW,
-    val accent: Int = YELLOW,
-    val surface: Int = NEAR_BLACK,
-    val border: Int = YELLOW,
+    val scheme: ColorScheme = darkColorScheme(),
+    val background: Int = scheme.background.toArgb(),
+    val text: Int = scheme.onBackground.toArgb(),
+    val textSecondary: Int = scheme.onSurfaceVariant.toArgb(),
+    val accent: Int = scheme.primary.toArgb(),
+    val surface: Int = scheme.surface.toArgb(),
+    val border: Int = scheme.outline.toArgb(),
     val borderWidthDp: Int = 1,
     val fontFileName: String = "",
     val fontWeight: Int = 0,        // 0 = leave each text style's own weight; else 100..900
@@ -44,9 +45,9 @@ data class ThemePrefs(
     val uiSectionOrder: String = "",
     val uiSectionsOpen: String = "",
     // ---- Flash / toast (the transient snackbar that reports task results) -----------------------
-    val flashBackground: Int = BLACK,            // opaque so content never shows through
-    val flashText: Int = YELLOW,
-    val flashBorder: Int = YELLOW,
+    val flashBackground: Int = scheme.surfaceContainerHigh.toArgb(),
+    val flashText: Int = scheme.onSurface.toArgb(),
+    val flashBorder: Int = scheme.primary.toArgb(),
     val flashBorderWidthDp: Int = 1,             // [0, FLASH_BORDER_WIDTH_MAX]
     val flashCornerRadiusDp: Int = 12,           // [0, FLASH_CORNER_MAX]
     val flashTextSizeSp: Int = 16,               // [FLASH_TEXT_MIN, FLASH_TEXT_MAX]
@@ -58,23 +59,23 @@ data class ThemePrefs(
     val actionRowPadDp: Int = 2,                 // padding INSIDE an action row: label↔args gap + top/bottom [0, ACTION_ROW_PAD_MAX]
     val actionLabelSizeSp: Int = 13,             // folded action-label text size [ACTION_LABEL_MIN, ACTION_LABEL_MAX]
     val actionValueSizeSp: Int = 16,             // action name/value (the data) text size [ACTION_VALUE_MIN, ACTION_VALUE_MAX]
-    val actionNameColor: Int = 0xFF7FB4FF.toInt(),   // the variable NAME colour (blue)
-    val actionValueColor: Int = 0xFFFFFFFF.toInt(),  // action value colour
-    val actionLabelFrameColor: Int = 0x4DFFFF00,     // folded-label frame border (dim yellow), ARGB incl. alpha
+    val actionNameColor: Int = scheme.primary.toArgb(),
+    val actionValueColor: Int = scheme.onSurface.toArgb(),
+    val actionLabelFrameColor: Int = scheme.outlineVariant.toArgb(),
     val actionLabelFrameWidthDp: Int = 1,        // folded-label frame width; 0 = none [0, BORDER_WIDTH_MAX]
-    val actionBorderColor: Int = 0x8CFFFF00.toInt(), // action card border (yellow ~55%), ARGB incl. alpha
+    val actionBorderColor: Int = scheme.outlineVariant.toArgb(),
     val actionBorderWidthDp: Int = 1,            // action card border width; 0 = none [0, BORDER_WIDTH_MAX]
-    val selectionColor: Int = 0x33FFFF00,        // multi-select highlight fill (ARGB); yellow ~20%
+    val selectionColor: Int = scheme.secondaryContainer.toArgb(),
     val groupHeaderVPadDp: Int = 8,              // vertical padding INSIDE a group header (lists) [0, GROUP_HEADER_VPAD_MAX]
-    val groupHeaderColor: Int = 0x1AFFFF00,      // group-header background (ARGB); a slight yellow (~10%) — subtler than a selection, marks a group vs ungrouped
-    val groupHeaderBorderColor: Int = YELLOW,    // group-header border colour (default yellow)
+    val groupHeaderColor: Int = scheme.surfaceContainerHigh.toArgb(),
+    val groupHeaderBorderColor: Int = scheme.outlineVariant.toArgb(),
     val groupHeaderBorderWidthDp: Int = 1,       // group-header border width; 0 = none [0, GROUP_HEADER_BORDER_MAX]
     // ---- Variables tab ---------------------------------------------------------------------------
     // Mirrors the action-view name/value styling: defaults equal the action-view colours (blue name /
     // white value) and data size (16sp). Name and value colour + size are each independently settable.
     val varRowPadDp: Int = 2,                    // padding INSIDE a variable row: vertical + row spacing [0, ACTION_ROW_PAD_MAX]
-    val varNameColor: Int = 0xFF7FB4FF.toInt(),  // var NAME colour (default = actionNameColor blue)
-    val varValueColor: Int = 0xFFFFFFFF.toInt(), // var VALUE colour (default = actionValueColor white)
+    val varNameColor: Int = scheme.primary.toArgb(),
+    val varValueColor: Int = scheme.onSurface.toArgb(),
     val varNameSizeSp: Int = 16,                 // var NAME size (sp) [ACTION_VALUE_MIN, ACTION_VALUE_MAX]
     val varValueSizeSp: Int = 16,                // var VALUE size (sp) [ACTION_VALUE_MIN, ACTION_VALUE_MAX]
     // ---- Monitor ---------------------------------------------------------------------------------
@@ -101,16 +102,9 @@ data class ThemePrefs(
     val flashKillTaskName: String = "通知明滅消灯",     // per-app kill task; run with %APP_PACKAGE = the bubble's app
     val flashKillAllTaskName: String = "通知明滅全消灯", // kill-all task (the flash-ongoing notification's tap task)
     // ---- Launcher "add task shortcut" picker (projects → folder-boxes → tasks) --------------------
-    val pickerFontSizeSp: Int = 30,              // [PICKER_FONT_MIN, PICKER_FONT_MAX]
-    val pickerRowPadDp: Int = 0,                 // vertical padding per row; 0 = tightest [0, PICKER_PAD_MAX]
-    /**
-     * The task icon's own size, no longer derived from the type.
-     *
-     * It was `pickerFontSizeSp + 6`, which is why the two could not be set apart: 白い熊 asked for
-     * both at twice the size and for both to be settable, and one number cannot do that
-     * (2026-09-22). Zero means "follow the type", the old behaviour, for anyone who wants it back.
-     */
-    val pickerIconDp: Int = 42,                  // 0 = follow the font size [0, PICKER_ICON_MAX]
+    val pickerFontSizeSp: Int = 16,              // [PICKER_FONT_MIN, PICKER_FONT_MAX]
+    val pickerRowPadDp: Int = 12,                // vertical padding per row; 0 = tightest [0, PICKER_PAD_MAX]
+    val pickerIconDp: Int = 24,                  // 0 = follow the font size [0, PICKER_ICON_MAX]
     val pickerIndentDp: Int = 14,                // indent per nesting level [0, PICKER_INDENT_MAX]
     val pickerGroupCornerDp: Int = 12,           // group folder-box corner radius [0, PICKER_CORNER_MAX]
     val pickerGroupBorderDp: Int = 1,            // group folder-box border width; 0 = no box [0, PICKER_BORDER_MAX]
@@ -121,10 +115,10 @@ data class ThemePrefs(
     val importItemSp: Int = 15,                  // item rows in the tree
     val importWarnSp: Int = 17,                  // the Warnings text — bigger than body by default
     val importRowPadDp: Int = 2,                 // vertical padding between tree rows; 2 = tight [0, IMPORT_ROW_PAD_MAX]
-    val importConflictColor: Int = 0xFF87CEEB.toInt(),  // readable sky blue (replaces the unreadable 0xFF0000FF)
+    val importConflictColor: Int = scheme.error.toArgb(),
     // ---- Panel bars (the oval volume/brightness capsule slider — style:fill) ---------------------
     val ovalBarBorderWidthDp: Int = 2,           // default oval-bar border width; 0 = no border [0, OVAL_BAR_BORDER_MAX]
-    val ovalBarBorderColor: Int = BLACK,         // default oval-bar border colour
+    val ovalBarBorderColor: Int = scheme.outline.toArgb(),
 
     // ---- 「健康」 charts ---------------------------------------------------------------------
     val chartPreviewHeightDp: Int = 132,                    // preview card plot height
@@ -143,8 +137,8 @@ data class ThemePrefs(
     val chartFillOpacityPct: Int = 28,                      // area fill under a line
     val chartGlowOpacityPct: Int = 18,                      // glow behind a stroke
     val chartGapTintPct: Int = 8,                           // tint over a stretch with no measurement
-    val chartAxisTextColor: Int = 0xFF8A8A85.toInt(),       // axis + footnote ink
-    val chartGridColor: Int = 0xFFFFFFFF.toInt(),           // grid line colour, before opacity
+    val chartAxisTextColor: Int = scheme.onSurfaceVariant.toArgb(),
+    val chartGridColor: Int = scheme.onSurface.toArgb(),
     // 文字認識 (OCR): which Japanese/English recogniser runs. On = PP-OCRv5 server (~81 MB), off =
     // mobile (~16 MB, ~2.5x faster). Measured on clean screenshot text the two are equivalent; the
     // server model's headroom is for photographed and handwritten text. Only affects Japanese and
@@ -378,7 +372,6 @@ object ThemeStore {
     private const val K_VAR_VALUE_COLOR = "var_value_color"
     private const val K_VAR_NAME_SIZE = "var_name_size"
     private const val K_VAR_VALUE_SIZE = "var_value_size"
-    private const val K_GH_MIGRATED = "gh_default_migrated"   // one-time move of the old group-header defaults
     private const val K_GROUP_HEADER_VPAD = "group_header_vpad"
     private const val K_GROUP_HEADER_COLOR = "group_header_color"
     private const val K_GROUP_HEADER_BORDER_COLOR = "group_header_border_color"
@@ -425,26 +418,27 @@ object ThemeStore {
 
     private val fontFamilyCache = mutableMapOf<String, FontFamily?>()
 
+    var defaults = ThemePrefs.DEFAULT
+        private set
+
+    /** A configuration change can replace the wallpaper palette as well as night mode. */
+    fun refreshColors(context: Context) {
+        val dark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val scheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        } else {
+            if (dark) darkColorScheme() else expressiveLightColorScheme()
+        }
+        defaults = ThemePrefs(scheme)
+        _state.value = if (::prefs.isInitialized) load() else defaults
+    }
+
     fun init(context: Context) {
         appContext = context.applicationContext
         prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        // First run: persist the black-yellow defaults concretely (parity with the sister apps'
-        // seedBlackYellowThemeIfNeeded). load() also falls back to DEFAULT, so this is idempotent.
-        if (!prefs.getBoolean(K_SEEDED, false)) {
-            persist(ThemePrefs.DEFAULT)
-            prefs.edit { putBoolean(K_SEEDED, true) }
-        }
-        // One-time: bump the earlier group-header defaults (olive / interim grey / black) to the current
-        // default, then flag it done so load() reads the colour verbatim — it stays freely settable
-        // afterwards (including deliberately to black or grey).
-        if (!prefs.getBoolean(K_GH_MIGRATED, false)) {
-            val gh = prefs.getInt(K_GROUP_HEADER_COLOR, ThemePrefs.DEFAULT.groupHeaderColor)
-            if (gh == 0x29FFFF00 || gh == 0x1FFFFFFF || gh == 0xFF000000.toInt()) {
-                prefs.edit { putInt(K_GROUP_HEADER_COLOR, ThemePrefs.DEFAULT.groupHeaderColor) }
-            }
-            prefs.edit { putBoolean(K_GH_MIGRATED, true) }
-        }
         _state.value = load()
+        // Older builds saved every black/yellow default as if the user had picked it.
+        if (prefs.getBoolean(K_SEEDED, false)) persist(_state.value)
     }
 
     fun update(transform: (ThemePrefs) -> ThemePrefs) {
@@ -453,7 +447,7 @@ object ThemeStore {
         _state.value = next
     }
 
-    fun resetToDefault() = update { ThemePrefs.DEFAULT }
+    fun resetToDefault() = update { defaults }
 
     /**
      * Put every 「健康」 chart knob back the way it shipped.
@@ -463,7 +457,7 @@ object ThemeStore {
      * without also discarding a font, a border width, and everything else on the page.
      */
     fun resetChartsToDefault() = update { p ->
-        val d = ThemePrefs.DEFAULT
+        val d = defaults
         p.copy(
         chartPreviewHeightDp = d.chartPreviewHeightDp,
         chartDetailHeightDp = d.chartDetailHeightDp,
@@ -582,14 +576,20 @@ object ThemeStore {
     )
 
     private fun load(): ThemePrefs {
-        val d = ThemePrefs.DEFAULT
+        val d = defaults
+        val seeded = prefs.getBoolean(K_SEEDED, false)
+        fun color(key: String, fallback: Int, legacy: Int): Int {
+            val value = prefs.getInt(key, fallback)
+            return if (seeded && value == legacy) fallback else value
+        }
         return ThemePrefs(
-            background = prefs.getInt(K_BACKGROUND, d.background),
-            text = prefs.getInt(K_TEXT, d.text),
-            textSecondary = prefs.getInt(K_TEXT_SECONDARY, d.textSecondary),
-            accent = prefs.getInt(K_ACCENT, d.accent),
-            surface = prefs.getInt(K_SURFACE, d.surface),
-            border = prefs.getInt(K_BORDER, d.border),
+            scheme = d.scheme,
+            background = color(K_BACKGROUND, d.background, ThemePrefs.BLACK),
+            text = color(K_TEXT, d.text, ThemePrefs.YELLOW),
+            textSecondary = color(K_TEXT_SECONDARY, d.textSecondary, ThemePrefs.YELLOW),
+            accent = color(K_ACCENT, d.accent, ThemePrefs.YELLOW),
+            surface = color(K_SURFACE, d.surface, ThemePrefs.NEAR_BLACK),
+            border = color(K_BORDER, d.border, ThemePrefs.YELLOW),
             borderWidthDp = prefs.getInt(K_BORDER_WIDTH, d.borderWidthDp),
             fontFileName = prefs.getString(K_FONT_FILE, d.fontFileName) ?: d.fontFileName,
             fontWeight = prefs.getInt(K_FONT_WEIGHT, d.fontWeight),
@@ -599,9 +599,9 @@ object ThemeStore {
             roleOverrides = UiRoles.decode(prefs.getString(K_ROLE_OVERRIDES, "").orEmpty()),
             uiSectionOrder = prefs.getString(K_UI_SECTION_ORDER, "").orEmpty(),
             uiSectionsOpen = prefs.getString(K_UI_SECTIONS_OPEN, "").orEmpty(),
-            flashBackground = prefs.getInt(K_FLASH_BACKGROUND, d.flashBackground),
-            flashText = prefs.getInt(K_FLASH_TEXT, d.flashText),
-            flashBorder = prefs.getInt(K_FLASH_BORDER, d.flashBorder),
+            flashBackground = color(K_FLASH_BACKGROUND, d.flashBackground, ThemePrefs.BLACK),
+            flashText = color(K_FLASH_TEXT, d.flashText, ThemePrefs.YELLOW),
+            flashBorder = color(K_FLASH_BORDER, d.flashBorder, ThemePrefs.YELLOW),
             flashBorderWidthDp = prefs.getInt(K_FLASH_BORDER_WIDTH, d.flashBorderWidthDp),
             flashCornerRadiusDp = prefs.getInt(K_FLASH_CORNER, d.flashCornerRadiusDp),
             flashTextSizeSp = prefs.getInt(K_FLASH_TEXT_SIZE, d.flashTextSizeSp),
@@ -612,21 +612,21 @@ object ThemeStore {
             actionRowPadDp = prefs.getInt(K_ACTION_ROW_PAD, d.actionRowPadDp),
             actionLabelSizeSp = prefs.getInt(K_ACTION_LABEL_SIZE, d.actionLabelSizeSp),
             actionValueSizeSp = prefs.getInt(K_ACTION_VALUE_SIZE, d.actionValueSizeSp),
-            actionNameColor = prefs.getInt(K_ACTION_NAME_COLOR, d.actionNameColor),
-            actionValueColor = prefs.getInt(K_ACTION_VALUE_COLOR, d.actionValueColor),
-            actionLabelFrameColor = prefs.getInt(K_ACTION_LABEL_FRAME_COLOR, d.actionLabelFrameColor),
+            actionNameColor = color(K_ACTION_NAME_COLOR, d.actionNameColor, 0xFF7FB4FF.toInt()),
+            actionValueColor = color(K_ACTION_VALUE_COLOR, d.actionValueColor, 0xFFFFFFFF.toInt()),
+            actionLabelFrameColor = color(K_ACTION_LABEL_FRAME_COLOR, d.actionLabelFrameColor, 0x4DFFFF00),
             actionLabelFrameWidthDp = prefs.getInt(K_ACTION_LABEL_FRAME_WIDTH, d.actionLabelFrameWidthDp),
-            actionBorderColor = prefs.getInt(K_ACTION_BORDER_COLOR, d.actionBorderColor),
+            actionBorderColor = color(K_ACTION_BORDER_COLOR, d.actionBorderColor, 0x8CFFFF00.toInt()),
             actionBorderWidthDp = prefs.getInt(K_ACTION_BORDER_WIDTH, d.actionBorderWidthDp),
-            selectionColor = prefs.getInt(K_SELECTION_COLOR, d.selectionColor),
+            selectionColor = color(K_SELECTION_COLOR, d.selectionColor, 0x33FFFF00),
             varRowPadDp = prefs.getInt(K_VAR_ROW_PAD, d.varRowPadDp),
-            varNameColor = prefs.getInt(K_VAR_NAME_COLOR, d.varNameColor),
-            varValueColor = prefs.getInt(K_VAR_VALUE_COLOR, d.varValueColor),
+            varNameColor = color(K_VAR_NAME_COLOR, d.varNameColor, 0xFF7FB4FF.toInt()),
+            varValueColor = color(K_VAR_VALUE_COLOR, d.varValueColor, 0xFFFFFFFF.toInt()),
             varNameSizeSp = prefs.getInt(K_VAR_NAME_SIZE, d.varNameSizeSp),
             varValueSizeSp = prefs.getInt(K_VAR_VALUE_SIZE, d.varValueSizeSp),
             groupHeaderVPadDp = prefs.getInt(K_GROUP_HEADER_VPAD, d.groupHeaderVPadDp),
-            groupHeaderColor = prefs.getInt(K_GROUP_HEADER_COLOR, d.groupHeaderColor),
-            groupHeaderBorderColor = prefs.getInt(K_GROUP_HEADER_BORDER_COLOR, d.groupHeaderBorderColor),
+            groupHeaderColor = color(K_GROUP_HEADER_COLOR, d.groupHeaderColor, 0x1AFFFF00),
+            groupHeaderBorderColor = color(K_GROUP_HEADER_BORDER_COLOR, d.groupHeaderBorderColor, ThemePrefs.YELLOW),
             groupHeaderBorderWidthDp = prefs.getInt(K_GROUP_HEADER_BORDER_WIDTH, d.groupHeaderBorderWidthDp),
             monitorRowPadDp = prefs.getInt(K_MONITOR_PAD, d.monitorRowPadDp),
             filterOnFrameTenthDp = prefs.getInt(K_FILTER_ON_FRAME, d.filterOnFrameTenthDp),
@@ -639,7 +639,7 @@ object ThemeStore {
             filterChipHeightDp = prefs.getInt(K_FILTER_CHIP_HEIGHT, d.filterChipHeightDp),
             filterLayout = prefs.getString(K_FILTER_LAYOUT, "").orEmpty(),
             ovalBarBorderWidthDp = prefs.getInt(K_OVAL_BAR_BORDER_WIDTH, d.ovalBarBorderWidthDp),
-            ovalBarBorderColor = prefs.getInt(K_OVAL_BAR_BORDER_COLOR, d.ovalBarBorderColor),
+            ovalBarBorderColor = color(K_OVAL_BAR_BORDER_COLOR, d.ovalBarBorderColor, ThemePrefs.BLACK),
             bubbleIconSizeDp = prefs.getInt(K_BUBBLE_ICON_SIZE, d.bubbleIconSizeDp),
             bubbleIconCornerDp = prefs.getInt(K_BUBBLE_ICON_CORNER, d.bubbleIconCornerDp),
             bubbleLabelSizeSp = prefs.getInt(K_BUBBLE_LABEL_SIZE, d.bubbleLabelSizeSp),
@@ -666,8 +666,8 @@ object ThemeStore {
             chartFillOpacityPct = prefs.getInt(K_CHART_FILL_OP, d.chartFillOpacityPct),
             chartGlowOpacityPct = prefs.getInt(K_CHART_GLOW_OP, d.chartGlowOpacityPct),
             chartGapTintPct = prefs.getInt(K_CHART_GAP_OP, d.chartGapTintPct),
-            chartAxisTextColor = prefs.getInt(K_CHART_AXIS_COLOR, d.chartAxisTextColor),
-            chartGridColor = prefs.getInt(K_CHART_GRID_COLOR, d.chartGridColor),
+            chartAxisTextColor = color(K_CHART_AXIS_COLOR, d.chartAxisTextColor, 0xFF8A8A85.toInt()),
+            chartGridColor = color(K_CHART_GRID_COLOR, d.chartGridColor, 0xFFFFFFFF.toInt()),
             ocrHighAccuracy = prefs.getBoolean(K_OCR_HIGH_ACCURACY, d.ocrHighAccuracy),
             ocrDetectionLongSide = prefs.getInt(K_OCR_LONG_SIDE, d.ocrDetectionLongSide),
             ocrBinarisePercent = prefs.getInt(K_OCR_BINARISE, d.ocrBinarisePercent),
@@ -707,18 +707,23 @@ object ThemeStore {
             importItemSp = prefs.getInt(K_IMPORT_ITEM_SP, d.importItemSp),
             importWarnSp = prefs.getInt(K_IMPORT_WARN_SP, d.importWarnSp),
             importRowPadDp = prefs.getInt(K_IMPORT_ROW_PAD, d.importRowPadDp),
-            importConflictColor = prefs.getInt(K_IMPORT_CONFLICT_COLOR, d.importConflictColor),
+            importConflictColor = color(K_IMPORT_CONFLICT_COLOR, d.importConflictColor, 0xFF87CEEB.toInt()),
         ).normalized()
     }
 
     private fun persist(p: ThemePrefs) {
+        val d = defaults
         prefs.edit {
-            putInt(K_BACKGROUND, p.background)
-            putInt(K_TEXT, p.text)
-            putInt(K_TEXT_SECONDARY, p.textSecondary)
-            putInt(K_ACCENT, p.accent)
-            putInt(K_SURFACE, p.surface)
-            putInt(K_BORDER, p.border)
+            remove(K_SEEDED)
+            fun color(key: String, value: Int, fallback: Int) {
+                if (value == fallback) remove(key) else putInt(key, value)
+            }
+            color(K_BACKGROUND, p.background, d.background)
+            color(K_TEXT, p.text, d.text)
+            color(K_TEXT_SECONDARY, p.textSecondary, d.textSecondary)
+            color(K_ACCENT, p.accent, d.accent)
+            color(K_SURFACE, p.surface, d.surface)
+            color(K_BORDER, p.border, d.border)
             putInt(K_BORDER_WIDTH, p.borderWidthDp)
             putString(K_FONT_FILE, p.fontFileName)
             putInt(K_FONT_WEIGHT, p.fontWeight)
@@ -728,9 +733,9 @@ object ThemeStore {
             putString(K_ROLE_OVERRIDES, UiRoles.encode(p.roleOverrides))
             putString(K_UI_SECTION_ORDER, p.uiSectionOrder)
             putString(K_UI_SECTIONS_OPEN, p.uiSectionsOpen)
-            putInt(K_FLASH_BACKGROUND, p.flashBackground)
-            putInt(K_FLASH_TEXT, p.flashText)
-            putInt(K_FLASH_BORDER, p.flashBorder)
+            color(K_FLASH_BACKGROUND, p.flashBackground, d.flashBackground)
+            color(K_FLASH_TEXT, p.flashText, d.flashText)
+            color(K_FLASH_BORDER, p.flashBorder, d.flashBorder)
             putInt(K_FLASH_BORDER_WIDTH, p.flashBorderWidthDp)
             putInt(K_FLASH_CORNER, p.flashCornerRadiusDp)
             putInt(K_FLASH_TEXT_SIZE, p.flashTextSizeSp)
@@ -741,21 +746,21 @@ object ThemeStore {
             putInt(K_ACTION_ROW_PAD, p.actionRowPadDp)
             putInt(K_ACTION_LABEL_SIZE, p.actionLabelSizeSp)
             putInt(K_ACTION_VALUE_SIZE, p.actionValueSizeSp)
-            putInt(K_ACTION_NAME_COLOR, p.actionNameColor)
-            putInt(K_ACTION_VALUE_COLOR, p.actionValueColor)
-            putInt(K_ACTION_LABEL_FRAME_COLOR, p.actionLabelFrameColor)
+            color(K_ACTION_NAME_COLOR, p.actionNameColor, d.actionNameColor)
+            color(K_ACTION_VALUE_COLOR, p.actionValueColor, d.actionValueColor)
+            color(K_ACTION_LABEL_FRAME_COLOR, p.actionLabelFrameColor, d.actionLabelFrameColor)
             putInt(K_ACTION_LABEL_FRAME_WIDTH, p.actionLabelFrameWidthDp)
-            putInt(K_ACTION_BORDER_COLOR, p.actionBorderColor)
+            color(K_ACTION_BORDER_COLOR, p.actionBorderColor, d.actionBorderColor)
             putInt(K_ACTION_BORDER_WIDTH, p.actionBorderWidthDp)
-            putInt(K_SELECTION_COLOR, p.selectionColor)
+            color(K_SELECTION_COLOR, p.selectionColor, d.selectionColor)
             putInt(K_VAR_ROW_PAD, p.varRowPadDp)
-            putInt(K_VAR_NAME_COLOR, p.varNameColor)
-            putInt(K_VAR_VALUE_COLOR, p.varValueColor)
+            color(K_VAR_NAME_COLOR, p.varNameColor, d.varNameColor)
+            color(K_VAR_VALUE_COLOR, p.varValueColor, d.varValueColor)
             putInt(K_VAR_NAME_SIZE, p.varNameSizeSp)
             putInt(K_VAR_VALUE_SIZE, p.varValueSizeSp)
             putInt(K_GROUP_HEADER_VPAD, p.groupHeaderVPadDp)
-            putInt(K_GROUP_HEADER_COLOR, p.groupHeaderColor)
-            putInt(K_GROUP_HEADER_BORDER_COLOR, p.groupHeaderBorderColor)
+            color(K_GROUP_HEADER_COLOR, p.groupHeaderColor, d.groupHeaderColor)
+            color(K_GROUP_HEADER_BORDER_COLOR, p.groupHeaderBorderColor, d.groupHeaderBorderColor)
             putInt(K_GROUP_HEADER_BORDER_WIDTH, p.groupHeaderBorderWidthDp)
             putInt(K_MONITOR_PAD, p.monitorRowPadDp)
             putInt(K_FILTER_ON_FRAME, p.filterOnFrameTenthDp)
@@ -768,7 +773,7 @@ object ThemeStore {
             putInt(K_FILTER_CHIP_HEIGHT, p.filterChipHeightDp)
             putString(K_FILTER_LAYOUT, p.filterLayout)
             putInt(K_OVAL_BAR_BORDER_WIDTH, p.ovalBarBorderWidthDp)
-            putInt(K_OVAL_BAR_BORDER_COLOR, p.ovalBarBorderColor)
+            color(K_OVAL_BAR_BORDER_COLOR, p.ovalBarBorderColor, d.ovalBarBorderColor)
             putInt(K_BUBBLE_ICON_SIZE, p.bubbleIconSizeDp)
             putInt(K_BUBBLE_ICON_CORNER, p.bubbleIconCornerDp)
             putInt(K_BUBBLE_LABEL_SIZE, p.bubbleLabelSizeSp)
@@ -795,8 +800,8 @@ object ThemeStore {
             putInt(K_CHART_FILL_OP, p.chartFillOpacityPct)
             putInt(K_CHART_GLOW_OP, p.chartGlowOpacityPct)
             putInt(K_CHART_GAP_OP, p.chartGapTintPct)
-            putInt(K_CHART_AXIS_COLOR, p.chartAxisTextColor)
-            putInt(K_CHART_GRID_COLOR, p.chartGridColor)
+            color(K_CHART_AXIS_COLOR, p.chartAxisTextColor, d.chartAxisTextColor)
+            color(K_CHART_GRID_COLOR, p.chartGridColor, d.chartGridColor)
             putBoolean(K_OCR_HIGH_ACCURACY, p.ocrHighAccuracy)
             putInt(K_OCR_LONG_SIDE, p.ocrDetectionLongSide)
             putInt(K_OCR_BINARISE, p.ocrBinarisePercent)
@@ -836,7 +841,7 @@ object ThemeStore {
             putInt(K_IMPORT_ITEM_SP, p.importItemSp)
             putInt(K_IMPORT_WARN_SP, p.importWarnSp)
             putInt(K_IMPORT_ROW_PAD, p.importRowPadDp)
-            putInt(K_IMPORT_CONFLICT_COLOR, p.importConflictColor)
+            color(K_IMPORT_CONFLICT_COLOR, p.importConflictColor, d.importConflictColor)
         }
     }
 

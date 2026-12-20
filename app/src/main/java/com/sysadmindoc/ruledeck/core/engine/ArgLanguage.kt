@@ -1,7 +1,6 @@
 package com.sysadmindoc.ruledeck.core.engine
 
 import com.sysadmindoc.ruledeck.core.actions.ActionMetadataRegistry
-import java.util.Locale
 
 /**
  * A text in another language: any argument of any action may have a variant `<key>_<language>`
@@ -12,25 +11,21 @@ import java.util.Locale
  * ## What counts as a variant
  *
  * A key `K_xx` is a language variant only when all of this holds:
- * - `xx` is exactly two lowercase ASCII letters and one of [LANGUAGES] — the languages the app can be
- *   set to. So `delay_ms`, `task_id`, `copy_to`, `low_hr` and `max_mb` are ordinary keys;
+ * - `xx` is one of the workspace languages in [LANGUAGES]. So `delay_ms`, `task_id`, `copy_to`,
+ *   `low_hr` and `max_mb` are ordinary keys;
  * - `K` is not empty;
  * - `K_xx` is not itself a field the action declares in its metadata. A declared field always means
  *   what its action says it means.
  */
 object ArgLanguage {
 
-    /**
-     * The languages the app can be set to — `localeFilters` in `app/build.gradle.kts`, which is also
-     * what the language picker lists. `ArgLanguageTest` fails when the two drift apart.
-     */
+    /** Workspace format, independent of the interface: keep variants for round trips and exports. */
     val LANGUAGES: Set<String> = linkedSetOf("en", "ja", "cs")
 
     /** A variant key taken apart. */
     data class Variant(val base: String, val language: String)
 
-    /** The language the app is shown in — the same source `tr()` and the dialogs read. */
-    fun appLanguage(): String = Locale.getDefault().language
+    fun appLanguage(): String = "en"
 
     fun variantKey(base: String, language: String): String = "${base}_$language"
 

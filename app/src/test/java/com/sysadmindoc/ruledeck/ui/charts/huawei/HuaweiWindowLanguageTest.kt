@@ -86,9 +86,9 @@ class HuaweiWindowLanguageTest {
         statusLines.forEach { (name, loc) ->
             assertTrue("$name is blank in Czech", loc.cs.isNotBlank())
             assertTrue("$name is blank in English", loc.en.isNotBlank())
-            // 「白い熊 地図」 is a name and stays as it is in every language.
-            if (kana.containsMatchIn(loc.en)) return@forEach
-            assertFalse("$name holds Japanese in its Czech slot: ${loc.cs}", kana.containsMatchIn(loc.cs))
+            assertFalse("$name holds Japanese in English: ${loc.en}", kana.containsMatchIn(loc.en))
+            val czech = loc.cs.replace("白い熊 地図", "").replace("地図", "")
+            assertFalse("$name holds Japanese in its Czech slot: ${loc.cs}", kana.containsMatchIn(czech))
             assertFalse("$name says „složka“", loc.cs.lowercase().contains("složk"))
         }
     }
@@ -97,7 +97,7 @@ class HuaweiWindowLanguageTest {
     fun `the names that must stay literal do`() {
         for (lang in BandLanguage.entries) {
             assertTrue(HuaweiText.chizuNoToken[lang].contains("%Huawei_ChizuToken"))
-            assertTrue(HuaweiText.chizuNoToken[lang].contains("地図"))
+            assertTrue(HuaweiText.chizuNoToken[lang].contains(if (lang == BandLanguage.EN) "White Bear Maps" else "地図"))
             assertTrue(HuaweiText.chizuOpenedOldPath[lang].contains("5.4.0+024"))
         }
     }

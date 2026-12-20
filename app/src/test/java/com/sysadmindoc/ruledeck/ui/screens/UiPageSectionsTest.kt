@@ -36,19 +36,10 @@ class UiPageSectionsTest {
     }
 
     @Test
-    fun appLanguageIsTheFirstSection() {
-        assertEquals(LANGUAGE_SECTION, PAGE_SECTIONS.first().id)
-        assertEquals(UiRole.SECTION_WORDS, PAGE_SECTIONS.first().color)
-        assertEquals(LANGUAGE_SECTION, sectionOrder("").first().id)
-    }
-
-    @Test
-    fun anOrderStoredBeforeAppLanguageExistedGetsItFirst() {
-        assertEquals(listOf(LANGUAGE_SECTION, "colors", "exim"), sectionOrder("colors,exim").take(3).map { it.id })
-    }
-
-    @Test
-    fun anOrderThatNamesAppLanguageIsLeftAsDragged() {
-        assertEquals(listOf("colors", LANGUAGE_SECTION, "exim"), sectionOrder("colors,language,exim").take(3).map { it.id })
+    fun importedSectionOrderSkipsTheRetiredLanguagePicker() {
+        val order = sectionOrder("colors,language,exim").map { it.id }
+        assertEquals(listOf("colors", "exim"), order.take(2))
+        assertEquals(PAGE_SECTIONS.map { it.id }.toSet(), order.toSet())
+        assertTrue("language" !in order)
     }
 }

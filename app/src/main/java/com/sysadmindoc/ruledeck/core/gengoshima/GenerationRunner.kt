@@ -53,7 +53,7 @@ object GenerationRunner {
 
     private const val TAG = "Gengoshima"
     private const val CHANNEL = "gengoshima"
-    private const val CHANNEL_NAME = "言語島"
+    private const val CHANNEL_NAME = "Language Islands"
     private const val NOTIFICATION_ID = 0x6E60
     private const val WAKE_MS = 45L * 60 * 1000
 
@@ -70,7 +70,7 @@ object GenerationRunner {
      * the next run.
      */
     fun cancel() {
-        job?.cancel(kotlinx.coroutines.CancellationException("中止"))
+        job?.cancel(kotlinx.coroutines.CancellationException("Cancelled"))
     }
 
     /** A step's failure handler must not swallow 中止: the run has to end, not go on to the next step. */
@@ -130,13 +130,13 @@ object GenerationRunner {
 
     private fun newProgress(mode: Mode = Mode.GENERATE, anki: Boolean = true, splitOnly: Boolean = false) = Progress(
         steps = listOfNotNull(
-            Step(tr("Take the notes from 暗記"), key = K.ADOPT).takeIf { mode == Mode.ADOPT },
+            Step(tr("Take the notes from Anki"), key = K.ADOPT).takeIf { mode == Mode.ADOPT },
             Step(tr("Translate"), key = K.TRANSLATE).takeIf { mode != Mode.EDITOR },
             Step(tr("Voice"), key = K.VOICE).takeIf { mode != Mode.EDITOR && !splitOnly },
             Step(tr("Source voice"), key = K.ENGLISH).takeIf { mode != Mode.EDITOR && !splitOnly },
             Step(tr("Tidy the directories"), key = K.TIDY).takeIf { !splitOnly },
-            Step(tr("Whole-island files for 辞書"), key = K.EXPORT).takeIf { !splitOnly },
-            Step(tr("Sync with 暗記"), key = K.ANKI).takeIf { !splitOnly && (anki || mode != Mode.GENERATE) },
+            Step(tr("Whole-island files for Dictionary"), key = K.EXPORT).takeIf { !splitOnly },
+            Step(tr("Sync with Anki"), key = K.ANKI).takeIf { !splitOnly && (anki || mode != Mode.GENERATE) },
         ),
     )
 
@@ -208,7 +208,7 @@ object GenerationRunner {
             tr("translated %1\$s · voiced %2\$s", translated, voiced).takeUnless { editorOnly },
             tr("failed %1\$s", failed).takeIf { failed > 0 },
             tidy?.takeIf { it.moved + it.deleted + it.lost > 0 }?.let { tr("tidied: moved %1\$s, deleted %2\$s", it.moved, it.deleted) },
-            anki?.let { "暗記 $it" },
+            anki?.let { "Anki $it" },
         ).joinToString(" · ").ifEmpty { tr("Nothing changed") } +
             (error?.let { " — $it" } ?: "")
     }
@@ -262,11 +262,11 @@ object GenerationRunner {
                 val dao = RuleDeckApp_NoHilt.db.gengoshimaDao()
                 runCatching {
                     AudioTree.reconcile(dao.islands(), dao.allSentences(), settings, dao::updateIsland, dao::updateSentence)
-                }.onSuccess { AppLogger.info(TAG, "言語島 整理: moved ${it.moved}, deleted ${it.deleted}, lost ${it.lost}") }
-                    .onFailure { AppLogger.warn(TAG, "言語島 整理 failed: ${it.message}") }
+                }.onSuccess { AppLogger.info(TAG, "Language Islands cleanup: moved ${it.moved}, deleted ${it.deleted}, lost ${it.lost}") }
+                    .onFailure { AppLogger.warn(TAG, "Language Islands cleanup failed: ${it.message}") }
                 // A reorder or a deletion changes the joined island too.
                 runCatching { IslandExport.buildAll(dao.islands(), dao.allSentences(), settings) }
-                    .onFailure { AppLogger.warn(TAG, "言語島 辞書用 failed: ${it.message}") }
+                    .onFailure { AppLogger.warn(TAG, "Language Islands dictionary export failed: ${it.message}") }
             } finally {
                 mutex.unlock()
             }
@@ -287,7 +287,7 @@ object GenerationRunner {
             .apply { acquire(WAKE_MS) }
         _progress.value = newProgress(mode, settings.ankiSync, splitOnly)
         _working.value = only.orEmpty()
-        val notes = Notes(app, if (mode == Mode.EDITOR) tr("言語島: syncing with 暗記") else tr("言語島: generating"))
+        val notes = Notes(app, if (mode == Mode.EDITOR) tr("Language Islands: syncing with Anki") else tr("Language Islands: generating"))
         try {
             val dao = RuleDeckApp_NoHilt.db.gengoshimaDao()
             heardKana.clear()
@@ -326,7 +326,7 @@ object GenerationRunner {
                 AudioTree.reconcile(dao.islands(), dao.allSentences(), settings, dao::updateIsland, dao::updateSentence)
             }.onFailure {
                 rethrowCancel(it)
-                AppLogger.warn(TAG, "整理 failed: ${it.message}")
+                AppLogger.warn(TAG, "cleanup failed: ${it.message}")
                 step(K.TIDY, StepState.FAIL, it.message.orEmpty())
             }.getOrNull()
             tidy?.let {
@@ -338,16 +338,16 @@ object GenerationRunner {
                 IslandExport.buildAll(dao.islands(), dao.allSentences(), settings) { name -> step(K.EXPORT, StepState.RUN, tr("Joining — %1\$s", name)) }
             }.onSuccess {
                 step(K.EXPORT, StepState.DONE, tr("%1\$s islands · %2\$s rewritten", it.islands, it.rewritten))
-                if (it.rewritten > 0) log(tr("✓ For 辞書: %1\$s islands rewritten", it.rewritten))
+                if (it.rewritten > 0) log(tr("✓ For Dictionary: %1\$s islands rewritten", it.rewritten))
             }.onFailure {
                 rethrowCancel(it)
                 step(K.EXPORT, StepState.FAIL, it.message.orEmpty())
-                log(tr("✕ For 辞書: %1\$s", it.message))
+                log(tr("✕ For Dictionary: %1\$s", it.message))
             }
             if (!editor) askJisho(app, dao, notes)
             // Last: 暗記 takes the sentences at their final text, audio and island.
             val anki = if (settings.ankiSync || mode != Mode.GENERATE) {
-                notes.progress(tr("Syncing with 暗記"), -1)
+                notes.progress(tr("Syncing with Anki"), -1)
                 syncAnki(app, dao, settings, full = mode == Mode.FULL_SYNC, quiet = false)
             } else null
             val summary = Summary(
@@ -357,7 +357,7 @@ object GenerationRunner {
             )
             finish(app, summary)
             notes.done(summary)
-            AppLogger.info(TAG, "言語島 generation: ${summary.line()}")
+            AppLogger.info(TAG, "Language Islands generation: ${summary.line()}")
             return summary
         } catch (e: kotlinx.coroutines.CancellationException) {
             val summary = Summary(0, 0, 0, null, trc("islands", "Cancelled"))
@@ -389,7 +389,7 @@ object GenerationRunner {
      */
     private suspend fun checkWords(app: Context, dao: GengoshimaDao) {
         runCatching { VocabSegment.catchUp(app, dao, force = true) }
-            .onSuccess { if (it > 0) log(tr("✓ 辞書: words cut in %1\$s sentences", it)) }
+            .onSuccess { if (it > 0) log(tr("✓ Dictionary: words cut in %1\$s sentences", it)) }
             .onFailure { rethrowCancel(it); AppLogger.warn(TAG, "segment failed: ${it.message}") }
     }
 
@@ -403,15 +403,15 @@ object GenerationRunner {
         if (waiting == 0) return
         _progress.value = _progress.value?.let { p ->
             val at = p.steps.indexOfFirst { it.key == K.ANKI }.let { if (it < 0) p.steps.size else it }
-            p.copy(steps = p.steps.toMutableList().apply { add(at, Step(tr("Ask 辞書 about the terms"), key = K.JISHO)) })
+            p.copy(steps = p.steps.toMutableList().apply { add(at, Step(tr("Ask Dictionary about the terms"), key = K.JISHO)) })
         }
-        notes.progress(tr("Asking 辞書 about %1\$s terms", waiting), -1)
-        step(K.JISHO, StepState.RUN, "0 / $waiting — " + tr("Waking 辞書"), -1)
+        notes.progress(tr("Asking Dictionary about %1\$s terms", waiting), -1)
+        step(K.JISHO, StepState.RUN, "0 / $waiting — " + tr("Waking Dictionary"), -1)
         val outcome = runCatching {
             VocabJisho.fetch(app, dao) { done, total -> step(K.JISHO, StepState.RUN, "$done / $total") }
         }.getOrElse { rethrowCancel(it); VocabJisho.Outcome(0, 0, it.message ?: it.toString()) }
         step(K.JISHO, if (outcome.error == null) StepState.DONE else StepState.FAIL, outcome.line)
-        log((if (outcome.error == null) "✓" else "✕") + " 辞書: ${outcome.line}")
+        log((if (outcome.error == null) "✓" else "✕") + " Dictionary: ${outcome.line}")
     }
 
     /**
@@ -538,7 +538,7 @@ object GenerationRunner {
             return Translated(0, 0, null)
         }
         if (s.apiKey.isBlank()) {
-            val why = tr("No API key — set %Gengoshima_ApiKey in 日本語の設定 and run it again")
+            val why = tr("No API key — set %Gengoshima_ApiKey in Language Islands settings and run it again")
             step(K.TRANSLATE, StepState.FAIL, why)
             log("✕ $why")
             return Translated(0, total, why)
@@ -590,7 +590,7 @@ object GenerationRunner {
                     failed += pending.size
                     error = e.message
                     val now = System.currentTimeMillis()
-                    pending.forEach { dao.updateSentence(it.copy(error = "訳: ${e.message}".take(300), updatedAt = now)) }
+                    pending.forEach { dao.updateSentence(it.copy(error = "Translation: ${e.message}".take(300), updatedAt = now)) }
                     log("✕ $name$part: ${e.message}")
                     continue
                 }
@@ -604,7 +604,7 @@ object GenerationRunner {
                     val line = byId[sentence.id]
                     if (line == null || line.ja.isBlank()) {
                         failed++
-                        dao.updateSentence(sentence.copy(error = "訳: missing from Claude's answer", updatedAt = now))
+                        dao.updateSentence(sentence.copy(error = "Translation: missing from Claude's answer", updatedAt = now))
                         continue
                     }
                     val (ja, tokens) = Translator.closeSpaces(line.ja.trim(), line.tokens)
@@ -716,8 +716,8 @@ object GenerationRunner {
             return Voiced(0, 0, null)
         }
         notes.progress(tr("Voicing %1\$s / %2\$s", 0, jobs.size), 0)
-        step(K.VOICE, StepState.RUN, tr("Waking 白い熊 音声") + " — 0 / ${jobs.size}", 0)
-        log(tr("音声: %1\$s sentences…", jobs.size))
+        step(K.VOICE, StepState.RUN, tr("Waking White Bear Speech") + " — 0 / ${jobs.size}", 0)
+        log(tr("Speech: %1\$s sentences…", jobs.size))
         grantTempAllowance(OnseRender.PACKAGE, (120L + jobs.size * 30L) * 1000L)?.let { AppLogger.info(TAG, it) }
         val byId = jobs.associateBy { it.sentence.id.toString() }
         var ok = 0
@@ -736,7 +736,7 @@ object GenerationRunner {
             val total = jobs.size
             if (done == 0) {
                 val secs = (now - renderStart) / 1000
-                return if (!sent) tr("Waking 白い熊 音声") + " · " + tr("%1\$s s", secs)
+                return if (!sent) tr("Waking White Bear Speech") + " · " + tr("%1\$s s", secs)
                 else tr("Loading the voice, making 1 / %1\$s · %2\$s s", total, secs) + "\n${jobs[0].sentence.ja}"
             }
             if (done >= total) return "$done / $total"
@@ -772,7 +772,7 @@ object GenerationRunner {
                     ),
                     onSent = {
                         sent = true
-                        log(tr("→ 白い熊 音声: %1\$s sentences", jobs.size))
+                        log(tr("→ White Bear Speech: %1\$s sentences", jobs.size))
                         step(K.VOICE, StepState.RUN, voiceDetail())
                     },
                 ) { reply ->
@@ -807,7 +807,7 @@ object GenerationRunner {
                         dao.updateSentence(
                             job.sentence.copy(
                                 state = GengoshimaSentenceEntity.STATE_ERROR,
-                                error = "音声: ${reply.error.orEmpty()}".take(300),
+                                error = "Speech: ${reply.error.orEmpty()}".take(300),
                                 updatedAt = now,
                             ),
                         )
@@ -830,7 +830,7 @@ object GenerationRunner {
             "$ok / ${jobs.size}" + if (result.ok) "" else " — ${result.result.removePrefix("ERROR:")}",
             100,
         )
-        log(if (result.ok) "✓ 音声 $ok / ${jobs.size}" else "✕ 音声: ${result.result.removePrefix("ERROR:")}")
+        log(if (result.ok) "✓ Speech $ok / ${jobs.size}" else "✕ Speech: ${result.result.removePrefix("ERROR:")}")
         // Anything not answered OK failed — including items a cancelled or refused batch never reached.
         val error = if (result.ok) null else result.result.removePrefix("ERROR:")
         if (revoice > 0 && pass == 1) {
@@ -868,11 +868,11 @@ object GenerationRunner {
             step(K.ENGLISH, StepState.SKIP, tr("Nothing to voice"))
             return Voiced(0, 0, null)
         }
-        step(K.ENGLISH, StepState.RUN, tr("Asking 白い熊 音声 for its voices"), 0)
+        step(K.ENGLISH, StepState.RUN, tr("Asking White Bear Speech for its voices"), 0)
         val pong = OnseRender.ping(app)
         if (pong == null) {
-            step(K.ENGLISH, StepState.SKIP, tr("Source skipped — 白い熊 音声 did not answer"))
-            log("– " + tr("Source skipped — 白い熊 音声 did not answer"))
+            step(K.ENGLISH, StepState.SKIP, tr("Source skipped — White Bear Speech did not answer"))
+            log("– " + tr("Source skipped — White Bear Speech did not answer"))
             return Voiced(0, 0, null)
         }
         val skipped = ArrayList<String>()
@@ -880,9 +880,9 @@ object GenerationRunner {
             val installed = if (lang == GengoshimaLanguage.CS) pong.csCanSpeak(s.csVoice) else pong.enInstalled
             if (!installed) {
                 val why = if (lang == GengoshimaLanguage.CS) {
-                    tr("Czech voice %1\$s is not installed in 白い熊 音声 (main screen → Czech voices → ⤓) — %2\$s sentences wait", s.csVoice.ifBlank { pong.csDefault }, list.size)
+                    tr("Czech voice %1\$s is not installed in White Bear Speech (main screen → Czech voices → ⤓) — %2\$s sentences wait", s.csVoice.ifBlank { pong.csDefault }, list.size)
                 } else {
-                    tr("The English model is not installed in 白い熊 音声 (main screen → English voices → ⤓)")
+                    tr("The English model is not installed in White Bear Speech (main screen → English voices → ⤓)")
                 }
                 skipped += "${languageLabel(lang)}: $why"
                 log("– ${languageLabel(lang)}: $why")
@@ -902,7 +902,7 @@ object GenerationRunner {
         for ((lang, list) in batches) {
             val cs = lang == GengoshimaLanguage.CS
             val name = languageLabel(lang)
-            log(tr("→ 白い熊 音声 (%1\$s): %2\$s sentences", "$name ${if (cs) s.csVoice.ifBlank { pong.csDefault } else s.enVoice}", list.size))
+            log(tr("→ White Bear Speech (%1\$s): %2\$s sentences", "$name ${if (cs) s.csVoice.ifBlank { pong.csDefault } else s.enVoice}", list.size))
             val byId = list.associateBy { it.sentence.id.toString() }
             val before = done
             val result = OnseRender.render(
@@ -975,7 +975,7 @@ object GenerationRunner {
     private suspend fun syncAnki(app: Context, dao: GengoshimaDao, s: GengoshimaSettings, full: Boolean, quiet: Boolean): AnkiOutcome? {
         fun show(state: StepState, detail: String, pct: Int? = null) { if (!quiet) step(K.ANKI, state, detail, pct) }
         if (!AnkiIslands.installed(app)) {
-            show(StepState.SKIP, tr("白い熊 暗記 is not installed"))
+            show(StepState.SKIP, tr("White Bear Anki is not installed"))
             return null
         }
         val islands = dao.islands()
@@ -989,17 +989,17 @@ object GenerationRunner {
         return try {
             withContext(Dispatchers.IO) { AnkiIslands.writeZip(plan, zip) }
             grantTempAllowance(AnkiIslands.PACKAGE, 11L * 60 * 1000)?.let { AppLogger.info(TAG, it) }
-            if (!quiet) log(tr("→ 白い熊 暗記 (%1\$s): %2\$s sentences", if (full) "full" else "delta", plan.sentences) +
+            if (!quiet) log(tr("→ White Bear Anki (%1\$s): %2\$s sentences", if (full) "full" else "delta", plan.sentences) +
                 (if (plan.tombstones.isNotEmpty()) " · " + tr("deleted %1\$s", plan.tombstones.size) else "") + " · ${zip.length() / 1024} KB")
-            show(StepState.RUN, tr("Handing %1\$s sentences over to 白い熊 暗記", plan.sentences), -1)
+            show(StepState.RUN, tr("Handing %1\$s sentences over to White Bear Anki", plan.sentences), -1)
             val reply = AnkiIslands.sync(app, zip) { done, total ->
                 if (total > 0) show(StepState.RUN, tr("%1\$s / %2\$s sentences", done, total), done * 100 / total)
             }
             if (!reply.ok) {
                 val why = reply.result.removePrefix("ERROR:")
                 show(StepState.FAIL, why)
-                if (!quiet) log("✕ 暗記: $why")
-                return AnkiOutcome(null, "暗記: $why")
+                if (!quiet) log("✕ Anki: $why")
+                return AnkiOutcome(null, "Anki: $why")
             }
             val missed = reply.errors.map { it.first }.toSet()
             val bySid = plan.sent.keys
@@ -1017,16 +1017,16 @@ object GenerationRunner {
             val line = tr("added %1\$s · updated %2\$s · moved %3\$s · deleted %4\$s", added, updated, moved, deleted) +
                 if (missed.isNotEmpty()) " · " + tr("not taken %1\$s", missed.size) else ""
             if (!quiet) {
-                log("✓ 暗記: $line")
+                log("✓ Anki: $line")
                 val text = dao.allSentences().associateBy { it.uuid }
                 reply.errors.forEach { (uuid, why) -> log("  ✕ ${text[uuid]?.en ?: uuid}: $why") }
             }
             show(if (missed.isEmpty()) StepState.DONE else StepState.FAIL, line, 100)
-            AnkiOutcome(line, if (missed.isEmpty()) null else tr("暗記: %1\$s sentences were not taken", missed.size))
+            AnkiOutcome(line, if (missed.isEmpty()) null else tr("Anki: %1\$s sentences were not taken", missed.size))
         } catch (e: Exception) {
             rethrowCancel(e)
             show(StepState.FAIL, e.message.orEmpty())
-            AnkiOutcome(null, "暗記: ${e.message}")
+            AnkiOutcome(null, "Anki: ${e.message}")
         } finally {
             zip.delete()
         }
@@ -1076,11 +1076,11 @@ object GenerationRunner {
      * thing, is left alone. A note that cannot be taken is listed, never guessed at.
      */
     private suspend fun adoptFromAnki(app: Context, dao: GengoshimaDao, s: GengoshimaSettings, notes: Notes): String? {
-        step(K.ADOPT, StepState.RUN, tr("Asking 白い熊 暗記 for its notes"), -1)
-        notes.progress(tr("Reading 暗記"), -1)
+        step(K.ADOPT, StepState.RUN, tr("Asking White Bear Anki for its notes"), -1)
+        notes.progress(tr("Reading Anki"), -1)
         if (!AnkiIslands.installed(app)) {
-            step(K.ADOPT, StepState.FAIL, tr("白い熊 暗記 is not installed"))
-            return tr("白い熊 暗記 is not installed")
+            step(K.ADOPT, StepState.FAIL, tr("White Bear Anki is not installed"))
+            return tr("White Bear Anki is not installed")
         }
         grantTempAllowance(AnkiIslands.PACKAGE, 3L * 60 * 1000)?.let { AppLogger.info(TAG, it) }
         val file = File(app.cacheDir, "gengoshima-anki-list.json")
@@ -1089,11 +1089,11 @@ object GenerationRunner {
             if (!reply.ok) {
                 val why = reply.result.removePrefix("ERROR:")
                 step(K.ADOPT, StepState.FAIL, why)
-                log("✕ 暗記: $why")
-                return "暗記: $why"
+                log("✕ Anki: $why")
+                return "Anki: $why"
             }
             val listed = withContext(Dispatchers.IO) { AnkiIslands.parseList(file.readText()) }
-            log(tr("← 暗記: %1\$s sentences", listed.size))
+            log(tr("← Anki: %1\$s sentences", listed.size))
             val islands = dao.islands().toMutableList()
             val byName = HashMap<String, GengoshimaIslandEntity>()
             islands.forEach { i -> listOf(i.nameJa, i.nameEn).filter { it.isNotBlank() }.forEach { byName.putIfAbsent(it.trim(), i) } }
@@ -1201,7 +1201,7 @@ object GenerationRunner {
                 NotificationCompat.Builder(app, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setColor(com.sysadmindoc.ruledeck.ui.theme.UiRoles.argb(com.sysadmindoc.ruledeck.ui.theme.UiRole.NOTIFICATION_ACCENT))
-                    .setContentTitle(if (bad) tr("言語島: some things did not finish") else tr("言語島: done"))
+                    .setContentTitle(if (bad) tr("Language Islands: some things did not finish") else tr("Language Islands: done"))
                     .setContentText(summary.line())
                     .setStyle(NotificationCompat.BigTextStyle().bigText(summary.line()))
                     .setContentIntent(openWindow())

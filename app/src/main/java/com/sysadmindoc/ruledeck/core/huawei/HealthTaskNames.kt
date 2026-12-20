@@ -3,6 +3,8 @@ package com.sysadmindoc.ruledeck.core.huawei
 import com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope
 import com.sysadmindoc.ruledeck.core.storage.AppDatabase
 import com.sysadmindoc.ruledeck.core.storage.TaskEntity
+import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 
 /**
  * The tasks of 「健康」 the app runs itself — board tiles, the sync dialog, the planned satellite
@@ -20,9 +22,9 @@ import com.sysadmindoc.ruledeck.core.storage.TaskEntity
  *
  * - [find] — the task to run: the exact name first, and the alias only when no task has it. So a
  *   phone that holds 健康 itself behaves exactly as before, with or without a map.
- * - [shown] / [shownShort] — the name a text quotes to the reader.
+ * - [shown] — the name a text quotes to the reader.
  *
- * Without the variable every function answers with the canonical name.
+ * Only the built-in display labels are translated. User-provided names and lookup keys stay intact.
  */
 object HealthTaskNames {
 
@@ -101,31 +103,31 @@ object HealthTaskNames {
         return byName(alias)
     }
 
-    /**
-     * The name of [canonical] as a text shows it: its alias when the map has one, else itself.
-     *
-     * This asks the map only and not the database, so that any text — a `Loc`, a notification, a
-     * composable — can call it. On a phone that holds both 健康 and a project exported from it, a
-     * text therefore quotes the exported name while [find] still runs the Japanese task.
-     */
-    fun shown(canonical: String): String = aliasOf(canonical) ?: canonical
+    const val PAIR_LABEL = "Pair watch"
+    const val BUILD_LABEL = "Build satellite forecast"
 
-    /** As [shown], without the code a Japanese name ends in: 「衛星 生成」 for `衛星 生成 -- [727]`. */
-    fun shownShort(canonical: String): String = aliasOf(canonical) ?: short(canonical)
+    internal fun english(canonical: String): String = when (canonical) {
+        PAIR -> PAIR_LABEL
+        PANEL -> "Satellites"
+        BUILD -> BUILD_LABEL
+        PLANNED_BUILD -> "Scheduled satellite forecast"
+        RESEND -> "Resend satellite forecast"
+        DIRECTORIES -> "Choose directories"
+        SETTINGS -> "Health settings"
+        else -> canonical
+    }
 
-    /** A task name without its code: the part before ` -- [`. */
-    fun short(name: String): String = name.substringBefore(" -- [").trim()
+    fun shown(canonical: String, language: BandLanguage = BandLanguage.DEFAULT): String =
+        aliasOf(canonical) ?: if (language == BandLanguage.EN) english(canonical) else short(canonical)
+
+    internal fun short(name: String): String = name.substringBefore(" -- [").trim()
 }
 
-/**
- * This text with the task [canonical] under the name it has on this phone: where the map has an
- * alias, the short Japanese name the text quotes is replaced by it, in every language. Without an
- * alias the text is returned as it is.
- */
-fun com.sysadmindoc.ruledeck.ui.charts.Loc.named(canonical: String): com.sysadmindoc.ruledeck.ui.charts.Loc {
+/** Substitute an exported task name only in display text, never in the lookup key. */
+fun Loc.named(canonical: String): Loc {
     val alias = HealthTaskNames.aliasOf(canonical) ?: return this
     val short = HealthTaskNames.short(canonical)
-    // A `%` in a name would be read as a placeholder by the callers that format this text.
+    // A '%' in a name would be read as a placeholder by callers that format this text.
     val safe = alias.replace("%", "%%")
-    return com.sysadmindoc.ruledeck.ui.charts.Loc(en.replace(short, safe), ja.replace(short, safe), cs.replace(short, safe))
+    return Loc(en.replace(HealthTaskNames.english(canonical), safe), ja.replace(short, safe), cs.replace(short, safe))
 }

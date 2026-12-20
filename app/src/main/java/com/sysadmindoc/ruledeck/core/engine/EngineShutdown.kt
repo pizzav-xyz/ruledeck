@@ -115,7 +115,7 @@ object EngineShutdown {
                         durationMs = 0,
                         success = false,
                         message = tr(
-                            "The app was shut down from the overflow menu, so “%1\$s” was declined instead of restarting the engine. Open 白い熊 自由作業盤 to start it again.",
+                            "The app was shut down from the overflow menu, so “%1\$s” was declined instead of restarting the engine. Open White Bear Automation to start it again.",
                             tr(what),
                         ),
                         source = "system",

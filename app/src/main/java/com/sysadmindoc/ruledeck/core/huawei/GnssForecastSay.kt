@@ -5,14 +5,6 @@ import com.sysadmindoc.ruledeck.ui.charts.Loc
 /**
  * What the satellite-forecast reminder says — its notifications, the dialog a tap opens and the
  * days-and-hours label the panel prints — in the three languages of the 「健康」 windows.
- *
- * Until 2026-12-11 every one of these was written twice in one string, Japanese and then English,
- * whatever the health language was. Each is one [Loc] now, and the reminder picks the language at
- * the moment it builds a notification.
- *
- * Names stay as they are in every language: the tasks 「衛星 生成」 and the panel's button
- * 「概略暦を探し続ける」 are what 白い熊 has to find on the screen, and “Band 11 Pro” is the maker's.
- * They are kept apart from [HuaweiSay], whose Japanese may hold no Latin word at all.
  */
 object GnssSay {
 
@@ -43,13 +35,13 @@ object GnssSay {
     /** UTC end, the same instant on the phone's clock, what is left. */
     val statusAlive get() = statusAliveRaw.named(HealthTaskNames.BUILD)
     private val statusAliveRaw = Loc(
-        "The watch's forecast runs to %1\$s UTC (%2\$s) — %3\$s. Rebuild with 「衛星 生成」 before then.",
+        "The watch's forecast runs to %1\$s UTC (%2\$s) — %3\$s. Rebuild with “${HealthTaskNames.BUILD_LABEL}” before then.",
         "時計の予測暦は %1\$s UTC（%2\$s）まで。%3\$s。切れる前に「衛星 生成」を。",
         "Předpověď v hodinkách platí do %1\$s UTC (%2\$s) — %3\$s. Do té doby ji znovu sestavte úlohou „衛星 生成“.",
     )
     val statusDead get() = statusDeadRaw.named(HealthTaskNames.BUILD)
     private val statusDeadRaw = Loc(
-        "The forecast ENDED %1\$s UTC (%2\$s). Run 「衛星 生成」 before you walk.",
+        "The forecast ENDED %1\$s UTC (%2\$s). Run “${HealthTaskNames.BUILD_LABEL}” before you walk.",
         "予測暦は %1\$s UTC（%2\$s）で切れました。歩く前に「衛星 生成」を。",
         "Předpověď VYPRŠELA %1\$s UTC (%2\$s). Než vyrazíte, spusťte úlohu „衛星 生成“.",
     )
@@ -86,12 +78,12 @@ object GnssSay {
     )
     val markupDoAlive get() = markupDoAliveRaw.named(HealthTaskNames.BUILD)
     private val markupDoAliveRaw = Loc(
-        "Rebuild with 「衛星 生成」 before it runs out",
+        "Rebuild with “${HealthTaskNames.BUILD_LABEL}” before it runs out",
         "切れる前に「衛星 生成」を",
         "Než vyprší, spusťte úlohu „衛星 生成“",
     )
     val markupDoDead get() = markupDoDeadRaw.named(HealthTaskNames.BUILD)
-    private val markupDoDeadRaw = Loc("Run 「衛星 生成」 now", "いま「衛星 生成」を", "Spusťte úlohu „衛星 生成“ hned")
+    private val markupDoDeadRaw = Loc("Run “${HealthTaskNames.BUILD_LABEL}” now", "いま「衛星 生成」を", "Spusťte úlohu „衛星 生成“ hned")
 
     // --- a build or a hand-over that did not happen ---------------------------------------------
 
@@ -117,7 +109,7 @@ object GnssSay {
     val refusedText get() = refusedTextRaw.named(HealthTaskNames.BUILD)
     private val refusedTextRaw = Loc(
         "%s\n\nNothing was handed to the watch — an old set is not passed off as a new one. " +
-            "It still wears the previous forecast. Run 「衛星 生成」 again.",
+            "It still wears the previous forecast. Run “${HealthTaskNames.BUILD_LABEL}” again.",
         "%s\n\n古い一式を新しいふりをして渡すことはしません。時計は前のものを着けたままです。\n" +
             "「衛星 生成」をやり直してください。",
         "%s\n\nHodinkám nebylo nic předáno — stará sada se nevydává za novou. " +
@@ -164,7 +156,7 @@ object GnssSay {
     /** The vintage on board, the newer one, the task a tap runs. */
     val arrivedText = Loc(
         "A newer almanac is published: %1\$s → %2\$s. Rebuild now and the watch will search the " +
-            "right sky.\nTapping this runs 「%3\$s」.",
+            "right sky.\nTapping this runs “%3\$s”.",
         "%1\$s → %2\$s。いま作り直せば、時計は正しい空を探します。\nこの通知を押すと「%3\$s」が走ります。",
         "Vyšel novější almanach: %1\$s → %2\$s. Sestavte sadu znovu a hodinky budou hledat na správné " +
             "obloze.\nKlepnutím na toto oznámení spustíte úlohu „%3\$s“.",
@@ -189,7 +181,7 @@ object GnssSay {
     val staleText = Loc(
         "%1\$s\nThe set was built on a stale almanac. It decides which satellites to look for and " +
             "roughly where, so the fix will be slow. Galileo almanacs come out on Tuesdays and " +
-            "Fridays; the next is expected on %3\$s. The button 「概略暦を探し続ける」 below starts a " +
+            "Fridays; the next is expected on %3\$s. The “Keep searching” button below starts a " +
             "search: the publisher is checked every %2\$d minutes in the background until a current " +
             "one appears.\nTapping this notification opens the satellite window.",
         "%1\$s\n概略暦は「どの衛星をどのあたりで探すか」を決めるので、測位は遅くなります。\n" +
@@ -202,8 +194,8 @@ object GnssSay {
             "hledání: vydavatel se bude na pozadí ověřovat každých %2\$d minut, dokud nevyjde aktuální." +
             "\nKlepnutím na toto oznámení otevřete okno satelitů.",
     )
-    /** The stale notification's own button. A name, the same in every language — it is the panel's. */
-    val keepSearching = Loc("概略暦を探し続ける", "概略暦を探し続ける", "概略暦を探し続ける")
+    /** The stale notification's own button. Use the same label as the panel. */
+    val keepSearching = Loc("Keep searching", "概略暦を探し続ける", "概略暦を探し続ける")
     /** Puts the stale notification away without starting anything. */
     val dismiss = Loc("Dismiss", "閉じる", "Zavřít")
 }

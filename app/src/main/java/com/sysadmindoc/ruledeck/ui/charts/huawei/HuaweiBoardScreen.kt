@@ -173,7 +173,7 @@ data class BoardLanguage(
 }
 
 data class HuaweiBoardState(
-    val lang: BandLanguage = BandLanguage.EN,
+    val lang: BandLanguage = BandLanguage.DEFAULT,
     /** The real earth watch face, and a piece of a real walk's map; null until read, or if absent. */
     val faceArt: ByteArray? = null,
     val walkArt: ByteArray? = null,
@@ -302,7 +302,7 @@ private val SYNC_INFO = mapOf(
     SyncJob.STATE to Loc(
         "Does not touch the watch. Checks whether syncing is keeping up: when the last success was, " +
             "and whether the gap is longer than the warning threshold or than the history the watch " +
-            "can reach back to. Raises or clears the 「同期できていません」 notification.",
+            "can reach back to. Raises or clears the missed sync notification.",
         "時計には触れません。同期が追いついているかを確かめます — 最後の成功はいつか、その間隔が" +
             "警告のしきい値や時計が遡れる深さを超えていないか。「同期できていません」の通知を出すか消します。",
         "Hodinek se nedotýká. Ověří, zda synchronizace stíhá: kdy proběhla naposledy úspěšně a zda je " +

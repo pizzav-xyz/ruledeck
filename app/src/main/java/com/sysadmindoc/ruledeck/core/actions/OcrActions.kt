@@ -39,7 +39,7 @@ class OcrRecognizeAction : Action {
         if (path.isEmpty()) {
             if (!show) return ActionResult.Failure("missing image")
             OcrReviewActivity.open(ctx.app, null)
-            ctx.logger("Opened 文字認識 with no image")
+            ctx.logger("Opened OCR with no image")
             return ActionResult.Success
         }
 
@@ -63,7 +63,7 @@ class OcrRecognizeAction : Action {
                 .resolve("task-${System.currentTimeMillis()}.png")
             copy.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             OcrReviewActivity.open(ctx.app, copy)
-            ctx.logger("Opened 文字認識 for $path")
+            ctx.logger("Opened OCR for $path")
             return ActionResult.Success
         }
 

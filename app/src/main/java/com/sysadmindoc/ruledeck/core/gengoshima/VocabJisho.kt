@@ -29,7 +29,7 @@ object VocabJisho {
     ): Outcome {
         val terms = pending(dao, all)
         if (terms.isEmpty()) return Outcome(0, 0, null)
-        if (!JishoLookup.supported(context)) return Outcome(0, 0, tr("this 辞書 has no lookup door (it needs 1.6.0+033)"))
+        if (!JishoLookup.supported(context)) return Outcome(0, 0, tr("Dictionary lookups require White Bear Dictionary 1.6.0+033 or later"))
         var asked = 0
         var found = 0
         for (batch in terms.chunked(JishoLookup.MAX_ITEMS)) {
@@ -39,7 +39,7 @@ object VocabJisho {
             // The contract's one retry, for a start-up failure or a timeout.
             if (answer is JishoLookup.Answer.Failed && answer.retryable) answer = JishoLookup.lookup(context, items)
             when (answer) {
-                is JishoLookup.Answer.Failed -> return Outcome(asked, found, "辞書: ${answer.reason}")
+                is JishoLookup.Answer.Failed -> return Outcome(asked, found, "Dictionary: ${answer.reason}")
                 is JishoLookup.Answer.Ok -> {
                     val now = System.currentTimeMillis()
                     batch.zip(answer.items).forEach { (term, item) ->

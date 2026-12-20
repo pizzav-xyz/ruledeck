@@ -142,7 +142,7 @@ internal fun ProgressPanelContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                tr("言語島 — Translate & voice"),
+                tr("Language Islands — Translate & voice"),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,

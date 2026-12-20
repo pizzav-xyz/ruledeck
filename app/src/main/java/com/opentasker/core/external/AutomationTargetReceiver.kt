@@ -211,7 +211,7 @@ class AutomationTargetReceiver : BroadcastReceiver() {
         // menu. Checked before the protocol handshake, so a stopped app answers "I am stopped"
         // rather than a version complaint the caller cannot act on.
         if (EngineShutdown.refuse(appContext, "external intent (run task)")) {
-            return failure("白い熊 自由作業盤 is stopped — open the app to start it again.")
+            return failure("White Bear Automation is stopped — open the app to start it again.")
         }
         val requestedVersion = intent.getIntExtra(AutomationTargetContract.EXTRA_PROTOCOL_VERSION, 0)
         if (requestedVersion != AutomationTargetContract.PROTOCOL_VERSION) {

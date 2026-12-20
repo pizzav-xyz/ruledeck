@@ -94,7 +94,7 @@ object WidgetLayoutCodec {
         height = "fill",
         background = Background(color = "#000000", corner = 16),
         children = listOf(
-            WidgetNode(type = "text", text = "白い熊 自由作業盤", color = "#FFFF00", size = 18, align = "center"),
+            WidgetNode(type = "text", text = "White Bear Automation", color = "#FFFF00", size = 18, align = "center"),
         ),
     )
 }

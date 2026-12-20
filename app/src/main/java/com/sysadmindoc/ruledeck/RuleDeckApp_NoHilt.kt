@@ -112,15 +112,20 @@ class RuleDeckApp_NoHilt : Application() {
     @Volatile
     private var unlockedInitialized = false
 
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        ThemeStore.refreshColors(this)
+    }
+
     /** A restore replaced the database at this start; set before the database is published. */
     @Volatile
     private var restoredAtStart = false
 
     override fun onCreate() {
         super.onCreate()
-        // The app's own language (UI page → App language), before anything draws or builds a text —
-        // in every process, the player's included.
+        // Both processes need English resources and system colors, even before first unlock.
         com.sysadmindoc.ruledeck.i18n.AppLanguage.install(this)
+        ThemeStore.refreshColors(this)
         // Whether root may stand in for Shizuku on this phone — asked from places that hold no Context.
         com.sysadmindoc.ruledeck.core.shizuku.RootAccess.init(this)
         // 言語島's player runs in a process of its own (`:gengoshima`) so a player fault cannot
@@ -136,10 +141,6 @@ class RuleDeckApp_NoHilt : Application() {
         com.sysadmindoc.ruledeck.core.huawei.PanelTexts.init(this)
         // A hidden dialog can be brought back (its notification, or a second run of its task).
         com.sysadmindoc.ruledeck.core.dialog.DialogReturn.init(this)
-        com.sysadmindoc.ruledeck.i18n.AppLanguage.onChanged = { ctx ->
-            Thread { com.sysadmindoc.ruledeck.core.huawei.PanelTexts.followAppLanguage(ctx) }
-                .apply { name = "follow-language"; isDaemon = true }.start()
-        }
         // A recorder dies with its process, so a "recording" notification still up now is a lie.
         com.opentasker.core.actions.RecordingNotification.clear(this)
         installStrictModeInDebug()
@@ -190,7 +191,7 @@ class RuleDeckApp_NoHilt : Application() {
             AdvancedProtectionReader.start(this)
             AppVisibilityTracker.register(this)
             ShizukuPowerBackend.initialize(this)
-            // Seed the black-yellow appearance defaults before any Compose code reads the theme.
+            // Apply saved appearance overrides once credential storage is available.
             ThemeStore.init(this)
             com.sysadmindoc.ruledeck.core.icons.TaskIconStore.init(this)
             com.sysadmindoc.ruledeck.core.bubbles.FreezeBubbleStore.init(this)

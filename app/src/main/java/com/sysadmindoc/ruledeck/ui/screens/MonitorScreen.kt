@@ -265,7 +265,7 @@ fun MonitorScreen(
                 }
                 if (openRunStart) {
                     Text(
-                        tr("These run automatically on every fresh engine start (after an app update, reboot, or auto-recovery), so your overlays/state come back without running 起動 by hand — add your master 起動完了 ⇨ 起動."),
+                        tr("These tasks run each time the engine starts, including after an update, reboot or automatic recovery. Add your startup task here to restore overlays and other state."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                     )
@@ -325,7 +325,7 @@ fun MonitorScreen(
                 }
                 if (openRunExit) {
                     Text(
-                        tr("These run — in order, up to 30s each — when you pick “Exit app fully” from the top-bar ⋮ menu, before anything is forced down. Add your master teardown (e.g. 起動完了 ⇨ 終了). Whatever is still running afterwards is listed for you, and written to the run log."),
+                        tr("When you choose “Exit app fully” from the top-bar menu, these tasks run in order, for up to 30 seconds each. Add your cleanup task here. Any remaining activity is listed below and written to the run log."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                     )
@@ -447,7 +447,7 @@ fun MonitorScreen(
         item { FoldHeader(tr("On-screen overlays (%1\$s)", overlays.size), openOverlays) { toggle("overlays") } }
         if (openOverlays) {
             if (overlays.isEmpty()) {
-                item { Hint(tr("Nothing is drawn on screen. After an app restart the overlays are gone until re-shown — run 起動完了 ⇨ 起動 (or set it to auto-run below).")) }
+                item { Hint(tr("Nothing is drawn on screen. After the app restarts, run your startup task to restore overlays, or set it to run automatically.")) }
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(themePrefs.monitorRowPadDp.dp)) {

@@ -33,7 +33,6 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,8 +51,6 @@ import com.sysadmindoc.ruledeck.core.huawei.saidOrNull
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
-import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
-import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.BodyText
 import com.sysadmindoc.ruledeck.ui.charts.LocalBandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.NoteText
@@ -97,25 +94,22 @@ class HuaweiBandClockActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val lang = CzechDisplay.shown(HuaweiSettings.language(applicationContext))
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             RuleDeckTheme(prefs = themePrefs) {
-                CompositionLocalProvider(LocalBandLanguage provides lang) {
-                    // The card, drawn rather than assumed: the window behind it is transparent, so
-                    // without a border a black dialog on a dimmed black page has no edge at all.
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = CARD_SHAPE,
-                        // A dialog in all but name, so the dialog's own ground and frame.
-                        color = role(UiRole.DIALOG_GROUND),
-                        border = BorderStroke(1.5.dp, role(UiRole.DIALOG_FRAME)),
-                    ) {
-                        BandClockScreen(
-                            address = HuaweiSettings.address(applicationContext),
-                            context = applicationContext,
-                        )
-                    }
+                // The card, drawn rather than assumed: the window behind it is transparent, so
+                // without a border a black dialog on a dimmed black page has no edge at all.
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = CARD_SHAPE,
+                    // A dialog in all but name, so the dialog's own ground and frame.
+                    color = role(UiRole.DIALOG_GROUND),
+                    border = BorderStroke(1.5.dp, role(UiRole.DIALOG_FRAME)),
+                ) {
+                    BandClockScreen(
+                        address = HuaweiSettings.address(applicationContext),
+                        context = applicationContext,
+                    )
                 }
             }
         }

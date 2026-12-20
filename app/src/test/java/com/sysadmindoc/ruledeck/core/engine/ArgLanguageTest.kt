@@ -12,10 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.nio.file.Files
-import java.nio.file.Path
 import java.util.Locale
-import kotlin.io.path.readText
 
 class ArgLanguageTest {
 
@@ -94,15 +91,6 @@ class ArgLanguageTest {
         assertEquals(emptyList<String>(), colliding)
     }
 
-    /** [ArgLanguage.LANGUAGES] is the build's own list. */
-    @Test
-    fun theLanguagesAreTheOnesTheBuildShips() {
-        val root = listOf(Path.of("."), Path.of("app")).first { Files.isRegularFile(it.resolve("build.gradle.kts")) && Files.isDirectory(it.resolve("src/main")) }
-        val line = root.resolve("build.gradle.kts").readText().lines().single { "localeFilters" in it && "listOf" in it }
-        val shipped = Regex("\"([a-z]+)\"").findAll(line).map { it.groupValues[1] }.toSet()
-        assertEquals(shipped, ArgLanguage.LANGUAGES)
-    }
-
     @Test
     fun theRunnerHandsTheActionTheTextOfTheAppsLanguage() = runBlocking {
         var seen: Map<String, String> = emptyMap()
@@ -131,7 +119,7 @@ class ArgLanguageTest {
             Locale.setDefault(Locale.JAPANESE)
             val variables = VariableStore().apply { set("who", "熊") }
             assertTrue(TaskRunner(ActionContext(ContextWrapper(null), variables)).run(task).success)
-            assertEquals(mapOf("text" to "熊 さん、こんにちは", "delay_ms" to "5"), seen)
+            assertEquals(mapOf("text" to "Hello 熊", "delay_ms" to "5"), seen)
 
             Locale.setDefault(Locale.GERMAN)
             assertTrue(TaskRunner(ActionContext(ContextWrapper(null), variables)).run(task).success)

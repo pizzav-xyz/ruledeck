@@ -41,7 +41,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
@@ -201,9 +200,9 @@ import kotlinx.coroutines.flow.first
 private fun rowStartPadding(level: Int) = (level * 16).dp
 
 /**
- * "白い熊 自由作業盤 UI" — the appearance-customization page, mirroring the sister apps' theme page:
+ * "Appearance" — the appearance-customization page, mirroring the sister apps' theme page:
  * logically sectioned, with individual items indented under their section headers, exposing the
- * colours, borders, and fonts that make up the default black-yellow look (all settable).
+ * colours, borders, and fonts that make up the Material You appearance (all settable).
  */
 
 /**
@@ -423,7 +422,6 @@ fun UiCustomizationScreen(
     var automationEnabled by remember { mutableStateOf(AutomationAuth.enabled(context)) }
     var automationRequireToken by remember { mutableStateOf(AutomationAuth.requireToken(context)) }
     var automationToken by remember { mutableStateOf(AutomationAuth.token(context)) }
-    var showLanguagePicker by remember { mutableStateOf(false) }
     // What a task may do on this phone (CommandSwitches): both off until switched on here.
     var allowRootCommands by remember { mutableStateOf(com.sysadmindoc.ruledeck.core.actions.CommandSwitches.rootAllowed(context)) }
     var allowTermuxCommands by remember { mutableStateOf(com.sysadmindoc.ruledeck.core.actions.CommandSwitches.termuxAllowed(context)) }
@@ -550,24 +548,6 @@ fun UiCustomizationScreen(
             header(id) { SectionHeader(section, open = id in openNow, onToggle = { toggleSection(id) }) }
             // A folded section emits no rows at all: its heading and the line above it are all of it.
             if (id in openNow) when (id) {
-            LANGUAGE_SECTION -> {
-            item {
-                val current = com.sysadmindoc.ruledeck.i18n.AppLanguage.tag(context)
-                PillRow(
-                    level = 1,
-                    label = tr(
-                        "Language: %1\$s",
-                        if (current.isEmpty()) tr("System default") else com.sysadmindoc.ruledeck.i18n.AppLanguage.entry(current).name,
-                    ),
-                    description = tr("The language of this app only. The rest of the phone keeps its own."),
-                    main = true,
-                    opens = true,
-                    icon = Icons.Filled.Language,
-                    iconRole = IconRole.VIEW,
-                    onClick = { showLanguagePicker = true },
-                )
-            }
-            }
             "exim" -> {
             // --- Export / Import (Kōjiki UI-page flow) ---
             item {
@@ -610,7 +590,7 @@ fun UiCustomizationScreen(
                 SwitchRow(
                     level = 1,
                     label = tr("Automation export"),
-                    description = tr("Let sister apps trigger this export, and back this app's data up and restore it. On by default — 白い熊 応用管理 needs it to reach a freshly installed copy on a clean phone."),
+                    description = tr("Let sister apps trigger this export, and back this app's data up and restore it. On by default — White Bear App Manager needs it to reach a freshly installed copy on a clean phone."),
                     checked = automationEnabled,
                     icon = Icons.Filled.ImportExport,
                     iconRole = IconRole.SHARE,
@@ -799,7 +779,7 @@ fun UiCustomizationScreen(
             "colors" -> {
             item {
                 SettingNote(
-                    tr("The foundation colours. Every other colour follows these until it is set apart in its own section.")
+                    tr("Material You follows your system theme and uses wallpaper colors on Android 12 and later. Pick a color to override it.")
                 )
             }
             item { ColorRow(1, tr("Background"), prefs.background, ColorTarget.Background) { colorTarget = it } }
@@ -1100,7 +1080,7 @@ fun UiCustomizationScreen(
             }
             item { FontRow(level = 1, fileName = prefs.bubbleFontFileName, onClick = { showBubbleFontPicker = true }) }
 
-            // Flash bubbles (通知明滅): the left-edge Desktop icons share the freeze bubbles' icon /
+            // Flash bubbles: the left-edge Desktop icons share the freeze bubbles' icon /
             // label styling above; only the gesture behaviors and kill tasks are their own.
             }
             "flashbubbles" -> {
@@ -1237,7 +1217,7 @@ fun UiCustomizationScreen(
 
             }
             "ocr" -> ocrSectionRows(prefs)
-            // --- 「健康」 charts — the numbers the band screens draw with ---------------------
+            // --- Health charts — the numbers the band screens draw with ---------------------
             "charts" -> {
             item { ChartLivePreview(level = 1, prefs = prefs) }
 
@@ -1557,7 +1537,7 @@ fun UiCustomizationScreen(
                 PillRow(
                     level = 1,
                     label = tr("Reset all colours"),
-                    description = tr("Every colour back to black and yellow: the foundation colours, and every item that was set apart in its own section. Fonts, sizes, widths and the chart palette stay."),
+                    description = tr("Use Material You colors again. Keep fonts, sizes, widths and chart series colors."),
                     destructive = true,
                     icon = Icons.Filled.Palette,
                     iconRole = IconRole.DELETE,
@@ -1567,8 +1547,8 @@ fun UiCustomizationScreen(
             item {
                 PillRow(
                     level = 1,
-                    label = tr("Reset to black & yellow"),
-                    description = tr("Restore the default appearance — black background, yellow text and borders."),
+                    label = tr("Reset appearance"),
+                    description = tr("Restore Material You colors, default fonts and sizes."),
                     destructive = true,
                     icon = Icons.Filled.Restore,
                     iconRole = IconRole.DELETE,
@@ -1576,7 +1556,7 @@ fun UiCustomizationScreen(
                     // sections stay, or the section under the finger would fold away with the tap.
                     onClick = {
                         ThemeStore.update {
-                            ThemePrefs.DEFAULT.copy(uiSectionOrder = it.uiSectionOrder, uiSectionsOpen = it.uiSectionsOpen)
+                            ThemeStore.defaults.copy(uiSectionOrder = it.uiSectionOrder, uiSectionsOpen = it.uiSectionsOpen)
                         }
                     },
                 )
@@ -1616,7 +1596,7 @@ fun UiCustomizationScreen(
         snackbarHost = { ThemedSnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(tr("白い熊 自由作業盤 UI")) },
+                title = { Text(tr("Appearance")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Back"))
@@ -1640,7 +1620,6 @@ fun UiCustomizationScreen(
         }
     }
 
-    if (showLanguagePicker) AppLanguageDialog(onDismiss = { showLanguagePicker = false })
     if (showEximPanel) {
         ExportImportPanel(
             onDismiss = { showEximPanel = false },
@@ -1687,7 +1666,7 @@ fun UiCustomizationScreen(
             title = { Text(tr("Reset all colours?")) },
             text = {
                 Text(
-                    tr("The foundation colours and every colour set apart in a section of its own go back to black and yellow. Fonts, sizes, widths and the chart palette are not touched.")
+                    tr("Restore Material You colors? Fonts, sizes, widths and chart series colors will stay the same.")
                 )
             },
             confirmButton = {
@@ -1695,7 +1674,7 @@ fun UiCustomizationScreen(
                     onClick = {
                         // One update: the page's own colour table back to its defaults, and no role set apart.
                         ThemeStore.update { p ->
-                            ColorTarget.entries.fold(p) { acc, target -> target.set(acc, target.default) }
+                            ColorTarget.entries.fold(p) { acc, target -> target.set(acc, target.get(ThemeStore.defaults)) }
                                 .copy(roleOverrides = emptyMap())
                         }
                         confirmResetColours = false
@@ -1729,7 +1708,7 @@ fun UiCustomizationScreen(
             initial = target.get(prefs),
             onDismiss = { chartColorTarget = null },
             onDefault = {
-                ThemeStore.update { target.set(it, target.get(ThemePrefs.DEFAULT)) }
+                ThemeStore.update { target.set(it, target.get(ThemeStore.defaults)) }
                 chartColorTarget = null
             },
             onConfirm = { argb ->
@@ -1745,7 +1724,7 @@ fun UiCustomizationScreen(
             initial = target.get(prefs),
             onDismiss = { colorTarget = null },
             onDefault = {
-                ThemeStore.update { target.set(it, target.default) }
+                ThemeStore.update { target.set(it, target.get(ThemeStore.defaults)) }
                 colorTarget = null
             },
             onConfirm = { argb ->
@@ -1844,8 +1823,8 @@ private fun roleSection(group: RoleSection): PageSection {
         RoleSection.SCENES -> Triple("Scenes", Icons.Filled.Layers, UiRole.SECTION_BASE)
         RoleSection.WIDGETS -> Triple("Widgets", Icons.Filled.Widgets, UiRole.SECTION_REACH)
         RoleSection.PROGRESS -> Triple("Progress", Icons.Filled.HourglassEmpty, UiRole.SECTION_FRAME)
-        RoleSection.CHARTS -> Triple("健康 chrome", Icons.Filled.BarChart, UiRole.SECTION_BASE)
-        RoleSection.ISLANDS -> Triple("言語島", Icons.Filled.Translate, UiRole.SECTION_WORDS)
+        RoleSection.CHARTS -> Triple("Health controls", Icons.Filled.BarChart, UiRole.SECTION_BASE)
+        RoleSection.ISLANDS -> Triple("Language islands", Icons.Filled.Translate, UiRole.SECTION_WORDS)
         RoleSection.FILTERS -> Triple("Filters", Icons.Filled.FilterList, UiRole.SECTION_CONTROLS)
         RoleSection.SCREENS -> Triple("Screens", Icons.Filled.Smartphone, UiRole.SECTION_BASE)
     }
@@ -1861,8 +1840,6 @@ private fun roleSection(group: RoleSection): PageSection {
  * stored and never touched by this.
  */
 internal val PAGE_SECTIONS: List<PageSection> = listOf(
-    // Always first, and so the first chip (白い熊, 2026-11-24).
-    PageSection(LANGUAGE_SECTION, "App language", "App language", Icons.Filled.Language, UiRole.SECTION_WORDS),
     PageSection("exim", "Export / Import", "Export", Icons.Filled.ImportExport, UiRole.SECTION_REACH),
     PageSection("colors", "Colors", "Colors", Icons.Filled.Palette, UiRole.SECTION_BASE),
     PageSection("borders", "Borders", "Borders", Icons.Filled.BorderOuter, UiRole.SECTION_FRAME),
@@ -1890,29 +1867,20 @@ internal val PAGE_SECTIONS: List<PageSection> = listOf(
     PageSection("variables", "Variables", "Variables", Icons.Filled.Code, UiRole.SECTION_WORDS),
     PageSection("monitor", "Monitor", "Monitor", Icons.Filled.Visibility, UiRole.SECTION_FRAME),
     PageSection("panelbars", "Panel bars", "Panels", Icons.Filled.Tune, UiRole.SECTION_CONTROLS),
-    PageSection("flashbubbles", "Flash bubbles (通知明滅)", "通知明滅", Icons.Filled.FlashOn, UiRole.SECTION_REACH),
+    PageSection("flashbubbles", "Flash bubbles", "Flash alerts", Icons.Filled.FlashOn, UiRole.SECTION_REACH),
     PageSection("bubbles", "Freeze bubbles", "Freeze", Icons.Filled.AcUnit, UiRole.SECTION_CONTROLS),
     PageSection("picker", "Shortcut picker", "Picker", Icons.Filled.Apps, UiRole.SECTION_REACH),
-    PageSection("ocr", "「文字認識」 OCR", "OCR", Icons.Filled.CenterFocusStrong, UiRole.SECTION_WORDS),
+    PageSection("ocr", "Text recognition (OCR)", "OCR", Icons.Filled.CenterFocusStrong, UiRole.SECTION_WORDS),
     PageSection("importreview", "Import review", "Import", Icons.Filled.Download, UiRole.SECTION_REACH),
-    PageSection("charts", "「健康」 charts", "健康", Icons.Filled.BarChart, UiRole.SECTION_BASE),
+    PageSection("charts", "Health charts", "Health", Icons.Filled.BarChart, UiRole.SECTION_BASE),
     PageSection("diag", "Diagnostics", "Diag", Icons.Filled.BugReport, UiRole.SECTION_FRAME),
     PageSection("maintenance", "Maintenance", "Reset", Icons.Filled.Build, UiRole.SECTION_WARNING),
 ).also { sections -> check(sections.mapNotNull { it.roles }.toSet() == RoleSection.entries.toSet()) { "a role section has no place on the UI page" } }
 
-internal const val LANGUAGE_SECTION = "language"
-
-/**
- * The sections as [stored] orders them: unknown ids are ignored, missing ones follow in the built-in
- * order. "App language" is the exception: an order stored before that section existed gets it FIRST —
- * nothing dragged it anywhere yet — while an order that names it is left exactly as it was dragged.
- */
 internal fun sectionOrder(stored: String): List<PageSection> {
     val byId = PAGE_SECTIONS.associateBy { it.id }
     val named = stored.split(',').mapNotNull { byId[it.trim()] }.distinct()
-    val language = byId.getValue(LANGUAGE_SECTION)
-    val head = if (language in named) emptyList() else listOf(language)
-    return head + named + PAGE_SECTIONS.filter { it !in named && it !== language }
+    return named + PAGE_SECTIONS.filter { it !in named }
 }
 
 /** The ids of the unfolded sections. Nothing stored means everything folded. */
@@ -2109,7 +2077,7 @@ private fun SectionHeader(section: PageSection, open: Boolean, onToggle: () -> U
                     // for a Latin title Min happens to give that. For a CJK title it does not: every
                     // character is a legal break point, so the MINIMUM intrinsic width is about one glyph —
                     // and with softWrap off the title is then clipped to 「文 rather than wrapped. It hit
-                    // 「健康」 charts too, quietly, until a second Japanese section made it obvious.
+                    // Health charts too, quietly, until a second Japanese section made it obvious.
                     Modifier.width(IntrinsicSize.Max),
                 ) {
                     Text(
@@ -2322,7 +2290,7 @@ private fun ColorRow(
         Column(Modifier.weight(1f)) {
             RowLabel(label)
             RowValue(
-                if (value == target.default) tr("Default - %1\$s", hex6(value)) else hex6(value),
+                if (value == target.get(ThemeStore.defaults)) tr("Default - %1\$s", hex6(value)) else hex6(value),
                 style = MaterialTheme.typography.labelSmall,
             )
         }
@@ -2480,7 +2448,7 @@ private fun FlashTaskRow(level: Int, label: String, value: String, onChange: (St
 private fun SampleRow(level: Int) {
     PreviewBlock(level, caption = tr("Live sample"), spacing = 0.dp) {
         Text(
-            "AaIiMmQq 0123  白い熊 自由作業盤  áÁčČ",
+            "AaIiMmQq 0123  White Bear Automation",
             style = MaterialTheme.typography.bodyLarge,
         )
     }
@@ -2540,7 +2508,7 @@ private fun TaskIconSizeRow(level: Int, prefs: ThemePrefs) {
                         modifier = Modifier.size(prefs.taskIconSizeDp.dp).clip(RoundedCornerShape(6.dp)),
                     )
                 }
-                Text("フラッシュ 林檎", style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                Text("Show a message", style = MaterialTheme.typography.titleLarge, maxLines = 1)
             }
         }
     }
@@ -2993,7 +2961,7 @@ private fun SubHeader(level: Int, title: String) {
 @Composable
 private fun ChartLivePreview(level: Int, prefs: ThemePrefs) {
     PreviewBlock(level, spacing = 10.dp) {
-        Surface(color = Color(ThemePrefs.NEAR_BLACK), shape = RoundedCornerShape(12.dp)) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(12.dp)) {
             ChartStylePreview(prefs, Modifier.padding(10.dp))
         }
     }
@@ -3045,7 +3013,7 @@ private fun ChartColorRow(
         Column(Modifier.weight(1f)) {
             RowLabel(tr(target.label))
             RowValue(
-                if (value == target.get(ThemePrefs.DEFAULT)) tr("Default - %1\$s", hex6(value)) else hex6(value),
+                if (value == target.get(ThemeStore.defaults)) tr("Default - %1\$s", hex6(value)) else hex6(value),
                 style = MaterialTheme.typography.labelSmall,
             )
         }
@@ -3080,27 +3048,27 @@ private enum class ChartColorTarget(
     SleepAwake("Sleep: awake", { it.chartColorSleepAwake }, { p, v -> p.copy(chartColorSleepAwake = v) }),
 }
 
-private enum class ColorTarget(val label: String, val default: Int) {
-    Background("Background", ThemePrefs.DEFAULT.background),
-    Text("Text", ThemePrefs.DEFAULT.text),
-    TextSecondary("Secondary text", ThemePrefs.DEFAULT.textSecondary),
-    Accent("Accent", ThemePrefs.DEFAULT.accent),
-    Surface("Surface", ThemePrefs.DEFAULT.surface),
-    Border("Border", ThemePrefs.DEFAULT.border),
-    FlashBackground("Flash background", ThemePrefs.DEFAULT.flashBackground),
-    FlashText("Flash text", ThemePrefs.DEFAULT.flashText),
-    FlashBorder("Flash border", ThemePrefs.DEFAULT.flashBorder),
-    ImportConflict("Conflict colour", ThemePrefs.DEFAULT.importConflictColor),
-    OvalBarBorder("Oval bar border", ThemePrefs.DEFAULT.ovalBarBorderColor),
-    GroupHeader("Group header colour", ThemePrefs.DEFAULT.groupHeaderColor),
-    GroupHeaderBorder("Group header border", ThemePrefs.DEFAULT.groupHeaderBorderColor),
-    ActionName("Action name colour", ThemePrefs.DEFAULT.actionNameColor),
-    ActionValue("Action value colour", ThemePrefs.DEFAULT.actionValueColor),
-    ActionLabelFrame("Action label frame", ThemePrefs.DEFAULT.actionLabelFrameColor),
-    ActionBorder("Action border", ThemePrefs.DEFAULT.actionBorderColor),
-    Selection("Selection highlight", ThemePrefs.DEFAULT.selectionColor),
-    VarName("Variable name colour", ThemePrefs.DEFAULT.varNameColor),
-    VarValue("Variable value colour", ThemePrefs.DEFAULT.varValueColor);
+private enum class ColorTarget(val label: String) {
+    Background("Background"),
+    Text("Text"),
+    TextSecondary("Secondary text"),
+    Accent("Accent"),
+    Surface("Surface"),
+    Border("Border"),
+    FlashBackground("Flash background"),
+    FlashText("Flash text"),
+    FlashBorder("Flash border"),
+    ImportConflict("Conflict colour"),
+    OvalBarBorder("Oval bar border"),
+    GroupHeader("Group header colour"),
+    GroupHeaderBorder("Group header border"),
+    ActionName("Action name colour"),
+    ActionValue("Action value colour"),
+    ActionLabelFrame("Action label frame"),
+    ActionBorder("Action border"),
+    Selection("Selection highlight"),
+    VarName("Variable name colour"),
+    VarValue("Variable value colour");
 
     fun get(p: ThemePrefs): Int = when (this) {
         Background -> p.background
@@ -3295,7 +3263,7 @@ private fun ExportImportPanel(
                     .padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 20.dp),
             ) {
                 Text(
-                    tr("Export / Import — 白い熊 自由作業盤"),
+                    tr("Export / Import — White Bear Automation"),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = role(UiRole.DIALOG_TITLE),
@@ -3493,145 +3461,6 @@ private fun restartApp(context: Context) {
     Runtime.getRuntime().exit(0)
 }
 
-
-/**
- * The App language picker, in the form settled on 2026-11-27 (black-yellow skill, “The dialog”).
- * From the top: the title with the globe; 日本語 and then English as two full-width outlined pills
- * that never scroll; one framed box that scrolls by itself, with "System default" first and the
- * other listed languages by their own name, as plain rows with hairlines; and Cancel. Each pill and
- * row: the radio ring, the flag (a bundled image, never emoji text), the language in its own
- * language with its country beneath in dim gold, and the tag in a right-aligned monospace column.
- * The current language is the thick pill, wherever it stands. Choosing applies at once and closes.
- */
-@Composable
-internal fun AppLanguageDialog(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val current = remember { com.sysadmindoc.ruledeck.i18n.AppLanguage.tag(context) }
-    val all = remember { com.sysadmindoc.ruledeck.i18n.AppLanguage.entries(context) }
-    // The pinned pair: Japanese, then English — en-US where several English variants are shipped.
-    val japanese = remember(all) { all.firstOrNull { it.tag.substringBefore('-') == "ja" } }
-    val english = remember(all) {
-        all.firstOrNull { it.tag == "en-US" } ?: all.firstOrNull { it.tag.substringBefore('-') == "en" }
-    }
-    val pinned = listOfNotNull(japanese, english)
-    val system = com.sysadmindoc.ruledeck.i18n.AppLanguage.Entry("", tr("System default"), "", "", "")
-    var boxed = listOf(system) + all.filter { it !in pinned }
-    // A language chosen earlier that is no longer listed stays in force, and is shown.
-    if (current.isNotEmpty() && pinned.none { it.tag == current } && boxed.none { it.tag == current }) {
-        boxed = boxed + com.sysadmindoc.ruledeck.i18n.AppLanguage.entry(current)
-    }
-    val divider = role(UiRole.LIST_DIVIDER)
-    val choose: (com.sysadmindoc.ruledeck.i18n.AppLanguage.Entry) -> Unit = { entry ->
-        onDismiss()
-        if (entry.tag != current) com.sysadmindoc.ruledeck.i18n.AppLanguage.set(context, entry.tag)
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Language, contentDescription = null, tint = role(UiRole.DIALOG_TITLE))
-                Text(tr("App language"), modifier = Modifier.padding(start = 10.dp))
-            }
-        },
-        text = {
-            Column {
-                pinned.forEach { entry ->
-                    LanguageRow(entry, chosen = entry.tag == current, pill = true, onClick = { choose(entry) })
-                }
-                Box(
-                    Modifier
-                        .padding(top = 6.dp)
-                        .fillMaxWidth()
-                        .heightIn(max = 260.dp)
-                        .border(1.dp, role(UiRole.DIALOG_FRAME), RoundedCornerShape(16.dp))
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                ) {
-                    LazyColumn {
-                        items(boxed.size) { index ->
-                            val entry = boxed[index]
-                            val chosen = entry.tag == current
-                            val afterChosen = index > 0 && boxed[index - 1].tag == current
-                            if (index > 0 && !chosen && !afterChosen) {
-                                Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(1.dp).background(divider))
-                            }
-                            LanguageRow(entry, chosen = chosen, pill = false, onClick = { choose(entry) })
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) } },
-    )
-}
-
-/** The bundled flag of a country (Google's Noto Color Emoji set); the globe where there is none. */
-private fun languageFlag(country: String): Int = when (country.uppercase()) {
-    "JP" -> com.sysadmindoc.ruledeck.R.drawable.sk_flag_jp
-    "US" -> com.sysadmindoc.ruledeck.R.drawable.sk_flag_us
-    "CN" -> com.sysadmindoc.ruledeck.R.drawable.sk_flag_cn
-    "CZ" -> com.sysadmindoc.ruledeck.R.drawable.sk_flag_cz
-    else -> com.sysadmindoc.ruledeck.R.drawable.sk_flag_globe
-}
-
-/**
- * One language. [pill] rows — the pinned pair — always carry a frame: thick and bold when [chosen],
- * thin otherwise. Rows inside the box are plain, and only the chosen one sits in a thick pill.
- */
-@Composable
-private fun LanguageRow(
-    entry: com.sysadmindoc.ruledeck.i18n.AppLanguage.Entry,
-    chosen: Boolean,
-    pill: Boolean,
-    onClick: () -> Unit,
-) {
-    val shape = RoundedCornerShape(percent = 50)
-    val ring = role(if (chosen) UiRole.RADIO_ON else UiRole.RADIO_OFF)
-    val frame = when {
-        chosen -> Modifier.border(3.dp, role(UiRole.BUTTON_MAIN_FRAME), shape)
-        pill -> Modifier.border(1.25.dp, role(UiRole.BUTTON_FRAME), shape)
-        else -> Modifier
-    }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(vertical = if (chosen || pill) 4.dp else 0.dp)
-            .then(frame)
-            .clip(shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Canvas(Modifier.size(18.dp)) {
-            drawCircle(ring, radius = size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.dp.toPx()))
-            if (chosen) drawCircle(ring, radius = size.minDimension / 4)
-        }
-        Image(
-            painter = androidx.compose.ui.res.painterResource(languageFlag(entry.country)),
-            contentDescription = null,
-            modifier = Modifier.padding(start = 10.dp).size(26.dp),
-        )
-        Column(Modifier.weight(1f).padding(start = 10.dp)) {
-            Text(
-                entry.name,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (chosen) FontWeight.Bold else null,
-                color = role(UiRole.DIALOG_BODY),
-            )
-            if (entry.region.isNotEmpty()) {
-                Text(entry.region, style = MaterialTheme.typography.bodySmall, color = role(UiRole.DIM_GOLD))
-            }
-        }
-        if (entry.shownTag.isNotEmpty()) {
-            Text(
-                entry.shownTag,
-                modifier = Modifier.padding(start = 12.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                fontFamily = FontFamily.Monospace,
-                color = role(UiRole.DIM_GOLD),
-            )
-        }
-    }
-}
 
 /** The filter head's measures, as sliders at the top of the section “Filters”. */
 private fun SectionRows.filterMeasureRows(prefs: ThemePrefs) {

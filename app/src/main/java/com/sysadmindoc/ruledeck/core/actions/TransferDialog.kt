@@ -653,7 +653,7 @@ internal object TransferDialog {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(18), dp(20), dp(16))
             background = GradientDrawable().apply {
-                setColor(Color.BLACK)
+                setColor(prefs.flashBackground)
                 cornerRadius = dp(22).toFloat()
                 setStroke(dp(2), accent)
             }
@@ -1141,7 +1141,11 @@ internal object TransferDialog {
         val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
         val failures = dialog.failed.size
         // Two short lines, not one long one: beside the ring there is little width on the folded screen.
-        val count = if (dialog.rows.isNotEmpty()) tr("%1\$d files", dialog.filesDone) + "\n" else ""
+        val count = when {
+            dialog.rows.isEmpty() -> ""
+            dialog.filesDone == 1 -> "1 file\n"
+            else -> tr("%1\$d files", dialog.filesDone) + "\n"
+        }
         val parts = ArrayList<String>()
         parts += amount(if (dialog.total > 0) dialog.done.coerceAtMost(dialog.total) else dialog.done)
         parts += clock((SystemClock.elapsedRealtime() - dialog.startedAt) / 1000L)

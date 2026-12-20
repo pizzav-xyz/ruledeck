@@ -78,7 +78,7 @@ class GengoshimaBoardActivity : ComponentActivity() {
                 runCatching {
                     executeAndLogTask(
                         appContext = applicationContext, db = db, task = decoded.value,
-                        source = "言語島 board", logTag = "GengoshimaBoard",
+                        source = "Language Islands board", logTag = "GengoshimaBoard",
                     )
                 }
             }

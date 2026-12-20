@@ -175,7 +175,7 @@ object SettingsBackup {
         WIDGETS("widgets", "Widgets (templates · bindings)"),
         BUBBLES("bubbles", "Bubbles (freeze · flash)"),
         APP_SETTINGS("app_settings", "App settings (sort · projects · logs · picker)"),
-        SHARE_TILES("share_tiles", "Share tiles (共有アプリ工房)"),
+        SHARE_TILES("share_tiles", "Share tiles (Share App Workshop)"),
         TASK_ICONS("task_icons", "Task icons"),
 
         /**
@@ -188,7 +188,7 @@ object SettingsBackup {
          * it beat HRV-guided training in a three-arm RCT — and it lived in a preferences file no
          * exporter had ever been told about.
          */
-        HEALTH("health", "健康 — ratings · notes · 機能訓練 · marked sessions"),
+        HEALTH("health", "Health — ratings · notes · rehabilitation · marked sessions"),
 
         /**
          * 健康's MEASURED record: every row both bands ever recorded.
@@ -197,7 +197,7 @@ object SettingsBackup {
          * "large, derived AND re-creatable" and this fails the third test: a band holds days in its
          * ring buffer, not months, so anything older than that is gone the moment the table is.
          */
-        HEALTH_DATA("health_data", "健康 measurements — every sample, sleep, sync and workout row"),
+        HEALTH_DATA("health_data", "Health measurements — every sample, sleep, sync and workout row"),
 
         /**
          * The base maps 地図 drew, one per AREA rather than per walk.
@@ -208,7 +208,7 @@ object SettingsBackup {
          * moment it is asked, which on this phone is not a safe assumption — so it ships SELECTED
          * and 白い熊 gets to untick it, rather than being quietly left out of their own backup.
          */
-        MAPS("maps", "健康 base maps — the cutouts 地図 drew, one per area"),
+        MAPS("maps", "Health base maps — one image per area from White Bear Maps"),
 
         /**
          * 言語島: the islands, every English sentence 白い熊 wrote, its Japanese, the reading
@@ -219,7 +219,7 @@ object SettingsBackup {
          * phone should be able to listen at once; it is small (about 30 KB a sentence) and already
          * compressed, so it rides as files, the way the base maps do.
          */
-        GENGOSHIMA("gengoshima", "言語島 — islands · sentences · translations · history · audio");
+        GENGOSHIMA("gengoshima", "Language Islands — islands · sentences · translations · history · audio");
 
         companion object {
             fun byId(id: String): Cat? = entries.firstOrNull { it.id == id }
@@ -471,8 +471,8 @@ object SettingsBackup {
                     Cat.WORKSPACE -> {
                         val bundle = RuleDeckBundleRepository(db).exportBundle(
                             appVersion = appVersion,
-                            name = "白い熊 自由作業盤 Workspace Export",
-                            description = "Profiles, tasks, variables, and scenes exported from 白い熊 自由作業盤.",
+                            name = "White Bear Automation Workspace Export",
+                            description = "Profiles, tasks, variables, and scenes exported from White Bear Automation.",
                         )
                         writeEntry(zip, WORKSPACE_ENTRY, RuleDeckBundleCodec.encode(bundle).toByteArray())
                     }

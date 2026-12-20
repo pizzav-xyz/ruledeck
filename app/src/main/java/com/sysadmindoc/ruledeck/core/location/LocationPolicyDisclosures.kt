@@ -19,7 +19,7 @@ object LocationPolicyDisclosures {
             tr("Android 10 can route users from the permission flow to the app's location settings.")
         }
         return tr(
-            "Needed only when geofence automations must keep evaluating after 白い熊 自由作業盤 is no longer visible. %1\$s Users can decline and keep using foreground-only automations. Public reliability still needs device verification.",
+            "Needed only when geofence automations must keep evaluating after White Bear Automation is no longer visible. %1\$s Users can decline and keep using foreground-only automations. Public reliability still needs device verification.",
             settingsPath,
         )
     }
@@ -50,9 +50,9 @@ object LocationPolicyDisclosures {
                 ) +
                     android14ForegroundServiceNote(apiLevel)
             foreground && precise ->
-                tr("Live FOSS location source can emit while 白い熊 自由作業盤 is running; background location from app settings is still needed for long-running geofence reliability.")
+                tr("Live FOSS location source can emit while White Bear Automation is running; background location from app settings is still needed for long-running geofence reliability.")
             foreground ->
-                tr("Live FOSS location source can emit approximate fixes while 白い熊 自由作業盤 is running; background location from app settings and precise access are still missing.")
+                tr("Live FOSS location source can emit approximate fixes while White Bear Automation is running; background location from app settings and precise access are still missing.")
             else ->
                 tr("Foreground location permission is missing; live location contexts remain blocked until setup is complete.")
         }

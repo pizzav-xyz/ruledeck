@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.expressiveLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -13,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.android.tools.screenshot.PreviewTest
 import com.opentasker.widget.TaskPickerSample
 import com.sysadmindoc.ruledeck.ui.theme.RuleDeckTheme
+import com.sysadmindoc.ruledeck.ui.theme.ThemePrefs
 
 /**
  * The launcher's "Pick a task" dialog in its form of 2026-11-27: title with icon and explanation,
@@ -22,8 +24,16 @@ import com.sysadmindoc.ruledeck.ui.theme.RuleDeckTheme
 @PreviewTest
 @Preview(widthDp = 336, heightDp = 700)
 @Composable
-fun TaskPickerPreview() {
-    RuleDeckTheme {
+fun TaskPickerPreview() = Picker(ThemePrefs.DEFAULT)
+
+@PreviewTest
+@Preview(widthDp = 336, heightDp = 700)
+@Composable
+fun TaskPickerLightPreview() = Picker(ThemePrefs(expressiveLightColorScheme()))
+
+@Composable
+private fun Picker(prefs: ThemePrefs) {
+    RuleDeckTheme(prefs) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Surface(
                 Modifier.fillMaxSize().padding(8.dp).border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(24.dp)),

@@ -11,11 +11,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * What the app writes for the two satellite panels: one language on a panel, decided by the test
- * that picks the page (`html_ja` when the app is in Japanese, `html_cs` when it is in Czech), and
- * English, word for word, in every variable that something matches or writes to a report.
- */
 class SatellitePanelSayTest {
 
     private val before: Locale = Locale.getDefault()
@@ -26,46 +21,28 @@ class SatellitePanelSayTest {
     private fun app(tag: String) = Locale.setDefault(Locale.forLanguageTag(tag))
 
     @Test
-    fun `the panel follows the app in Japanese and Czech, and is English in every other language`() {
-        assertEquals(BandLanguage.JA, PanelSay.language("ja"))
-        assertEquals(BandLanguage.EN, PanelSay.language("en"))
-        // The pages have a Czech column since 2026-12-11: a Czech app shows it, with Czech values.
-        assertEquals(BandLanguage.CS, PanelSay.language("cs"))
-        assertEquals(BandLanguage.EN, PanelSay.language("de"))
-        app("ja-JP")
-        assertEquals(BandLanguage.JA, PanelSay.language())
-        app("cs-CZ")
-        assertEquals(BandLanguage.CS, PanelSay.language())
-        app("de-DE")
-        assertEquals(BandLanguage.EN, PanelSay.language())
-    }
-
-    @Test
-    fun `a phase from the app's tables follows the panel's language`() {
-        app("en-US")
-        assertEquals("Waiting for the watch", PanelSay.tr("Waiting for the watch"))
-        assertEquals("Fitting GPS", PanelSay.tr("Fitting %1\$s", "GPS"))
-        app("ja-JP")
-        assertEquals("時計を待っています", PanelSay.tr("Waiting for the watch"))
-        assertEquals("GPSを当てはめ中", PanelSay.tr("Fitting %1\$s", "GPS"))
-        app("cs-CZ")
-        assertEquals("Čeká se na hodinky", PanelSay.tr("Waiting for the watch"))
-        assertEquals("Prokládání GPS", PanelSay.tr("Fitting %1\$s", "GPS"))
+    fun `panel phases stay English regardless of the phone language`() {
+        for (tag in listOf("en-US", "ja-JP", "cs-CZ", "de-DE")) {
+            app(tag)
+            assertEquals(BandLanguage.EN, PanelSay.language())
+            assertEquals("Waiting for the watch", PanelSay.tr("Waiting for the watch"))
+            assertEquals("Fitting GPS", PanelSay.tr("Fitting %1\$s", "GPS"))
+        }
     }
 
     @Test
     fun `a matched variable keeps its English and its twin follows the panel`() {
         val alert = PanelSay.alertRanOut.of(16L)
-        for ((tag, shown) in listOf("en-US" to alert.en, "ja-JP" to alert.ja, "cs-CZ" to alert.cs, "de-DE" to alert.en)) {
+        for (tag in listOf("en-US", "ja-JP", "cs-CZ", "de-DE")) {
             app(tag)
             val variables = VariableStore()
             PanelSay.set(variables, "HUAWEI_PgnssAlert", alert)
             assertEquals(
                 "THE WATCH'S FORECAST RAN OUT 16 h AGO — it has been fixing the slow way since. " +
-                    "Press 更新 on the watch while this is open.",
+                    "Press Update on the watch while this is open.",
                 variables.get("HUAWEI_PgnssAlert"),
             )
-            assertEquals(tag, shown, variables.get("HUAWEI_PgnssAlertShown"))
+            assertEquals(tag, alert.en, variables.get("HUAWEI_PgnssAlertShown"))
             // Cleared together.
             PanelSay.set(variables, "HUAWEI_PgnssAlert", NO_LOC)
             assertEquals("", variables.get("HUAWEI_PgnssAlert"))
@@ -96,7 +73,7 @@ class SatellitePanelSayTest {
         assertFalse("the Japanese is not what the serve matches", failed.ja.startsWith(HuaweiGnssAction.NOT_REBUILT))
         assertEquals(
             "THE SET ON THE PHONE HAS ONLY 5 h LEFT, and this run wanted at least 48. Nothing was " +
-                "handed over. Rebuild with 衛星 生成.",
+                "handed over. Rebuild with “Build satellite forecast”.",
             PanelSay.alertTooOld.of(5L, 48L).en,
         )
         assertTrue(PanelSay.alertNotGiven.of("HW_PGNSS_GPS").en.startsWith("THE WATCH WAS NOT GIVEN THE FORECAST — "))

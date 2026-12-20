@@ -220,7 +220,7 @@ internal fun SentenceCard(
         val marks = listOfNotNull(
             (tr(state.label) to state.colour).takeIf { state != CardState.READY },
             (tr("Working…") to MaterialTheme.colorScheme.primary).takeIf { working },
-            (tr("Waiting for 暗記") to dim).takeIf { ankiWaiting && state == CardState.READY },
+            (tr("Waiting for Anki") to dim).takeIf { ankiWaiting && state == CardState.READY },
             (tr("Hand-written Japanese") to dim).takeIf { s.jaEdited },
             (tr("Split by hand") to dim).takeIf { s.wordsEdited },
         )
@@ -245,7 +245,7 @@ internal fun SentenceCard(
             val finish = when {
                 state == CardState.TO_VOICE -> tr("Voice it")
                 state != CardState.READY -> tr("Finish")
-                ankiWaiting -> tr("Send to 暗記")
+                ankiWaiting -> tr("Send to Anki")
                 else -> null
             }
             if (finish != null) ActionPill(finish, Icons.Filled.DoneAll, onClick = onFinish, enabled = !working)
@@ -266,7 +266,7 @@ internal fun SentenceCard(
                         (tr("Translate again") to SentenceAction.TRANSLATE_AGAIN).takeIf { s.en.isNotBlank() },
                         (tr("Re-split") to SentenceAction.RESPLIT).takeIf { s.ja.isNotBlank() },
                         (tr("Re-voice both") to SentenceAction.REVOICE).takeIf { s.ja.isNotBlank() },
-                        (tr("Update in 暗記") to SentenceAction.ANKI).takeIf { state == CardState.READY },
+                        (tr("Update in Anki") to SentenceAction.ANKI).takeIf { state == CardState.READY },
                     )
                     items.forEach { (label, a) ->
                         // Each row says what it does by its icon's colour: the three that rewrite
@@ -408,7 +408,7 @@ internal fun WordDialog(tokens: List<Translator.Token>, k: Int, onDismiss: () ->
                     if (cut == null) WordEdit.setReading(tokens, k, reading)
                     else WordEdit.split(tokens, k, cut, readingA, readingB),
                 )
-            }) { Text(if (cutAt == null) "保存" else trc("islands", "Cut")) }
+            }) { Text(if (cutAt == null) tr("Save") else trc("islands", "Cut")) }
         },
         dismissButton = {
             Row {

@@ -289,7 +289,7 @@ class WorkspaceTransferReceiver : BroadcastReceiver() {
                         }
                         require(!parsed.empty) { "nothing to import in ${file.name}" }
                         val plan = com.sysadmindoc.ruledeck.core.gengoshima.VocabImporter.plan(parsed)
-                        require(plan.ready) { "a block has no 島: line" }
+                        require(plan.ready) { "a block has no island: line" }
                         val receipt = com.sysadmindoc.ruledeck.core.gengoshima.VocabImporter.file(app, parsed)
                         val generate = intent.getStringExtra(EXTRA_GENERATE)?.trim()?.lowercase() in setOf("true", "1")
                         val started = generate && com.sysadmindoc.ruledeck.core.gengoshima.GenerationRunner.start(
@@ -297,8 +297,8 @@ class WorkspaceTransferReceiver : BroadcastReceiver() {
                         )
                         pending.setResultCode(Activity.RESULT_OK)
                         pending.setResultData(
-                            "imported ${receipt.summary} (already there: 語 ${plan.knownTerms} · 文 ${plan.knownSentences})" +
-                                if (generate) if (started) " · 言語島 run started" else " · 言語島 run NOT started (already running?)" else "",
+                            "imported ${receipt.summary} (already present: ${plan.knownTerms} terms · ${plan.knownSentences} sentences)" +
+                                if (generate) if (started) " · Language Islands run started" else " · Language Islands run NOT started (already running?)" else "",
                         )
                     }
                     ACTION_GENGOSHIMA_TOKENS -> {
@@ -365,7 +365,7 @@ class WorkspaceTransferReceiver : BroadcastReceiver() {
                         pending.setResultData(
                             "changed $changed of ${manifest.sentences.size} sentences" +
                                 (if (manifest.delete.isEmpty()) "" else " · deleted $deleted of ${manifest.delete.size}") +
-                                (if (manifest.generate) if (started) " · 言語島 run started" else " · 言語島 run NOT started (already running?)" else "") +
+                                (if (manifest.generate) if (started) " · Language Islands run started" else " · Language Islands run NOT started (already running?)" else "") +
                                 (if (warnings.isEmpty()) "" else " · ${warnings.size} warning(s)"),
                         )
                         if (warnings.isNotEmpty()) {
@@ -377,7 +377,7 @@ class WorkspaceTransferReceiver : BroadcastReceiver() {
                         // pure workspace data and start nothing, so the dev loop keeps working on a
                         // stopped app. Running a task would restart automation, which "stopped" forbids.
                         require(!EngineShutdown.refuse(app, "adb bridge (run task)")) {
-                            "白い熊 自由作業盤 is stopped — open the app to start it again"
+                            "White Bear Automation is stopped — open the app to start it again"
                         }
                         val taskName = intent.getStringExtra(EXTRA_TASK)?.trim().orEmpty()
                         require(taskName.isNotEmpty()) { "missing $EXTRA_TASK" }

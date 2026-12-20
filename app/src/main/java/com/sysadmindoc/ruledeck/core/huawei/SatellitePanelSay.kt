@@ -1,60 +1,21 @@
 package com.sysadmindoc.ruledeck.core.huawei
 
-import com.sysadmindoc.ruledeck.core.engine.ArgLanguage
 import com.sysadmindoc.ruledeck.core.engine.VariableStore
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 import java.util.Locale
 
 /**
- * What the app writes into the variables the two satellite panels show — the pages of
- * 「衛星予測 画面」 and 「衛星送信 画面」 (健康).
- *
- * ## One language on a panel, and which one
- *
- * A panel's page is a scene element with `html`, `html_ja` and `html_cs`, and the app picks the
- * variant of the APP's language ([ArgLanguage.appLanguage], through `SceneLanguage`). So the values
- * written for it are decided by that same test, [language], and by nothing else:
- *
- * - app in Japanese → Japanese;
- * - app in Czech → Czech (since 2026-12-11, when the pages got their Czech column);
- * - app in English, or in anything else → English.
- *
- * This is NOT the language of the 「健康」 windows (`CzechDisplay.shown(HuaweiSettings.language(…))`,
- * which follows `%Huawei_Language` and turns Czech with the app): an English app with the health
- * windows set to Japanese shows the English page, and gets English values.
- *
- * ## Shown, or matched
- *
- * A variable that anything compares, parses or writes to a file keeps its English value, word for
- * word — `%HUAWEI_PgnssAlert` (the serve and the page match it), `%HUAWEI_PgnssFailed`,
- * `%HUAWEI_PgnssResult` and `%HUAWEI_GnssSummary` (「衛星 診断」 writes them to its report). Each of
- * those has a DISPLAY TWIN, the same name with [SHOWN] appended, written in the panel's language at
- * the same moment and cleared at the same moment — [set]. The page shows the twin and falls back to
- * the original when the twin is empty, so an old page with a new app and a new page with an old app
- * both work.
- *
- * A variable that is only shown — the phase, the detail, the clocks, the almanac line — is written
- * in the panel's language directly.
- *
- * The Czech of every [Loc] is required by the type and by the tests.
+ * Satellite panel values are English, including the display twins of the variables matched by
+ * tasks and reports. Keep both names for compatibility with existing and exported projects.
  */
 object PanelSay {
 
     /** Appended to a variable's name for its display twin: `PgnssAlert` → `PgnssAlertShown`. */
     const val SHOWN = "Shown"
 
-    /** The language the satellite panels show: the app's, where a page exists in it, else English. */
-    fun language(appLanguage: String = ArgLanguage.appLanguage()): BandLanguage = when (appLanguage) {
-        "ja" -> BandLanguage.JA
-        "cs" -> BandLanguage.CS
-        else -> BandLanguage.EN
-    }
-
-    /**
-     * [loc] as a panel shows it now. Remembered with its other languages ([PanelTexts]), so that a
-     * later change of the app's language rewrites it in place.
-     */
+    /** Existing installations may still have Japanese or Czech values stored by [PanelTexts]. */
+    fun language(): BandLanguage = BandLanguage.DEFAULT
     fun shown(loc: Loc): String {
         PanelTexts.remember(loc)
         return loc[language()]
@@ -70,20 +31,8 @@ object PanelSay {
         variables.set(name + SHOWN, shown(loc))
     }
 
-    /**
-     * `tr()` for a phase a panel shows: its translation from the app's tables when the panel is
-     * not English, and the English literal otherwise — also in an app whose language has no page,
-     * where plain `tr()` could put a translated phase on the English page.
-     */
-    fun tr(text: String, vararg args: Any?): String = shown(trLoc(text, *args))
-
-    /** [text] from the app's tables in all three languages, formatted with [args]. */
-    fun trLoc(text: String, vararg args: Any?): Loc {
-        val en = if (args.isEmpty()) text else runCatching { String.format(Locale.ROOT, text, *args) }.getOrDefault(text)
-        fun inLanguage(language: String) =
-            com.sysadmindoc.ruledeck.i18n.Translations.translate(null, text, args, inLanguage = language)
-        return Loc(en, inLanguage("ja"), inLanguage("cs"))
-    }
+    fun tr(text: String, vararg args: Any?): String =
+        if (args.isEmpty()) text else runCatching { String.format(Locale.ROOT, text, *args) }.getOrDefault(text)
 
     // --- clocks: elapsed, time left, how long the build has been quiet --------------------------
 
@@ -221,7 +170,7 @@ object PanelSay {
     val alertAlmanacStale = Loc(
         "THE ALMANAC IS STALE — %1\$s: a publication that was due is missing. It says which " +
             "satellites to look for and roughly where, so the fix will be slow. Galileo almanacs come " +
-            "out on Tuesdays and Fridays; the next is expected on %3\$s. Press 概略暦を探し続ける on the " +
+            "out on Tuesdays and Fridays; the next is expected on %3\$s. Press “Keep searching” on the " +
             "panel and the publisher is checked every %2\$d min in the background, telling you the " +
             "moment a current one appears so you can rebuild.",
         "概略暦が古くなっています — %1\$s。出るはずの版が出ていません。どの衛星をどのあたりで探すかを" +
@@ -254,7 +203,7 @@ object PanelSay {
     val alertNotGiven = Loc(
         "THE WATCH WAS NOT GIVEN THE FORECAST — every file in the set is out of date (%s). Nothing " +
             "was handed over: a dead set stops the watch asking for the broadcast ephemeris it can " +
-            "still use, which is worse than giving it nothing. Run 衛星更新 again to build a current one.",
+            "still use, which is worse than giving it nothing. Run the satellite update again to build a current one.",
         "時計に予測暦を渡していません — 一式のどのファイルも期限が切れています（%s）。何も渡しません" +
             "でした。切れた一式を渡すと、時計はまだ使える放送暦を求めなくなり、何も渡さないより悪く" +
             "なるためです。「衛星更新」をもう一度実行して、新しい一式を作ってください。",
@@ -267,7 +216,7 @@ object PanelSay {
     val alertTooOld get() = alertTooOldRaw.named(HealthTaskNames.BUILD)
     private val alertTooOldRaw = Loc(
         "THE SET ON THE PHONE HAS ONLY %1\$d h LEFT, and this run wanted at least %2\$d. Nothing " +
-            "was handed over. Rebuild with 衛星 生成.",
+            "was handed over. Rebuild with “${HealthTaskNames.BUILD_LABEL}”.",
         "電話にある一式は残り %1\$d 時間しかありません（この実行には %2\$d 時間以上が必要）。" +
             "何も渡していません。「衛星 生成」で作り直してください。",
         "SADĚ V TELEFONU ZBÝVÁ JEN %1\$d h a tento běh vyžadoval alespoň %2\$d. Nic nebylo předáno. " +
@@ -277,7 +226,7 @@ object PanelSay {
     /** The hours since the watch's forecast ran out. */
     val alertRanOut = Loc(
         "THE WATCH'S FORECAST RAN OUT %d h AGO — it has been fixing the slow way since. " +
-            "Press 更新 on the watch while this is open.",
+            "Press Update on the watch while this is open.",
         "時計の予測暦は %d 時間前に切れました — それ以来、測位に時間がかかっています。" +
             "この画面を開いたまま、時計で「更新」を押してください。",
         "PŘEDPOVĚĎ V HODINKÁCH VYPRŠELA PŘED %d h — od té doby určují polohu pomalu. " +
@@ -286,7 +235,7 @@ object PanelSay {
 
     /** The hours the watch's forecast has left. */
     val alertRunningOut = Loc(
-        "The watch's forecast has %d h left. Press 更新 on the watch while this is open.",
+        "The watch's forecast has %d h left. Press Update on the watch while this is open.",
         "時計の予測暦は残り %d 時間。この画面を開いたまま、時計で「更新」を押してください。",
         "Předpovědi v hodinkách zbývá %d h. Dokud je toto okno otevřené, stiskněte na hodinkách „更新“.",
     )

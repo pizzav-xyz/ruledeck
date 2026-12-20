@@ -183,7 +183,7 @@ private fun InboxScreen(onClose: () -> Unit, onGenerate: () -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 val czech = list.count { GengoshimaLanguage.normalize(it.language) == GengoshimaLanguage.CS }
-                Text(tr("言語島 — Unfiled (%1\$s)", "${list.size}" + if (czech > 0) " · CS $czech" else ""), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(tr("Language Islands — Unfiled (%1\$s)", "${list.size}" + if (czech > 0) " · CS $czech" else ""), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(
                     when {
                         proposing -> tr("Claude is choosing islands…")

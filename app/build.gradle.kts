@@ -382,7 +382,6 @@ android {
 
     buildTypes {
         getByName("debug") {
-            isPseudoLocalesEnabled = true
             // Side by side with the installed release build, never on top of it.
             //
             // The release APK is signed with the fork's own key, so a debug APK sharing its
@@ -450,11 +449,8 @@ android {
     }
 
     androidResources {
-        generateLocaleConfig = true
-        // The fork ships English, Japanese and Czech (白い熊, 2026-11-24: "Remove Chinese."; Czech
-        // added 2026-12-10). Upstream's Chinese files stay in the tree for the rebase; they are left
-        // out of the APK here, and the App language picker reads what the build declares.
-        localeFilters += listOf("en", "ja", "cs")
+        // Include only English resources, including those supplied by dependencies.
+        localeFilters += "en"
     }
 
     packaging {
@@ -2391,9 +2387,7 @@ val downloadOcrModels = tasks.register("downloadOcrModels") {
 
 tasks.named("preBuild") { dependsOn(downloadOcrModels) }
 
-// The fork's own text is translated by its English literal (i18n/Tr.kt), following the language of
-// the machine. The JVM tests assert the English, and the build machine runs in Japanese, so the
-// tests run as an English device.
+// Match the app's formatting locale on every build host.
 tasks.withType<Test>().configureEach {
     systemProperty("user.language", "en")
     systemProperty("user.country", "US")

@@ -48,7 +48,7 @@ class HuaweiGnssAction : Action {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
         val address = HuaweiSettings.addressFor(ctx.app, args)
-            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch())
 
         val dir = args["dir"]?.trim()?.ifEmpty { null }
             ?: return fail(ctx, prefix, store, "no dir given")
@@ -141,7 +141,7 @@ class HuaweiGnssAction : Action {
             // and nothing parses it (the 衛星予測 panel counts from GnssBandUntil by itself).
             ctx.variables.set(
                 "${prefix}GnssBandLeft",
-                GnssForecastReminder.leftLabel(untilMs)[GnssForecastReminder.language(ctx.app)],
+                GnssForecastReminder.leftLabel(untilMs).en,
             )
             // What the BAND will be saying is a question about when it took the set, which this
             // early read does not know — only the transfer below does. Left to that.
@@ -226,10 +226,6 @@ class HuaweiGnssAction : Action {
         // 「衛星 再送」 exists precisely to hand over the set already on the phone, and it clears the
         // failure variables at its own start, so it never trips this.
         val standingAlert = ctx.variables.get("${prefix}PgnssAlert").orEmpty()
-        // Its display twin, carried with it. An alert written before the twin existed has none, and
-        // is then shown as it was written.
-        val standingShown = ctx.variables.get("${prefix}PgnssAlert${PanelSay.SHOWN}").orEmpty()
-            .ifEmpty { standingAlert }
         val buildFailureStanding = standingAlert.startsWith(NOT_REBUILT)
         val serveStale = args["serve_stale"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on")
         if (buildFailureStanding && !serveStale && predictedHeld > 0) {
@@ -238,8 +234,8 @@ class HuaweiGnssAction : Action {
                 ctx, prefix, store,
                 "NOT HANDED OVER — the build did not produce a set ($standingAlert) and the watch " +
                     "must not be given the old one as though it were new. Fix the build and run " +
-                    "${HealthTaskNames.shownShort(HealthTaskNames.BUILD)} again, or use " +
-                    "${HealthTaskNames.shownShort(HealthTaskNames.RESEND)} to hand over the old set deliberately.",
+                    "${HealthTaskNames.shown(HealthTaskNames.BUILD)} again, or use " +
+                    "${HealthTaskNames.shown(HealthTaskNames.RESEND)} to hand over the old set deliberately.",
             )
         }
 
@@ -258,8 +254,7 @@ class HuaweiGnssAction : Action {
                 )
                 GnssForecastReminder.refusedStaleSet(
                     ctx.app,
-                    "手元の一式は残り $leftHours 時間しかありません（$minHours 時間必要）。/ " +
-                        "the set on the phone has $leftHours h left, $minHours were required",
+                    "the set on the phone has $leftHours h left, $minHours were required",
                 )
                 return fail(
                     ctx, prefix, store,
@@ -281,7 +276,7 @@ class HuaweiGnssAction : Action {
             when {
                 // Never overwritten with silence: see the block above. Kept even when this run is
                 // allowed to proceed, because the set it is serving is still the one nobody rebuilt.
-                buildFailureStanding -> standingAlert.let { Loc(it, standingShown, standingShown) }
+                buildFailureStanding -> plain(standingAlert)
                 bandLeftHours == null -> NO_LOC
                 bandLeftHours < 0 -> PanelSay.alertRanOut.of(-bandLeftHours)
                 bandLeftHours < BAND_WARN_HOURS -> PanelSay.alertRunningOut.of(bandLeftHours)
@@ -497,7 +492,7 @@ class HuaweiGnssAction : Action {
                     )
                     ctx.variables.set(
                         "${prefix}GnssBandLeft",
-                        GnssForecastReminder.leftLabel(unixOf(windowEnd))[GnssForecastReminder.language(ctx.app)],
+                        GnssForecastReminder.leftLabel(unixOf(windowEnd)).en,
                     )
                     // THE BAND COUNTS FROM RECEIPT, and this is the moment of it. Recorded so the
                     // panel can print what its screen will be claiming beside what the data has —
@@ -509,7 +504,7 @@ class HuaweiGnssAction : Action {
                         "${prefix}GnssBandClaims",
                         GnssForecastReminder.leftLabel(
                             receivedAt + GnssForecastReminder.BAND_WINDOW_HOURS * 3_600_000L,
-                        )[GnssForecastReminder.language(ctx.app)],
+                        ).en,
                     )
                     // AND THE BANNER COMES DOWN. It was raised before the wait, from what the band
                     // was holding THEN — "THE BAND'S FORECAST RAN OUT n h AGO" — and nothing

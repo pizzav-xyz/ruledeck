@@ -49,7 +49,7 @@ class HuaweiAlmanacWatchAction : Action {
         ctx.logger(
             "Searching for an almanac newer than $have — the publisher is checked every " +
                 "${AlmanacWatch.EVERY_MINUTES} min in the background, until the end of the " +
-                "publication after the next one expected (Galileo: Tuesdays and Fridays); then $task",
+                "publication after the next one expected (Galileo: Tuesdays and Fridays); then ${com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.shown(task)}",
         )
         return ActionResult.Success
     }

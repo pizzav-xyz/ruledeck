@@ -141,7 +141,7 @@ object OcrModels {
 
     private fun session(context: Context, slot: ModelSlot): OrtSession = sessions.getOrPut(slot.id) {
         val path = pathFor(context, slot)
-            ?: throw MissingModel(slot, "${slot.label}のモデル未設定")
+            ?: throw MissingModel(slot, "No model is set for ${slot.label}")
         val options = OrtSession.SessionOptions().apply {
             setIntraOpNumThreads(THREADS)
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)

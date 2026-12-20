@@ -135,7 +135,7 @@ internal fun VocabCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                (if (onJishoToggle == null) "辞書" else if (open) "辞書 ▾" else "辞書 ▸") +
+                tr("Dictionary") + (if (onJishoToggle == null) "" else if (open) " ▾" else " ▸") +
                     when {
                         v.jishoAt == 0L -> "　" + tr("not asked yet")
                         jisho == null -> "　" + tr("no entry found")
@@ -364,7 +364,7 @@ private fun JishoSection(j: JishoEntry, term: String) {
             }
         }
         if (j.examples.isNotEmpty()) {
-            Text(tr("辞書's examples"), fontSize = 12.sp, color = soft)
+            Text(tr("Dictionary examples"), fontSize = 12.sp, color = soft)
             j.examples.forEach { ex ->
                 Column {
                     RubyLine(ex.ja, emptyList(), term, fontSize = 17.sp)

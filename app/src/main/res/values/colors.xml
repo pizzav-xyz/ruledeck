@@ -4,7 +4,5 @@
     what the platform draws before any code runs.
 -->
 <resources>
-    <!-- Splash and pre-composition window fill: black in light mode too, or a light-mode phone
-         starts the app on a pale screen. -->
-    <color name="window_background">#000000</color>
+    <color name="window_background">#FFFBFE</color>
 </resources>

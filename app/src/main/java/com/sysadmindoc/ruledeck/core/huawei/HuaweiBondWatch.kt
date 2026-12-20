@@ -73,7 +73,7 @@ object HuaweiBondWatch {
     private const val KEY_LOST = "lost_ms"
     private const val NOTIFICATION_ID = 7312
     private const val CHANNEL_ID = "opentasker.urgent"
-    private const val CHANNEL_NAME = "白い熊 自由作業盤 urgent"
+    private const val CHANNEL_NAME = "White Bear Automation urgent"
     private const val REQUEST_TASK = 13131
 
     enum class State { BONDED, LOST, UNWATCHED }
@@ -225,9 +225,7 @@ object HuaweiBondWatch {
         )
         val seen = if (change.seenMs > 0) hhmm(change.seenMs) else "—"
         val at = hhmm(change.noticedMs)
-        // ONE language, the one the 「健康」 windows show now (as GnssForecastReminder.language()),
-        // and the pairing task under the name it has on this phone.
-        val lang = com.sysadmindoc.ruledeck.ui.charts.CzechDisplay.shown(HuaweiSettings.language(context))
+        val lang = BandLanguage.DEFAULT
         val task = HealthTaskNames.shown(RECONNECT_TASK)
         val text = lostText(lang, at, seen, task, file?.name)
         val tap = PendingIntent.getBroadcast(
@@ -256,7 +254,7 @@ object HuaweiBondWatch {
     /** When it was noticed, when the watch was last seen paired, the pairing task. */
     private val LOST_TEXT = Loc(
         "The watch was found unpaired at %1\$s (last seen paired %2\$s). No sync can run until it is " +
-            "paired again — tapping this runs 「%3\$s」.",
+            "paired again — tapping this runs “%3\$s”.",
         "%1\$s に時計の接続が外れているのに気づきました（最後に確認できたのは %2\$s）。" +
             "同期はできません。押すと「%3\$s」が走ります。",
         "V %1\$s bylo zjištěno, že hodinky nejsou spárované (naposledy spárované ve %2\$s). Dokud je " +

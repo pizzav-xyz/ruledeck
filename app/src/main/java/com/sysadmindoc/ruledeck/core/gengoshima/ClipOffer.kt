@@ -40,7 +40,7 @@ object ClipOffer {
         if (!running.compareAndSet(false, true)) return
         Thread({
             try { offerAll(app) } catch (e: Exception) {
-                AppLogger.warn(TAG, "言語島 clip offer failed: ${e.message}")
+                AppLogger.warn(TAG, "Language Islands clip offer failed: ${e.message}")
             } finally { running.set(false) }
         }, "gengoshima-offer").start()
     }
@@ -63,7 +63,7 @@ object ClipOffer {
                 when {
                     id in okIds -> { wav.delete(); sidecar(wav).delete(); delivered++ }
                     id in rejectedIds && rejectedIds[id] == "length" && SentenceCapture.isLong(wav) -> {
-                        AppLogger.warn(TAG, "言語島 clip $id: kxkb does not take long recordings yet — kept")
+                        AppLogger.warn(TAG, "Language Islands clip $id: kxkb does not take long recordings yet — kept")
                         skipped += id
                     }
                     id in rejectedIds -> { setAside(wav, rejectedIds.getValue(id)); rejected++ }
@@ -71,11 +71,11 @@ object ClipOffer {
                 }
             }
             if (!result.startsWith("OK:") && rejectedIds.isEmpty()) {
-                AppLogger.warn(TAG, "言語島 clip offer: kxkb answered $result — keeping ${batch.size} clip(s)")
+                AppLogger.warn(TAG, "Language Islands clip offer: kxkb answered $result — keeping ${batch.size} clip(s)")
                 break
             }
         }
-        val line = "言語島 clips: $delivered delivered to kxkb, $rejected rejected, ${SentenceCapture.pending(app).size} still pending"
+        val line = "Language Islands clips: $delivered delivered to kxkb, $rejected rejected, ${SentenceCapture.pending(app).size} still pending"
         AppLogger.info(TAG, line)
         return line
     }
@@ -119,7 +119,7 @@ object ClipOffer {
             return app.contentResolver.call(Uri.parse("content://$AUTHORITY"), METHOD, null, extras)
         } catch (e: Exception) {
             // kxkb not installed, not visible, or its door threw — keep everything for next time.
-            AppLogger.warn(TAG, "言語島 clip offer: call failed: ${e.message}")
+            AppLogger.warn(TAG, "Language Islands clip offer: call failed: ${e.message}")
             return null
         } finally {
             fds.forEach { runCatching { it.close() } }
@@ -136,7 +136,7 @@ object ClipOffer {
         val dir = File(wav.parentFile, "rejected").apply { mkdirs() }
         wav.renameTo(File(dir, wav.name))
         sidecar(wav).renameTo(File(dir, "${wav.nameWithoutExtension}.json"))
-        AppLogger.warn(TAG, "言語島 clip ${wav.nameWithoutExtension} rejected by kxkb ($reason) — set aside in ${dir.path}")
+        AppLogger.warn(TAG, "Language Islands clip ${wav.nameWithoutExtension} rejected by kxkb ($reason) — set aside in ${dir.path}")
     }
 
     private fun sidecar(wav: File) = File(wav.parentFile, "${wav.nameWithoutExtension}.json")

@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!--
-        windowBackground is what the splash and the pre-composition window paint, before any code
-        can read a colour role. It is black in light and dark mode alike (values/colors.xml and
-        values-night/colors.xml) and is the one colour a theme here may name.
-    -->
+    <!-- Match light and dark mode before Compose applies the wallpaper palette. -->
     <style name="Theme.RuleDeck" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>

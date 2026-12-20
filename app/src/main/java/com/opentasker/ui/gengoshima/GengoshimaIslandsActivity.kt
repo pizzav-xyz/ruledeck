@@ -156,7 +156,7 @@ private fun EditorRoot(onClose: () -> Unit, onGenerate: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (island != null) TextButton(onClick = { open = null }) { Text(tr("← Islands"), fontSize = 17.sp) }
             Text(
-                if (island == null) tr("言語島 — Edit") else island.nameJa.ifBlank { island.nameEn },
+                if (island == null) tr("Language Islands — Edit") else island.nameJa.ifBlank { island.nameEn },
                 fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f),
             )
@@ -248,7 +248,7 @@ private fun IslandDetail(dao: GengoshimaDao, island: GengoshimaIslandEntity, isl
     studyMessage?.let { msg ->
         AlertDialog(
             onDismissRequest = { studyMessage = null },
-            title = { Text(tr("Study in 辞書")) },
+            title = { Text(tr("Study in Dictionary")) },
             text = { Text(msg) },
             confirmButton = { Button(onClick = { studyMessage = null }) { Text(tr("Close")) } },
         )
@@ -313,7 +313,7 @@ private fun IslandDetail(dao: GengoshimaDao, island: GengoshimaIslandEntity, isl
                     modifier = Modifier.padding(top = 8.dp),
                 ) {
                     ActionPill(tr("Edit island"), Icons.Filled.Edit, onClick = { editIsland = true })
-                    ActionPill(tr("Study in 辞書"), Icons.Filled.MenuBook, onClick = { studyMessage = studyInJisho(context, island) })
+                    ActionPill(tr("Study in Dictionary"), Icons.Filled.MenuBook, onClick = { studyMessage = studyInJisho(context, island) })
                     val waiting = sentences.filter { it.state != GengoshimaSentenceEntity.STATE_READY || ankiWaiting(it) }
                     ActionPill(
                         tr("Finish island") + if (waiting.isNotEmpty()) " (${waiting.size})" else "",
@@ -325,7 +325,7 @@ private fun IslandDetail(dao: GengoshimaDao, island: GengoshimaIslandEntity, isl
                         enabled = waiting.isNotEmpty() && !running,
                     )
                     ActionPill(
-                        tr("Update island in 暗記"), Icons.Filled.Sync,
+                        tr("Update island in Anki"), Icons.Filled.Sync,
                         onClick = {
                             scope.launch {
                                 val now = System.currentTimeMillis()
@@ -628,7 +628,7 @@ internal fun studyInJisho(context: Context, island: GengoshimaIslandEntity): Str
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     if (context.packageManager.queryIntentActivities(intent, 0).isEmpty()) {
         return tr(
-            "白い熊の辞書 does not accept STUDY_AUDIO yet; it needs an update on its side.\n\n%1\$s",
+            "White Bear Dictionary does not accept STUDY_AUDIO yet; it needs an update on its side.\n\n%1\$s",
             ogg.absolutePath,
         )
     }

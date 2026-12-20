@@ -201,11 +201,11 @@ class PackageInstallAction : Action {
                 return ActionResult.Success
             }
         }
-        put("route", if (rootRefused) "session (root is refused to 白い熊 自由作業盤 on this phone — allow it in the root manager)" else "session")
-        val rootNote = if (rootRefused) " Root exists on this phone but is refused to 白い熊 自由作業盤: allow it in the root manager (Magisk → Superuser) and no tap is needed." else ""
+        put("route", if (rootRefused) "session (root is refused to White Bear Automation on this phone — allow it in the root manager)" else "session")
+        val rootNote = if (rootRefused) " Root exists on this phone but is refused to White Bear Automation: allow it in the root manager (Magisk → Superuser) and no tap is needed." else ""
 
         if (!pm.canRequestPackageInstalls()) {
-            return fail("白い熊 自由作業盤 is not allowed to install apps — allow “Install unknown apps” for it on that phone")
+            return fail("White Bear Automation is not allowed to install apps — allow “Install unknown apps” for it on that phone")
         }
 
         val installer = pm.packageInstaller

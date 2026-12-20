@@ -59,7 +59,7 @@ class ArticleToHtmlAction : Action {
         if (args["edit"]?.trim()?.lowercase() in SHOW_VALUES) {
             val existing = args["html"]?.trim()?.takeIf { it.isNotEmpty() }?.let(::File)?.takeIf { it.isFile }
             ArticleEditActivity.open(ctx.app, existing, directoryPath)
-            ctx.logger("Opened 記事編集${if (existing != null) " on ${existing.name}" else ""}")
+            ctx.logger("Opened the article editor${if (existing != null) " on ${existing.name}" else ""}")
             return ActionResult.Success
         }
 
@@ -68,7 +68,7 @@ class ArticleToHtmlAction : Action {
         if (args["show"]?.trim()?.lowercase() in SHOW_VALUES) {
             val staged = requested.mapNotNull { path -> stage(ctx, path) }
             ArticleBuildActivity.open(ctx.app, staged.map { it.absolutePath }, directoryPath)
-            ctx.logger("Opened 記事変換 with ${staged.size} page(s)")
+            ctx.logger("Opened the article converter with ${staged.size} page(s)")
             return ActionResult.Success
         }
 
@@ -130,7 +130,7 @@ class ArticleToHtmlAction : Action {
                 }
             } catch (missing: OcrModels.MissingModel) {
                 return ActionResult.Failure(
-                    "${missing.slot.label}のモデルが未設定です (${missing.slot.fileName})"
+                    "No model is set for ${missing.slot.label} (${missing.slot.fileName})"
                 )
             } catch (unreadable: ArticleReader.UnreadablePage) {
                 return ActionResult.Failure(unreadable.message ?: "unreadable page")
@@ -243,7 +243,7 @@ class ArticleToHtmlAction : Action {
                 runCatching {
                     ctx.app.getSystemService(NotificationManager::class.java)
                         ?.createNotificationChannel(
-                            NotificationChannel(CHANNEL, tr("白い熊 自由作業盤 articles"), NotificationManager.IMPORTANCE_LOW)
+                            NotificationChannel(CHANNEL, tr("White Bear Automation articles"), NotificationManager.IMPORTANCE_LOW)
                         )
                 }
                 post(tr("Reading started"), 0)
