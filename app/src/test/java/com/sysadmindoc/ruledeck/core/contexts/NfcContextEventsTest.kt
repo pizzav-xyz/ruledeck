@@ -43,7 +43,7 @@ class NfcContextEventsTest {
     fun writePlannerUsesDefaultForBlankLabel() {
         val plan = NfcTagWritePlanner.planTextRecord("   ")
 
-        assertEquals("White Bear Automation NFC trigger", plan.text)
+        assertEquals("RuleDeck NFC trigger", plan.text)
     }
 
     @Test

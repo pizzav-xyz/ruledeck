@@ -23,7 +23,7 @@ object ArticleHtml {
         append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n")
         append("<meta charset=\"utf-8\">\n")
         append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
-        append("<meta name=\"generator\" content=\"White Bear Automation OCR\">\n")
+        append("<meta name=\"generator\" content=\"RuleDeck OCR\">\n")
         append("<meta name=\"ocr-built\" content=\"").append(escape(builtAt)).append("\">\n")
         // The editor reopens exactly these, in this order; data-p on every run indexes into the list.
         append("<meta name=\"ocr-pages\" content=\"")

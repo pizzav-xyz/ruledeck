@@ -90,12 +90,12 @@ object OemBatteryGuidance {
     private fun samsung() = Guidance(
         oemName = "Samsung One UI",
         riskLevel = RiskLevel.MEDIUM,
-        summary = tr("One UI may put White Bear Automation to sleep. Exclude it from sleeping apps for reliable automation."),
+        summary = tr("One UI may put RuleDeck to sleep. Exclude it from sleeping apps for reliable automation."),
         steps = listOf(
             tr("Settings > Battery and device care > Battery > Background usage limits."),
-            tr("Turn off \"Put unused apps to sleep\" or add White Bear Automation to \"Never sleeping apps\"."),
-            tr("Remove White Bear Automation from \"Sleeping apps\" and \"Deep sleeping apps\" if listed."),
-            tr("Settings > Apps > White Bear Automation > Battery: set to \"Unrestricted\"."),
+            tr("Turn off \"Put unused apps to sleep\" or add RuleDeck to \"Never sleeping apps\"."),
+            tr("Remove RuleDeck from \"Sleeping apps\" and \"Deep sleeping apps\" if listed."),
+            tr("Settings > Apps > RuleDeck > Battery: set to \"Unrestricted\"."),
         ),
         dontKillMyAppUrl = "$DKMA_BASE/samsung",
         settingsTargets = listOf(
@@ -109,9 +109,9 @@ object OemBatteryGuidance {
         riskLevel = RiskLevel.HIGH,
         summary = tr("MIUI/HyperOS blocks background autostart by default. Grant Autostart or automations will not fire."),
         steps = listOf(
-            tr("Security > Permissions > Autostart: enable White Bear Automation."),
-            tr("Settings > Apps > White Bear Automation > Battery saver: set to \"No restrictions\"."),
-            tr("Recent apps: lock White Bear Automation (pull down on the card) so it is not killed."),
+            tr("Security > Permissions > Autostart: enable RuleDeck."),
+            tr("Settings > Apps > RuleDeck > Battery saver: set to \"No restrictions\"."),
+            tr("Recent apps: lock RuleDeck (pull down on the card) so it is not killed."),
             tr("Disable \"MIUI optimization\" only if automations still fail after the above."),
         ),
         dontKillMyAppUrl = "$DKMA_BASE/xiaomi",
@@ -125,9 +125,9 @@ object OemBatteryGuidance {
         riskLevel = RiskLevel.HIGH,
         summary = tr("OxygenOS aggressively manages background apps. Disable optimization and enable auto-launch."),
         steps = listOf(
-            tr("Settings > Battery > Battery optimization > White Bear Automation: \"Don't optimize\"."),
-            tr("Settings > Apps > Auto-launch / Startup manager: enable White Bear Automation where present."),
-            tr("Recent apps: lock White Bear Automation so deep optimization does not kill it."),
+            tr("Settings > Battery > Battery optimization > RuleDeck: \"Don't optimize\"."),
+            tr("Settings > Apps > Auto-launch / Startup manager: enable RuleDeck where present."),
+            tr("Recent apps: lock RuleDeck so deep optimization does not kill it."),
             tr("Disable \"Advanced optimization\" / \"Sleep standby optimization\" if available."),
         ),
         dontKillMyAppUrl = "$DKMA_BASE/oneplus",
@@ -141,10 +141,10 @@ object OemBatteryGuidance {
         riskLevel = RiskLevel.SEVERE,
         summary = tr("ColorOS startup management blocks background apps. Enable auto-startup and allow background."),
         steps = listOf(
-            tr("Settings > App management > White Bear Automation > Allow auto startup."),
-            tr("Settings > Battery > White Bear Automation > Allow background activity / High background power."),
-            tr("Phone Manager > Privacy permissions > Startup manager: enable White Bear Automation."),
-            tr("Recent apps: lock White Bear Automation so it is not cleared."),
+            tr("Settings > App management > RuleDeck > Allow auto startup."),
+            tr("Settings > Battery > RuleDeck > Allow background activity / High background power."),
+            tr("Phone Manager > Privacy permissions > Startup manager: enable RuleDeck."),
+            tr("Recent apps: lock RuleDeck so it is not cleared."),
         ),
         dontKillMyAppUrl = "$DKMA_BASE/oppo",
         settingsTargets = listOf(
@@ -159,10 +159,10 @@ object OemBatteryGuidance {
         riskLevel = RiskLevel.SEVERE,
         summary = tr("Realme UI (ColorOS-based) blocks background autostart. Enable startup and background activity."),
         steps = listOf(
-            tr("Settings > App management > White Bear Automation > Allow auto startup."),
-            tr("Settings > Battery > White Bear Automation > Allow background activity."),
-            tr("Phone Manager > Startup manager: enable White Bear Automation."),
-            tr("Recent apps: lock White Bear Automation so it survives memory cleanup."),
+            tr("Settings > App management > RuleDeck > Allow auto startup."),
+            tr("Settings > Battery > RuleDeck > Allow background activity."),
+            tr("Phone Manager > Startup manager: enable RuleDeck."),
+            tr("Recent apps: lock RuleDeck so it survives memory cleanup."),
         ),
         dontKillMyAppUrl = "$DKMA_BASE/realme",
         settingsTargets = listOf(
@@ -176,10 +176,10 @@ object OemBatteryGuidance {
         riskLevel = RiskLevel.SEVERE,
         summary = tr("Vivo blocks background startup by default. Allow auto-start and high background power."),
         steps = listOf(
-            tr("Settings > Battery > Background power consumption management: allow White Bear Automation."),
-            tr("i Manager > App manager > Autostart manager: enable White Bear Automation."),
-            tr("Settings > Apps > White Bear Automation > Battery: allow background activity."),
-            tr("Recent apps: lock White Bear Automation so it is not cleared."),
+            tr("Settings > Battery > Background power consumption management: allow RuleDeck."),
+            tr("i Manager > App manager > Autostart manager: enable RuleDeck."),
+            tr("Settings > Apps > RuleDeck > Battery: allow background activity."),
+            tr("Recent apps: lock RuleDeck so it is not cleared."),
         ),
         dontKillMyAppUrl = "$DKMA_BASE/vivo",
         settingsTargets = listOf(
@@ -191,11 +191,11 @@ object OemBatteryGuidance {
     private fun huawei() = Guidance(
         oemName = "Huawei/Honor (EMUI/MagicOS)",
         riskLevel = RiskLevel.SEVERE,
-        summary = tr("EMUI/MagicOS uses Protected apps and manual app launch. Set White Bear Automation to manage manually."),
+        summary = tr("EMUI/MagicOS uses Protected apps and manual app launch. Set RuleDeck to manage manually."),
         steps = listOf(
-            tr("Settings > Apps > White Bear Automation > Battery > App launch: turn off \"Manage automatically\"."),
+            tr("Settings > Apps > RuleDeck > Battery > App launch: turn off \"Manage automatically\"."),
             tr("Enable Auto-launch, Secondary launch, and Run in background manually."),
-            tr("Phone Manager > Protected apps: enable White Bear Automation (older EMUI)."),
+            tr("Phone Manager > Protected apps: enable RuleDeck (older EMUI)."),
             tr("Settings > Battery: disable aggressive power-saving modes."),
         ),
         dontKillMyAppUrl = "$DKMA_BASE/huawei",
@@ -208,11 +208,11 @@ object OemBatteryGuidance {
     private fun meizu() = Guidance(
         oemName = "Meizu (Flyme)",
         riskLevel = RiskLevel.HIGH,
-        summary = tr("Flyme restricts background apps. Allow background running and standby for White Bear Automation."),
+        summary = tr("Flyme restricts background apps. Allow background running and standby for RuleDeck."),
         steps = listOf(
-            tr("Settings > Apps > White Bear Automation > permissions: allow run in background."),
-            tr("Phone Manager > Permissions > Background management: allow White Bear Automation."),
-            tr("Battery: disable standby intelligent power saving for White Bear Automation."),
+            tr("Settings > Apps > RuleDeck > permissions: allow run in background."),
+            tr("Phone Manager > Permissions > Background management: allow RuleDeck."),
+            tr("Battery: disable standby intelligent power saving for RuleDeck."),
         ),
         dontKillMyAppUrl = "$DKMA_BASE/meizu",
         settingsTargets = listOf(
@@ -223,11 +223,11 @@ object OemBatteryGuidance {
     private fun asus() = Guidance(
         oemName = "Asus (ZenUI)",
         riskLevel = RiskLevel.MEDIUM,
-        summary = tr("ZenUI Auto-start Manager can block White Bear Automation. Allow auto-start and disable cleanup."),
+        summary = tr("ZenUI Auto-start Manager can block RuleDeck. Allow auto-start and disable cleanup."),
         steps = listOf(
-            tr("Auto-start Manager / Mobile Manager: allow White Bear Automation."),
-            tr("Settings > Battery: disable aggressive cleanup for White Bear Automation."),
-            tr("Settings > Apps > White Bear Automation > Battery: do not optimize."),
+            tr("Auto-start Manager / Mobile Manager: allow RuleDeck."),
+            tr("Settings > Battery: disable aggressive cleanup for RuleDeck."),
+            tr("Settings > Apps > RuleDeck > Battery: do not optimize."),
         ),
         dontKillMyAppUrl = "$DKMA_BASE/asus",
         settingsTargets = listOf(
@@ -254,7 +254,7 @@ object OemBatteryGuidance {
         steps = listOf(
             tr("Keep the battery-optimization exemption granted above."),
             tr("Look for an \"Autostart\", \"Auto-launch\", or \"Background activity\" toggle in app or battery settings."),
-            tr("Lock White Bear Automation in recent apps so the system does not clear it."),
+            tr("Lock RuleDeck in recent apps so the system does not clear it."),
         ),
         dontKillMyAppUrl = "$DKMA_BASE/general",
         settingsTargets = emptyList(),

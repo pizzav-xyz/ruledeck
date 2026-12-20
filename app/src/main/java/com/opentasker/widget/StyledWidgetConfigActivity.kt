@@ -173,7 +173,7 @@ class StyledWidgetConfigActivity : ComponentActivity() {
               "width": "fill", "height": "fill",
               "background": { "color": "#000000", "corner": 16 },
               "children": [
-                { "type": "text", "text": "White Bear", "color": "#FFFF00", "size": 28, "align": "center" }
+                { "type": "text", "text": "RuleDeck", "color": "#FFFF00", "size": 28, "align": "center" }
               ]
             }
         """.trimIndent()

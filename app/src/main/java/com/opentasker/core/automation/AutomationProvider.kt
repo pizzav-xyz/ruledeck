@@ -113,7 +113,7 @@ class AutomationProvider : ContentProvider() {
         val taskName = extras?.getString(KEY_TASK)?.trim().orEmpty()
         if (taskName.isEmpty()) return "ERROR:missing $KEY_TASK"
         if (com.sysadmindoc.ruledeck.core.engine.EngineShutdown.refuse(app, "sister run ($source)")) {
-            return "ERROR:White Bear Automation is stopped — open the app to start it again"
+            return "ERROR:RuleDeck is stopped — open the app to start it again"
         }
         val projectName = extras?.getString(KEY_PROJECT)?.trim().orEmpty()
         val variables = mapOf(

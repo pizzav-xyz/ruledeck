@@ -235,7 +235,7 @@ object ActionCapabilityRegistry {
         "panel.quicksettings" to accessibilityCapability(),
         "nav.power" to accessibilityCapability(),
         "screen.lock" to accessibilityCapability(),
-        "screen.lockdown" to ActionCapability(CapabilityLevel.RequiresSetup, "Enable White Bear Automation as a Device Admin (Permissions screen) so it can lock and require the PIN/password.", CapabilityRequirement.DeviceAdmin, blocking = true),
+        "screen.lockdown" to ActionCapability(CapabilityLevel.RequiresSetup, "Enable RuleDeck as a Device Admin (Permissions screen) so it can lock and require the PIN/password.", CapabilityRequirement.DeviceAdmin, blocking = true),
         "scene.show" to accessibilityCapability(),
         "scene.gestures" to ActionCapability(CapabilityLevel.Supported, "Reads the scenes already stored on this device to list their gesture bindings; shows nothing and needs no permission."),
         "key.bindings" to ActionCapability(CapabilityLevel.Supported, "Reads the profiles already stored on this device to list what the physical keys are mapped to; shows nothing and needs no permission."),
@@ -326,7 +326,7 @@ object ActionCapabilityRegistry {
         "net.speedtest.cancel" to ActionCapability(CapabilityLevel.Supported, "Aborts a running speed test immediately."),
         "net.speedtest" to ActionCapability(CapabilityLevel.Supported, "Measures download/upload throughput over a chosen transport (mobile or WiFi), time-boxed and byte-capped."),
         "audio.record.start" to ActionCapability(CapabilityLevel.RequiresSetup, "Records the microphone — needs the Microphone (RECORD_AUDIO) permission.", CapabilityRequirement.Microphone, blocking = true),
-        "macrodroid.unsupported" to ActionCapability(CapabilityLevel.Unsupported, "Imported MacroDroid action could not be mapped to a supported White Bear Automation action."),
+        "macrodroid.unsupported" to ActionCapability(CapabilityLevel.Unsupported, "Imported MacroDroid action could not be mapped to a supported RuleDeck action."),
     )
 
     /**
@@ -398,7 +398,7 @@ object ActionCapabilityRegistry {
         ActionCapability(CapabilityLevel.RequiresSetup, "Shows over other apps; from a background trigger it needs the \"display over other apps\" permission. Always works when run from the app.", CapabilityRequirement.Overlay)
 
     private fun accessibilityCapability(): ActionCapability =
-        ActionCapability(CapabilityLevel.RequiresSetup, "Enable the White Bear Automation accessibility service in Android settings.", CapabilityRequirement.Accessibility, blocking = true)
+        ActionCapability(CapabilityLevel.RequiresSetup, "Enable the RuleDeck accessibility service in Android settings.", CapabilityRequirement.Accessibility, blocking = true)
 
     internal fun mediaKeyCapabilityForSdk(sdkInt: Int, reason: String): ActionCapability =
         if (AndroidAudioHardening.isRestricted(sdkInt)) {

@@ -276,7 +276,7 @@ private fun TaskPickerBody(
             when {
                 list == null -> Unit
                 list.isEmpty() -> Text(
-                    tr("No tasks yet. Create one in White Bear Automation first."),
+                    tr("No tasks yet. Create one in RuleDeck first."),
                     modifier = Modifier.padding(top = 12.dp),
                     fontFamily = font, fontSize = sizes.itemSp.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

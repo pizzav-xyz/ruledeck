@@ -53,16 +53,8 @@ object SettingsBackup {
     const val FORMAT = "jiyusagyoban-export"
     const val VERSION = 1
 
-    /**
-     * Export file name prefix — the page's latest-export query matches `PREFIX*.zip`.
-     * The family convention (白い熊, 2026-07-25) is the app's English dash-separated name plus a
-     * datetime and NO version, so every sister app's backups sort and read alike:
-     * `shiroikuma-jiyusagyoban_2026-07-25_18-58-23.zip`.
-     */
-    const val EXPORT_PREFIX = "shiroikuma-jiyusagyoban_"
-
-    /** Pre-2026-07-25 name (`白い熊 自由作業盤-<version>-export_<stamp>.zip`), still recognised. */
-    const val LEGACY_EXPORT_PREFIX = "白い熊 自由作業盤-"
+    private const val EXPORT_PREFIX = "RuleDeck_"
+    private val exportPrefixes = listOf(EXPORT_PREFIX, "shiroikuma-jiyusagyoban_", "白い熊 自由作業盤-")
 
     /** The workspace bundle entry inside the ZIP (category [Cat.WORKSPACE]). */
     const val WORKSPACE_ENTRY = "workspace.json"
@@ -424,7 +416,7 @@ object SettingsBackup {
             dir.listFiles().filter { file ->
                 val name = file.name.orEmpty()
                 file.isFile && name.endsWith(".zip") &&
-                    (name.startsWith(EXPORT_PREFIX) || name.startsWith(LEGACY_EXPORT_PREFIX))
+                    exportPrefixes.any(name::startsWith)
             }.maxByOrNull { it.lastModified() }
         }.getOrNull() ?: return null
         val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date(newest.lastModified()))
@@ -471,8 +463,8 @@ object SettingsBackup {
                     Cat.WORKSPACE -> {
                         val bundle = RuleDeckBundleRepository(db).exportBundle(
                             appVersion = appVersion,
-                            name = "White Bear Automation Workspace Export",
-                            description = "Profiles, tasks, variables, and scenes exported from White Bear Automation.",
+                            name = "RuleDeck Workspace Export",
+                            description = "Profiles, tasks, variables, and scenes exported from RuleDeck.",
                         )
                         writeEntry(zip, WORKSPACE_ENTRY, RuleDeckBundleCodec.encode(bundle).toByteArray())
                     }

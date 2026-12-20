@@ -243,7 +243,7 @@ class ArticleToHtmlAction : Action {
                 runCatching {
                     ctx.app.getSystemService(NotificationManager::class.java)
                         ?.createNotificationChannel(
-                            NotificationChannel(CHANNEL, tr("White Bear Automation articles"), NotificationManager.IMPORTANCE_LOW)
+                            NotificationChannel(CHANNEL, tr("RuleDeck articles"), NotificationManager.IMPORTANCE_LOW)
                         )
                 }
                 post(tr("Reading started"), 0)

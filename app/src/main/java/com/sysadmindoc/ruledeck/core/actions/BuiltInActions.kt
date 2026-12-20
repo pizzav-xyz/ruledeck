@@ -353,14 +353,14 @@ internal object NotificationChannels {
     )
 
     private val channels = mapOf(
-        "quiet" to ChannelDef("opentasker.quiet", "White Bear Automation quiet", NotificationManager.IMPORTANCE_LOW),
-        "default" to ChannelDef("opentasker.actions", "White Bear Automation actions", NotificationManager.IMPORTANCE_DEFAULT),
-        "urgent" to ChannelDef("opentasker.urgent", "White Bear Automation urgent", NotificationManager.IMPORTANCE_HIGH),
+        "quiet" to ChannelDef("opentasker.quiet", "RuleDeck quiet", NotificationManager.IMPORTANCE_LOW),
+        "default" to ChannelDef("opentasker.actions", "RuleDeck actions", NotificationManager.IMPORTANCE_DEFAULT),
+        "urgent" to ChannelDef("opentasker.urgent", "RuleDeck urgent", NotificationManager.IMPORTANCE_HIGH),
         // 白い熊, 2026-11-26: standing status notifications (携帯 生存, an open tunnel) were buried at the
         // bottom of the shade — a LOW channel is sorted into the silent section. Android sorts by
         // importance first, so "top" is HIGH; it is silenced on the channel and alerts only once, so a
         // rewrite every few minutes neither sounds nor pops up.
-        "top" to ChannelDef("opentasker.top", "White Bear Automation top", NotificationManager.IMPORTANCE_HIGH, silent = true),
+        "top" to ChannelDef("opentasker.top", "RuleDeck top", NotificationManager.IMPORTANCE_HIGH, silent = true),
     )
 
     fun resolve(key: String): ChannelDef =

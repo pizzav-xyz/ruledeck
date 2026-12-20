@@ -665,7 +665,7 @@
             android:foregroundServiceType="specialUse|location|microphone">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="White Bear Automation engine — runs user-defined profiles when their contexts match" />
+                android:value="RuleDeck engine — runs user-defined profiles when their contexts match" />
         </service>
 
         <service

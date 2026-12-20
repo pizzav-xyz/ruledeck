@@ -991,8 +991,8 @@ class ActiveAutomationViewModel(
                     report(TransferStage.Write)
                     val bundle = bundleRepository.exportBundle(
                         appVersion = appVersion,
-                        name = "White Bear Automation Workspace Export",
-                        description = "Profiles, tasks, variables, and scenes exported from White Bear Automation.",
+                        name = "RuleDeck Workspace Export",
+                        description = "Profiles, tasks, variables, and scenes exported from RuleDeck.",
                     )
                     val encoded = RuleDeckBundleCodec.encode(bundle)
                     val stream = appContext.contentResolver.openOutputStream(uri)
@@ -1175,7 +1175,7 @@ class ActiveAutomationViewModel(
                 val report = DiagnosticExport.buildReport(appContext, db)
                 val clipboard = appContext.getSystemService(ClipboardManager::class.java)
                     ?: throw IllegalStateException(tr("Clipboard service is unavailable"))
-                clipboard.setPrimaryClip(ClipData.newPlainText("White Bear Automation Diagnostic Report", report))
+                clipboard.setPrimaryClip(ClipData.newPlainText("RuleDeck Diagnostic Report", report))
                 events.send(UiMessage(tr("Diagnostic report copied to the clipboard.")))
             } catch (ex: Exception) {
                 events.send(UiMessage(tr("Error: %1\$s", ex.message ?: tr("Failed to copy the diagnostic report"))))
@@ -1189,7 +1189,7 @@ class ActiveAutomationViewModel(
                 val report = DiagnosticExport.buildReport(appContext, db)
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "White Bear Automation Diagnostic Report")
+                    putExtra(Intent.EXTRA_SUBJECT, "RuleDeck Diagnostic Report")
                     putExtra(Intent.EXTRA_TEXT, report)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }

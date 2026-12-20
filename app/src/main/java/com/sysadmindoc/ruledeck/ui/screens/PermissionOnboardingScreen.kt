@@ -234,7 +234,7 @@ fun PermissionOnboardingScreen(
                         Column(Modifier.weight(1f)) {
                             Text(tr("Setup checklist"), style = MaterialTheme.typography.headlineSmall)
                             Text(
-                                tr("White Bear Automation can run with missing access, but affected automations stay gated until setup is complete."),
+                                tr("RuleDeck can run with missing access, but affected automations stay gated until setup is complete."),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -576,7 +576,7 @@ internal fun buildPermissionItems(
         ),
         PermissionSetupItem(
             title = tr("Exact alarms"),
-            body = tr("Allows precise scheduled automations. If denied, White Bear Automation falls back to inexact delivery windows."),
+            body = tr("Allows precise scheduled automations. If denied, RuleDeck falls back to inexact delivery windows."),
             granted = ExactAlarmSupport.canScheduleExactAlarms(context),
             actionLabel = tr("Open settings"),
             action = PermissionAction.SettingsIntent(ExactAlarmSupport.settingsIntent(context)),
@@ -585,7 +585,7 @@ internal fun buildPermissionItems(
         PermissionSetupItem(
             title = tr("Battery optimization"),
             body = tr(
-                "OEM and Android battery managers can stop background automation. Exempting White Bear Automation improves reliability. %1\$s",
+                "OEM and Android battery managers can stop background automation. Exempting RuleDeck improves reliability. %1\$s",
                 tr(oem.summary),
             ),
             granted = ignoresBatteryOptimizations(context),
@@ -618,7 +618,7 @@ internal fun buildPermissionItems(
         PermissionSetupItem(
             title = tr("Install unknown apps"),
             body = tr(
-                "Lets a task install or update an app from an APK, including remote updates on a relay phone using /install in a SIM’s Jami group. Updates to White Bear Automation and apps it installed previously need no confirmation. On Samsung, turn off Auto Blocker as well.",
+                "Lets a task install or update an app from an APK, including remote updates on a relay phone using /install in a SIM’s Jami group. Updates to RuleDeck and apps it installed previously need no confirmation. On Samsung, turn off Auto Blocker as well.",
             ),
             granted = context.packageManager.canRequestPackageInstalls(),
             actionLabel = tr("Open settings"),
@@ -646,7 +646,7 @@ internal fun buildPermissionItems(
         ),
         PermissionSetupItem(
             title = tr("Calendar access"),
-            body = tr("Needed for local calendar-window triggers. White Bear Automation only emits redacted calendar metadata to matching."),
+            body = tr("Needed for local calendar-window triggers. RuleDeck only emits redacted calendar metadata to matching."),
             granted = hasPermission(context, Manifest.permission.READ_CALENDAR),
             actionLabel = tr("Request"),
             action = PermissionAction.RuntimePermission(Manifest.permission.READ_CALENDAR),
@@ -734,7 +734,7 @@ internal fun buildPermissionItems(
         ),
         PermissionSetupItem(
             title = tr("Accessibility service"),
-            body = tr("Lets White Bear Automation perform global navigation — Back, Home, Recents, notification/quick-settings panels — used by the edge-bar gestures."),
+            body = tr("Lets RuleDeck perform global navigation — Back, Home, Recents, notification/quick-settings panels — used by the edge-bar gestures."),
             granted = ShiroiKumaAccessibilityService.isConnected,
             actionLabel = tr("Open settings"),
             action = PermissionAction.SettingsIntent(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)),
@@ -811,7 +811,7 @@ internal fun buildPermissionItems(
         ) else null,
         PermissionSetupItem(
             title = tr("Do Not Disturb access"),
-            body = tr("Needed before White Bear Automation can change interruption filters or DND-related settings."),
+            body = tr("Needed before RuleDeck can change interruption filters or DND-related settings."),
             granted = hasNotificationPolicyAccess(context),
             actionLabel = tr("Open settings"),
             action = PermissionAction.SettingsIntent(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)),
@@ -840,7 +840,7 @@ internal fun buildPermissionItems(
             title = tr("Shizuku"),
             body = when {
                 shizukuReady -> tr("Shizuku is running and access is granted. Shell commands, screen wake, screenshots, app freezing and hardware key capture are ready.")
-                shizukuRunning -> tr("Shizuku is running but White Bear Automation has not been granted access — tap Grant to pop Shizuku's permission dialog.")
+                shizukuRunning -> tr("Shizuku is running but RuleDeck has not been granted access — tap Grant to pop Shizuku's permission dialog.")
                 shizukuStatus.managerInstalled -> tr("Shizuku is installed but not running — start it from the Shizuku app.")
                 else -> tr("Shizuku is not installed. It enables shell commands, screen wake, screenshots, app freezing and hardware key capture. The button opens the White Bear Shizuku page on GitHub.")
             },

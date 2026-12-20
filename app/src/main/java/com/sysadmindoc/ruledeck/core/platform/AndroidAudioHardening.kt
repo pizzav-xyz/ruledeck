@@ -162,19 +162,19 @@ internal object AndroidAudioHardening {
 
     fun outputCapabilityReason(reason: String): String =
         tr(
-            "Android 17+ allows this only while White Bear Automation is visible, from a while-in-use eligible foreground service, or for alarm-usage audio with exact-alarm access. %1\$s",
+            "Android 17+ allows this only while RuleDeck is visible, from a while-in-use eligible foreground service, or for alarm-usage audio with exact-alarm access. %1\$s",
             tr(reason),
         )
 
     fun mediaKeyCapabilityReason(reason: String): String =
         tr(
-            "Android 17+ allows media-key dispatch only while White Bear Automation is visible or from a while-in-use eligible foreground service. %1\$s",
+            "Android 17+ allows media-key dispatch only while RuleDeck is visible or from a while-in-use eligible foreground service. %1\$s",
             tr(reason),
         )
 
     fun volumeCapabilityReason(reason: String): String =
         tr(
-            "Android 17+ allows volume changes only while White Bear Automation is visible, from a while-in-use eligible foreground service, or on the alarm stream with exact-alarm access. %1\$s",
+            "Android 17+ allows volume changes only while RuleDeck is visible, from a while-in-use eligible foreground service, or on the alarm stream with exact-alarm access. %1\$s",
             tr(reason),
         )
 }

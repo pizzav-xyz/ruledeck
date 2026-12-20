@@ -2448,7 +2448,7 @@ private fun FlashTaskRow(level: Int, label: String, value: String, onChange: (St
 private fun SampleRow(level: Int) {
     PreviewBlock(level, caption = tr("Live sample"), spacing = 0.dp) {
         Text(
-            "AaIiMmQq 0123  White Bear Automation",
+            "AaIiMmQq 0123  RuleDeck",
             style = MaterialTheme.typography.bodyLarge,
         )
     }
@@ -3263,7 +3263,7 @@ private fun ExportImportPanel(
                     .padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 20.dp),
             ) {
                 Text(
-                    tr("Export / Import — White Bear Automation"),
+                    tr("Export / Import — RuleDeck"),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = role(UiRole.DIALOG_TITLE),

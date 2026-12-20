@@ -103,7 +103,7 @@ data class BundleSortConfig(
 
 @Serializable
 data class BundleMetadata(
-    val name: String = "White Bear Automation Export",
+    val name: String = "RuleDeck Export",
     val description: String = "",
     val capabilityRequirements: List<CapabilityRequirement> = emptyList(),
     val warnings: List<String> = emptyList(),
@@ -204,7 +204,7 @@ object RuleDeckBundleCodec {
         templates: List<WidgetTemplate> = emptyList(),
         projects: List<Project> = emptyList(),
         sort: BundleSortConfig = BundleSortConfig(),
-        name: String = "White Bear Automation Export",
+        name: String = "RuleDeck Export",
         description: String = "",
         itemMeta: List<ItemMetaSpec> = emptyList(),
         groups: List<ItemGroupSpec> = emptyList(),
@@ -368,7 +368,7 @@ object RuleDeckBundleCodec {
         // backup must be re-exported from an up-to-date build — we never fall back to reading ids.
         val version = runCatching { json.decodeFromString<SchemaProbe>(rawJson).schemaVersion }.getOrDefault(1)
         require(version >= MIN_READABLE_BUNDLE_SCHEMA_VERSION) {
-            "This backup is an older format (v$version). Re-export it from an up-to-date White Bear Automation " +
+            "This backup is an older format (v$version). Re-export it from an up-to-date RuleDeck " +
                 "(the format is now name-based and carries no ids)."
         }
         // Parse the name-only file, then rebuild the id-bearing domain bundle from the names.
@@ -508,7 +508,7 @@ class RuleDeckBundleRepository(private val db: AppDatabase) {
     suspend fun exportBundle(
         appVersion: String,
         exportedAtEpochMs: Long = System.currentTimeMillis(),
-        name: String = "White Bear Automation Export",
+        name: String = "RuleDeck Export",
         description: String = "",
     ): RuleDeckBundle {
         // Embed each task's icon bytes so it survives a cross-device import (the path alone is device-local).

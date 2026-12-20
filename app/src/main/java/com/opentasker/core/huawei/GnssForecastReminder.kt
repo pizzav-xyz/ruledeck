@@ -81,7 +81,7 @@ object GnssForecastReminder {
     private const val TAG = "GnssForecastReminder"
     private const val NOTIFICATION_ID = 7311
     private const val CHANNEL_ID = "opentasker.urgent"
-    private const val CHANNEL_NAME = "White Bear Automation urgent"
+    private const val CHANNEL_NAME = "RuleDeck urgent"
     private const val REQUEST_WARN = 13101
     private const val REQUEST_END = 13102
     private const val REQUEST_DIALOG = 13103

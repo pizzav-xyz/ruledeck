@@ -256,7 +256,7 @@ object AppFreeze {
         return when {
             (state.hidden || state.suspended) && !policy ->
                 "$pkg is held by device policy (${state.summary}) and this app is not a " +
-                    "DELEGATION_PACKAGE_ACCESS delegate — grant White Bear Automation the device-policy powers in White Bear Shizuku"
+                    "DELEGATION_PACKAGE_ACCESS delegate — grant RuleDeck the device-policy powers in White Bear Shizuku"
             state.disabled && !shell ->
                 "$pkg is disabled and Shizuku is not available to run pm enable"
             else -> "$pkg is still held (${state.summary})"

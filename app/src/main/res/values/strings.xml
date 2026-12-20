@@ -15,12 +15,12 @@
     <string name="qs_tile_save">Save tile</string>
     <string name="qs_tile_saved">Quick Settings tile saved.</string>
     <string name="qs_tile_default_label">Task tile %1$d</string>
-    <string name="app_name">White Bear Automation</string>
-    <string name="permission_automation_label">Control White Bear Automation automations</string>
-    <string name="permission_automation_description">Allows same-signer integrations to run White Bear Automation tasks, toggle profiles, and query automation status through documented intents.</string>
+    <string name="app_name">RuleDeck</string>
+    <string name="permission_automation_label">Control RuleDeck automations</string>
+    <string name="permission_automation_description">Allows same-signer integrations to run RuleDeck tasks, toggle profiles, and query automation status through documented intents.</string>
     <string name="error_prefix">Error: %1$s</string>
     <string name="success_prefix">Success: %1$s</string>
-    <string name="widget_task_description">Run a White Bear Automation task with one tap</string>
+    <string name="widget_task_description">Run a RuleDeck task with one tap</string>
     <string name="widget_task_already_running">That task is already running</string>
     <string name="widget_task_missing">Task deleted — tap to choose another</string>
     <string name="widget_task_invalid">This widget or shortcut doesn\'t point to a task.</string>
@@ -39,8 +39,8 @@
     <string name="nfc_write_read_only">This NFC tag is read-only.</string>
     <string name="nfc_write_too_small">This NFC tag is too small for a %1$d-byte record.</string>
     <string name="nfc_write_no_ndef">This NFC tag doesn\'t support NDEF writes.</string>
-    <string name="nfc_write_written">NFC tag written with White Bear Automation helper text.</string>
-    <string name="nfc_write_formatted">NFC tag formatted and written with White Bear Automation helper text.</string>
+    <string name="nfc_write_written">NFC tag written with RuleDeck helper text.</string>
+    <string name="nfc_write_formatted">NFC tag formatted and written with RuleDeck helper text.</string>
     <string name="share_draft_default_name">RuleDeck Community Share</string>
     <string name="share_draft_default_title">RuleDeck Share</string>
     <string name="share_draft_default_description">A local RuleDeck profile share draft.</string>
@@ -365,7 +365,7 @@
 
     <!-- Setup - Theme -->
     <string name="setup_theme_label">Theme</string>
-    <string name="setup_theme_helper">Choose the display mode for White Bear Automation.</string>
+    <string name="setup_theme_helper">Choose the display mode for RuleDeck.</string>
 
     <!-- Setup - Backup -->
     <string name="setup_backup_label">Backup and restore</string>
@@ -835,7 +835,7 @@
     <string name="import_schema_info">Schema %1$d</string>
     <string name="import_schema_app">Schema %1$d — exported by app %2$s</string>
     <string name="import_incompatible">Cannot import</string>
-    <string name="import_incompatible_body">Import schema is not compatible with this version of White Bear Automation.</string>
+    <string name="import_incompatible_body">Import schema is not compatible with this version of RuleDeck.</string>
     <string name="import_capability_review">Capability review</string>
     <string name="import_capability_item">%1$s — %2$s: %3$s</string>
     <string name="import_warnings">Import warnings</string>
@@ -1158,7 +1158,7 @@
     <string name="import_reading_bundle">Reading import...</string>
 
     <string name="workspace_stored_data_review">Stored data needs review</string>
-    <string name="workspace_stored_data_review_body">White Bear Automation blocked affected records from execution and editing. %1$s%2$s. Restore a database backup before continuing; the raw stored data remains untouched.</string>
+    <string name="workspace_stored_data_review_body">RuleDeck blocked affected records from execution and editing. %1$s%2$s. Restore a database backup before continuing; the raw stored data remains untouched.</string>
     <string name="workspace_runs_task">Runs: %1$s</string>
     <string name="workspace_missing_task">Missing task #%1$d</string>
     <string name="workspace_exit_task_only">%1$s, when it stops matching</string>
@@ -1375,8 +1375,8 @@
     <string name="context_invert_helper">Run when this context is not true.</string>
     <string name="context_days_select_one">Select at least one day.</string>
     <string name="context_days_invalid_helper">Use weekdays, weekends, every day, or day tokens/ranges.</string>
-    <string name="context_nfc_trigger_label">White Bear Automation NFC trigger</string>
-    <string name="context_nfc_trigger_label_with_tag">White Bear Automation NFC trigger %1$s</string>
+    <string name="context_nfc_trigger_label">RuleDeck NFC trigger</string>
+    <string name="context_nfc_trigger_label_with_tag">RuleDeck NFC trigger %1$s</string>
     <string name="context_nfc_write_helper_body">Arms a one-time NDEF text write for the next scanned tag.</string>
 
     <string name="label_min">Min</string>
@@ -2086,10 +2086,10 @@
     <string name="sub_task_input_error_duplicate">Another input already uses this name</string>
     <string name="sub_task_input_error_return_variable">returnVariable names where the returned value goes. Pick another name.</string>
     <string name="sub_task_input_error_reset_return_variable">resetReturnVariable is the switch that clears that variable first. Pick another name.</string>
-    <!-- Fork additions (White Bear Automation) -->
-    <string name="accessibility_service_description">Lets White Bear Automation actions perform system gestures — Back, Recents, the notification and quick-settings panels, the power dialog, and lock screen. No screen content is read.</string>
-    <string name="widget_task_label">White Bear Automation (Task)</string>
-    <string name="widget_styled_label">White Bear Automation (Styled)</string>
+    <!-- Fork additions (RuleDeck) -->
+    <string name="accessibility_service_description">Lets RuleDeck actions perform system gestures — Back, Recents, the notification and quick-settings panels, the power dialog, and lock screen. No screen content is read.</string>
+    <string name="widget_task_label">RuleDeck (Task)</string>
+    <string name="widget_styled_label">RuleDeck (Styled)</string>
     <string name="widget_styled_description">Designable widget — a styled layout a task can update (e.g. a clock).</string>
     <!-- Restored on the 0.2.96 sync: upstream dropped these, fork screens still use them. -->
     <string name="automation_mode_parallel">allow overlap</string>

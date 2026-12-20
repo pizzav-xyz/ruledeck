@@ -247,7 +247,7 @@ private val docSections: List<DocSection> = listOf(
     DocSection(
         "Concepts",
         listOf(
-            DocBlock.Para("White Bear Automation automates your device. The pieces:"),
+            DocBlock.Para("RuleDeck automates your device. The pieces:"),
             DocBlock.Bullets(
                 listOf(
                     "Project — an optional folder grouping profiles, tasks and scenes. Items with no project are \"Unfiled\".",

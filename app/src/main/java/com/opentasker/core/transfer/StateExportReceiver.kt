@@ -79,7 +79,7 @@ class StateExportReceiver : BroadcastReceiver() {
         // it may not be repeated faster than once a minute, so it cannot fill the storage.
         if (action == ACTION_EXPORT_STATE && !SelfSeal.isOwn(app, intent)) {
             if (pathOverride.isNotEmpty()) {
-                reply("ERROR:only White Bear Automation's own tasks may name a directory — leave `path` out to use the configured export directory")
+                reply("ERROR:only RuleDeck's own tasks may name a directory — leave `path` out to use the configured export directory")
                 return
             }
             val now = android.os.SystemClock.elapsedRealtime()

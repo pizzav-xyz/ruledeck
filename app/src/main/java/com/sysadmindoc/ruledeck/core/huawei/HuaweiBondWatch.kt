@@ -73,7 +73,7 @@ object HuaweiBondWatch {
     private const val KEY_LOST = "lost_ms"
     private const val NOTIFICATION_ID = 7312
     private const val CHANNEL_ID = "opentasker.urgent"
-    private const val CHANNEL_NAME = "White Bear Automation urgent"
+    private const val CHANNEL_NAME = "RuleDeck urgent"
     private const val REQUEST_TASK = 13131
 
     enum class State { BONDED, LOST, UNWATCHED }

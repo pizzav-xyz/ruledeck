@@ -2262,7 +2262,7 @@ tasks.register("generateFdroidChangelog") {
 
 // --- shiroikuma fork: archive naming + one-shot build task ---
 base {
-    archivesName = "shiroikuma-jiyusagyoban_${forkVersionName}_arm64-v8a"
+    archivesName = "RuleDeck_${forkVersionName}_arm64-v8a"
 }
 
 tasks.register("buildFork") {
@@ -2271,7 +2271,7 @@ tasks.register("buildFork") {
     dependsOn("assembleRelease")
     // Configuration-cache-safe: capture every project-derived value HERE (configuration time) —
     // the doLast lambda must not touch `layout` / `rootProject` / other project services.
-    val apkName = "shiroikuma-jiyusagyoban_${forkVersionName}_arm64-v8a.apk"
+    val apkName = "RuleDeck_${forkVersionName}_arm64-v8a.apk"
     val outputDirProvider = layout.buildDirectory.dir("outputs/apk/release")
     val propsFile = rootProject.file("gradle.properties")
     val versionCode = forkVersionCode

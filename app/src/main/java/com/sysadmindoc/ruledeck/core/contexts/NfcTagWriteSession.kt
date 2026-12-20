@@ -40,7 +40,7 @@ internal fun nfcWriteFailureRes(error: Throwable): Int =
 
 object NfcTagWritePlanner {
     private const val MAX_TEXT_CHARS = 120
-    private const val DEFAULT_TEXT = "White Bear Automation NFC trigger"
+    private const val DEFAULT_TEXT = "RuleDeck NFC trigger"
 
     fun planTextRecord(label: String): NfcTagWritePlan {
         val text = normalizeLabel(label).ifBlank { DEFAULT_TEXT }

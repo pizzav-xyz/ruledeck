@@ -46,7 +46,7 @@ import java.util.Locale
  *   BOTH the project bucket and the super bucket (pre-project-scoping residue); item notes are
  *   cleaned up. Unknown names are reported as warnings, never failures.
  * - [ACTION_EXPORT_DATA]: the full category ZIP ([SettingsBackup], every category) to `/sdcard/tmp/`
- *   ([EXTRA_PATH] optional `.zip` name, default `shiroikuma-jiyusagyoban_<stamp>.zip`). Written as
+ *   ([EXTRA_PATH] optional `.zip` name, default `RuleDeck_<stamp>.zip`). Written as
  *   `<name>.part` and renamed when complete; a long export answers "still running" and the caller
  *   waits for the final file. Feeds the workspace mirror's `data/` tree.
  * - [ACTION_RUN_TASK]: run a task by name — [EXTRA_TASK] (required) + [EXTRA_PROJECT] (optional
@@ -377,7 +377,7 @@ class WorkspaceTransferReceiver : BroadcastReceiver() {
                         // pure workspace data and start nothing, so the dev loop keeps working on a
                         // stopped app. Running a task would restart automation, which "stopped" forbids.
                         require(!EngineShutdown.refuse(app, "adb bridge (run task)")) {
-                            "White Bear Automation is stopped — open the app to start it again"
+                            "RuleDeck is stopped — open the app to start it again"
                         }
                         val taskName = intent.getStringExtra(EXTRA_TASK)?.trim().orEmpty()
                         require(taskName.isNotEmpty()) { "missing $EXTRA_TASK" }

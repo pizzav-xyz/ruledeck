@@ -147,12 +147,12 @@ object LocalizedProjectExportRun {
 
     /** The note that travels with the bundle, in the language of whoever imports it. */
     fun noteText(report: LocalizedProjectExport.Report, fileName: String, say: Say): String = buildString {
-        appendLine(say.tr("“%1\$s” — a project for White Bear Automation", report.targetProject))
+        appendLine(say.tr("“%1\$s” — a project for RuleDeck", report.targetProject))
         appendLine(say.tr("File: %1\$s", fileName))
         appendLine(say.tr("It holds %1\$d tasks, %2\$d profiles and %3\$d scenes.", report.tasks, report.profiles, report.scenes))
         appendLine()
         appendLine(say.tr("How to import"))
-        appendLine(say.tr("1. In White Bear Automation press “+” and choose “Import JSON…”."))
+        appendLine(say.tr("1. In RuleDeck press “+” and choose “Import JSON…”."))
         appendLine(say.tr("2. Pick this file."))
         appendLine(say.tr("3. On an update, choose “Into existing” for the project “%1\$s” and leave the items on overwrite. The settings you entered are kept.", report.targetProject))
         appendLine()

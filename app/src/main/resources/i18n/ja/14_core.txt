@@ -590,8 +590,8 @@
 : 除外 %1$d 件
 = %1$d settings keep their value on import
 : インポートしても値が保たれる設定：%1$d 件
-= 1. In White Bear Automation press “+” and choose “Import JSON…”.
-: 1. White Bear Automationで「+」を押し、「JSONをインポート…」を選びます。
+= 1. In RuleDeck press “+” and choose “Import JSON…”.
+: 1. RuleDeckで「+」を押し、「JSONをインポート…」を選びます。
 = 2. Pick this file.
 : 2. このファイルを選びます。
 = 3. On an update, choose “Into existing” for the project “%1$s” and leave the items on overwrite. The settings you entered are kept.
@@ -634,8 +634,8 @@
 : 短すぎて確認できないもの
 = Written: %1$s
 : 書き込み先：%1$s
-= “%1$s” — a project for White Bear Automation
-: 「%1$s」 — White Bear Automationのプロジェクト
+= “%1$s” — a project for RuleDeck
+: 「%1$s」 — RuleDeckのプロジェクト
 = “%1$s”: %2$d tasks, %3$d profiles, %4$d scenes
 : 「%1$s」：タスク %2$d 件、プロファイル %3$d 件、シーン %4$d 件
 = transfer|Speed

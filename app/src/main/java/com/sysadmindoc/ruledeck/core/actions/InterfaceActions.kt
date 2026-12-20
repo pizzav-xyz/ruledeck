@@ -42,7 +42,7 @@ internal suspend fun globalAction(ctx: ActionContext, action: Int, label: String
     }
     return ActionResult.Failure(
         if (keyCode != 0) "$label needs the accessibility service enabled, or Shizuku running"
-        else "Enable the White Bear Automation accessibility service in Android settings first",
+        else "Enable the RuleDeck accessibility service in Android settings first",
     )
 }
 

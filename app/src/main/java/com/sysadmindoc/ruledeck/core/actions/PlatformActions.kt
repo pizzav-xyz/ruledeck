@@ -79,7 +79,7 @@ class SetClipboardAction : Action {
         val text = args["text"].orEmpty()
         val cm = ctx.app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             ?: return ActionResult.Failure("clipboard service not available")
-        onMain { cm.setPrimaryClip(ClipData.newPlainText("White Bear Automation", text)) }
+        onMain { cm.setPrimaryClip(ClipData.newPlainText("RuleDeck", text)) }
         ctx.logger("Clipboard set")
         return ActionResult.Success
     }

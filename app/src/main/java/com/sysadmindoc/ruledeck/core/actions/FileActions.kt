@@ -30,7 +30,7 @@ class ReadFileAction : DeclaredAction(ActionCatalog.require("file.read")) {
         val varName = args["var"] ?: args["variable"] ?: "result"
         return try {
             val file = safeTarget(ctx, path, shared = sharedArg(args))
-                ?: return ActionResult.Failure("path is outside White Bear Automation files")
+                ?: return ActionResult.Failure("path is outside RuleDeck files")
             if (!file.exists()) return ActionResult.Failure("no such file: $path")
             if (file.length() > MAX_READ_BYTES) {
                 return ActionResult.Failure("file exceeds ${MAX_READ_BYTES / 1024 / 1024} MB read limit (${file.length()} bytes)")
@@ -63,7 +63,7 @@ class WriteFileAction : DeclaredAction(ActionCatalog.require("file.write")) {
         val text = args["text"] ?: args["content"] ?: ""
         return try {
             val file = safeTarget(ctx, path, shared = sharedArg(args))
-                ?: return ActionResult.Failure("path is outside White Bear Automation files")
+                ?: return ActionResult.Failure("path is outside RuleDeck files")
             val bytes = text.toByteArray(Charsets.UTF_8).size
             if (bytes > MAX_FILE_BYTES) {
                 return ActionResult.Failure("content exceeds ${MAX_FILE_BYTES / 1024 / 1024} MB write limit ($bytes bytes)")
@@ -92,7 +92,7 @@ class AppendFileAction : DeclaredAction(ActionCatalog.require("file.append")) {
         val text = args["text"] ?: args["content"] ?: ""
         return try {
             val file = safeTarget(ctx, path, shared = sharedArg(args))
-                ?: return ActionResult.Failure("path is outside White Bear Automation files")
+                ?: return ActionResult.Failure("path is outside RuleDeck files")
             val bytes = text.toByteArray(Charsets.UTF_8).size
             if (bytes > MAX_FILE_BYTES) {
                 return ActionResult.Failure("append content exceeds ${MAX_FILE_BYTES / 1024 / 1024} MB write limit ($bytes bytes)")
@@ -122,7 +122,7 @@ class DeleteFileAction : DeclaredAction(ActionCatalog.require("file.delete")) {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val path = args["path"] ?: return ActionResult.Failure("missing path")
         return try {
-            val file = safeUserFile(ctx, path, mustExist = true) ?: return ActionResult.Failure("path is outside White Bear Automation files")
+            val file = safeUserFile(ctx, path, mustExist = true) ?: return ActionResult.Failure("path is outside RuleDeck files")
             if (!file.isFile) return ActionResult.Failure("delete only supports files")
             if (file.delete()) {
                 ctx.logger("Delete ${file.name}")
@@ -151,7 +151,7 @@ class ListFilesAction : DeclaredAction(ActionCatalog.require("file.list")) {
         val varName = args["var"] ?: args["variable"] ?: "result"
         val pattern = args["pattern"].orEmpty().trim()
         return try {
-            val dir = safeUserFile(ctx, path, mustExist = true) ?: return ActionResult.Failure("path is outside White Bear Automation files")
+            val dir = safeUserFile(ctx, path, mustExist = true) ?: return ActionResult.Failure("path is outside RuleDeck files")
             if (!dir.isDirectory) return ActionResult.Failure("path is not a directory")
             val matcher = if (pattern.isEmpty()) {
                 null
@@ -216,9 +216,9 @@ class MoveFileAction : Action {
         val fromShared = both || sharedArg(args, "from_shared")
         val toShared = both || sharedArg(args, "to_shared")
         val src = safeTarget(ctx, fromArg, mustExist = true, shared = fromShared)
-            ?: return ActionResult.Failure("source is outside White Bear Automation files")
+            ?: return ActionResult.Failure("source is outside RuleDeck files")
         val dest = safeTarget(ctx, toArg, shared = toShared)
-            ?: return ActionResult.Failure("destination is outside White Bear Automation files")
+            ?: return ActionResult.Failure("destination is outside RuleDeck files")
         return try {
             dest.parentFile?.mkdirs()
             val ok = src.renameTo(dest) || run {
@@ -249,7 +249,7 @@ class MakeDirectoryAction : Action {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val path = args["path"] ?: return ActionResult.Failure("missing path")
         val dir = safeTarget(ctx, path, shared = sharedArg(args))
-            ?: return ActionResult.Failure("path is outside White Bear Automation files")
+            ?: return ActionResult.Failure("path is outside RuleDeck files")
         return if (dir.isDirectory || dir.mkdirs()) {
             ctx.logger("Created directory ${dir.name}")
             ActionResult.Success
@@ -272,7 +272,7 @@ class OpenFileAction : Action {
 
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val path = args["path"] ?: return ActionResult.Failure("missing path")
-        val file = safeUserFile(ctx, path, mustExist = true) ?: return ActionResult.Failure("path is outside White Bear Automation files")
+        val file = safeUserFile(ctx, path, mustExist = true) ?: return ActionResult.Failure("path is outside RuleDeck files")
         return try {
             val uri = FileProvider.getUriForFile(ctx.app, "${ctx.app.packageName}.fileprovider", file)
             val mime = args["mime"]?.takeIf { it.isNotBlank() }

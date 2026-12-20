@@ -3475,7 +3475,7 @@ fun registerActionMetadata() {
                 ActionField("title", "Title", hint = "dialog title"),
                 ActionField("separator", "Separator", hint = "joins the packages (default: space)"),
                 ActionField("include_self", "Include this app", FieldType.DROPDOWN, options = listOf("", "true"),
-                    hint = "true = White Bear Automation itself appears in the grid (for backup-target lists); default hides it"),
+                    hint = "true = RuleDeck itself appears in the grid (for backup-target lists); default hides it"),
                 ActionField("timeout", "Close after (s)", FieldType.NUMBER, hint = "0 = wait indefinitely"),
             )
         )

@@ -28,7 +28,7 @@ object OnseWarning {
 
     private const val TAG = "OnseWarning"
     private const val CHANNEL_ID = "opentasker.urgent"
-    private const val CHANNEL_NAME = "White Bear Automation urgent"
+    private const val CHANNEL_NAME = "RuleDeck urgent"
     private const val NOTIFICATION_ID = 0x0A5E
     private const val REQUEST_OPEN = 0x0A5E
 

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" width="120" alt="White Bear Automation"/>
+<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" width="120" alt="RuleDeck"/>
 
-# White Bear Automation
+# RuleDeck
 
 **English-only Android automation with Material 3 Expressive**
 
