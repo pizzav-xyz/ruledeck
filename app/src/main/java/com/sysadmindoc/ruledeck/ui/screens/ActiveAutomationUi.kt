@@ -84,6 +84,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.res.pluralStringResource
@@ -132,6 +133,7 @@ import com.sysadmindoc.ruledeck.ui.components.TabAction
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 import com.sysadmindoc.ruledeck.ui.components.ThemedSnackbarHost
 import com.sysadmindoc.ruledeck.ui.components.TabActionsFab
+import com.sysadmindoc.ruledeck.ui.components.TabActionsToolbarButton
 import com.sysadmindoc.ruledeck.ui.components.ThemedDropdownMenu
 import com.sysadmindoc.ruledeck.ui.theme.DesignSystem
 import com.sysadmindoc.ruledeck.ui.theme.selectedContainerColor
@@ -259,7 +261,12 @@ private val primaryNavigationScreens = listOf(
     RuleDeckScreen.RunLog,
 )
 
-private val secondaryNavigationRows = RuleDeckScreen.entries.filterNot { it in primaryNavigationScreens }.chunked(2)
+private val secondaryNavigationRows = listOf(
+    listOf(RuleDeckScreen.Projects, RuleDeckScreen.Flow),
+    listOf(RuleDeckScreen.Scenes, RuleDeckScreen.Widgets),
+    listOf(RuleDeckScreen.Monitor, RuleDeckScreen.Inspector),
+    listOf(RuleDeckScreen.Setup, RuleDeckScreen.Help),
+)
 
 private fun RuleDeckScreen.icon(): ImageVector = when (this) {
     RuleDeckScreen.Profiles -> Icons.Filled.Layers
@@ -294,7 +301,8 @@ internal data class ContextEditState(
  * Drives the top-bar expand/collapse-all toggle for a list tab: returns (anyExpanded, onToggle) where
  * onToggle collapses everything if any card is open, otherwise expands every visible card.
  */
-private fun <K> expandAllControl(map: SnapshotStateMap<K, Boolean>, keys: List<K>): Pair<Boolean, () -> Unit> {
+private fun <K> expandAllControl(map: SnapshotStateMap<K, Boolean>, keys: List<K>): Pair<Boolean, () -> Unit>? {
+    if (keys.isEmpty()) return null
     val anyExpanded = keys.any { map[it] == true }
     return anyExpanded to { keys.forEach { map[it] = !anyExpanded } }
 }
@@ -728,7 +736,7 @@ fun ActiveAutomationUi(
 
     var showMoreDestinations by rememberSaveable { mutableStateOf(false) }
     val headerDetail = when (screen) {
-        RuleDeckScreen.Profiles -> if (profiles.isEmpty()) null else
+        RuleDeckScreen.Profiles -> if (profiles.isEmpty()) tr(screen.label) else
             stringResource(R.string.header_profiles_detail, profiles.count { it.enabled }, profiles.size)
         RuleDeckScreen.Tasks -> if (tasks.isEmpty()) null else {
             val actions = tasks.sumOf { it.actions.size }
@@ -773,7 +781,15 @@ fun ActiveAutomationUi(
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
                     Text(BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                secondaryNavigationRows.forEach { destinations ->
+                secondaryNavigationRows.forEachIndexed { index, destinations ->
+                    if (index == 0 || index == 2) {
+                        Text(
+                            if (index == 0) tr("Workspace") else tr("Tools and support"),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 8.dp, top = 8.dp),
+                        )
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         destinations.forEach { destination ->
                             val openAppearance: (() -> Unit)? = if (destination == RuleDeckScreen.Setup) ({
@@ -895,12 +911,12 @@ fun ActiveAutomationUi(
         )
     }
 
-    Scaffold(
-        modifier = modifier
-            .fillMaxSize()
-            .imePadding(),
-        snackbarHost = { ThemedSnackbarHost(snackbarHostState) },
-        topBar = {
+    val toolbarLabel = when (screen) {
+        RuleDeckScreen.Tasks -> tr("Task actions")
+        RuleDeckScreen.Profiles -> tr("Profile actions")
+        else -> null
+    }
+    val workspaceBar: @Composable (List<TabAction>) -> Unit = { tabActions ->
             TopAppBar(
                 title = {
                     Column {
@@ -945,6 +961,7 @@ fun ActiveAutomationUi(
                             )
                         }
                     }
+                    if (toolbarLabel != null) TabActionsToolbarButton(tabActions, toolbarLabel)
                     var showOverflow by remember { mutableStateOf(false) }
                     // Tap = overflow menu; long-press = jump straight to 白い熊 自由作業盤 UI.
                     Box(
@@ -1005,15 +1022,13 @@ fun ActiveAutomationUi(
                     }
                 },
             )
-        },
-        floatingActionButton = {
-            // The fork's uniform per-tab "+" menu: New <item> / Import JSON / Export <selection> (set
-            // apart by a divider). Import routes through the unified bundle flow; export reuses the
-            // selective-export bundle (exportSelectionBundle).
+    }
+
+    fun tabActions(): List<TabAction> {
             val importJson = TabAction("Import JSON…", Icons.Filled.Download) {
                 ruleDeckBundleImportLauncher.launch(RULEDECK_BUNDLE_MIME_TYPES)
             }
-            val actions: List<TabAction> = when (screen) {
+            return when (screen) {
                 RuleDeckScreen.Profiles -> listOf(
                     TabAction(if (tasks.isEmpty()) "New profile (needs a task)" else "New profile", Icons.Filled.Add) {
                         if (tasks.isEmpty()) showCreateTaskDialog = true else showCreateProfileDialog = true
@@ -1116,15 +1131,26 @@ fun ActiveAutomationUi(
                 RuleDeckScreen.Monitor,
                 RuleDeckScreen.Help -> emptyList()
             }
-            TabActionsFab(actions)
-        },
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize().imePadding(),
+        snackbarHost = { ThemedSnackbarHost(snackbarHostState) },
+        topBar = { workspaceBar(if (toolbarLabel != null) tabActions() else emptyList()) },
+        floatingActionButton = { if (toolbarLabel == null) TabActionsFab(tabActions()) },
         bottomBar = {
             NavigationBar {
+                val colors = NavigationBarItemDefaults.colors(
+                    indicatorColor = MaterialTheme.colorScheme.primary,
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                )
                 primaryNavigationScreens.forEach { destination ->
+                    val selected = screen == destination
                     NavigationBarItem(
-                        selected = screen == destination,
+                        selected = selected,
+                        colors = colors,
                         onClick = { screenOrdinal = destination.ordinal },
-                        label = { Text(tr(destination.label)) },
+                        label = { Text(tr(destination.label), fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium) },
                         icon = {
                             Box {
                                 Icon(destination.icon(), contentDescription = null)
@@ -1136,11 +1162,13 @@ fun ActiveAutomationUi(
                         },
                     )
                 }
+                val moreSelected = screen !in primaryNavigationScreens
                 NavigationBarItem(
-                    selected = screen !in primaryNavigationScreens,
+                    selected = moreSelected,
+                    colors = colors,
                     onClick = { showMoreDestinations = true },
                     icon = { Icon(Icons.Filled.GridView, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_more)) },
+                    label = { Text(stringResource(R.string.nav_more), fontWeight = if (moreSelected) FontWeight.Bold else FontWeight.Medium) },
                 )
             }
         },
@@ -1610,9 +1638,9 @@ fun ActiveAutomationUi(
             openActionEdit(task, metadata)
         }
         if (prefs.advancedActionPicker) {
-            AdvancedActionPickerScreen(onDismiss = { clearActionPicker() }, onSelect = onSelectAction)
+            AdvancedActionPickerScreen(taskName = task.name, onDismiss = { clearActionPicker() }, onSelect = onSelectAction)
         } else {
-            ActionPickerDialog(onDismiss = { clearActionPicker() }, onSelect = onSelectAction)
+            ActionPickerDialog(taskName = task.name, onDismiss = { clearActionPicker() }, onSelect = onSelectAction)
         }
     }
 

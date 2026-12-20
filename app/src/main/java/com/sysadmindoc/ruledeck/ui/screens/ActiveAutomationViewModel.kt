@@ -29,6 +29,8 @@ import com.sysadmindoc.ruledeck.core.model.ProjectFilter
 import com.sysadmindoc.ruledeck.core.model.RunLogEntry
 import com.sysadmindoc.ruledeck.core.model.Scene
 import com.sysadmindoc.ruledeck.core.model.Task
+import com.sysadmindoc.ruledeck.core.model.VariableNamePolicy
+import com.sysadmindoc.ruledeck.core.engine.ActionTraceStatus
 import com.sysadmindoc.ruledeck.core.model.Variable
 import com.sysadmindoc.ruledeck.core.logging.AppLogger
 import com.sysadmindoc.ruledeck.core.plugins.locale.LocaleConditionGrantStore
@@ -1309,10 +1311,19 @@ class ActiveAutomationViewModel(
                     task = task,
                     source = "Manual run",
                 )
-                events.send(UiMessage(
-                    if (result.report.success) tr("%1\$s succeeded (%2\$sms)", task.name, result.report.durationMs)
-                    else tr("%1\$s failed (%2\$sms)", task.name, result.report.durationMs)
-                ))
+                val report = result.report
+                // Only a successful, literal global assignment can point to a durable result.
+                // Never put values or expanded expressions in the snackbar.
+                val step = report.traces.singleOrNull()
+                val target = if (report.success && step?.actionType == "var.set" && step.status == ActionTraceStatus.SUCCESS) {
+                    task.actions.getOrNull(step.index)?.args?.get("name")?.trim()
+                        ?.takeIf { '%' !in it && VariableNamePolicy.isGlobal(it) }
+                } else null
+                events.send(UiMessage(when {
+                    target != null -> tr("%1\$s succeeded · Set %%%2\$s", task.name, target)
+                    report.success -> tr("%1\$s succeeded (%2\$sms)", task.name, report.durationMs)
+                    else -> tr("%1\$s failed (%2\$sms)", task.name, report.durationMs)
+                }))
             } finally {
                 _runActionBusy.value = false
             }

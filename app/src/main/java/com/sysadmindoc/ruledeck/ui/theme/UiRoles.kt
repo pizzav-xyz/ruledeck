@@ -74,17 +74,22 @@ enum class UiRole(
     HEADING("heading", RoleSection.TEXT, "Section headings", "The heading of a section on a settings page", { accent }),
 
     // ---- buttons
-    BUTTON_MAIN_FRAME("button_main_frame", RoleSection.BUTTONS, "Primary button", "Background of the main action", { this[SCHEME_PRIMARY] }),
-    BUTTON_MAIN_LABEL("button_main_label", RoleSection.BUTTONS, "Primary label", "Text on the main action", {
-        val fill = this[BUTTON_MAIN_FRAME]
+    // Keep the original stroke and ink keys for transparent controls and imported themes.
+    BUTTON_MAIN_FRAME("button_main_frame", RoleSection.BUTTONS, "Primary outline", "Border on transparent primary controls", { this[SCHEME_PRIMARY] }),
+    BUTTON_MAIN_LABEL("button_main_label", RoleSection.BUTTONS, "Primary outline label", "Text on transparent primary controls", { this[SCHEME_PRIMARY] }),
+    BUTTON_FRAME("button_frame", RoleSection.BUTTONS, "Secondary outline", "Border on transparent secondary controls", { this[SCHEME_PRIMARY] }),
+    BUTTON_LABEL("button_label", RoleSection.BUTTONS, "Secondary outline label", "Text on transparent secondary controls", { this[SCHEME_PRIMARY] }),
+    BUTTON_FILL("button_fill", RoleSection.BUTTONS, "Primary button", "Background of the main action", { this[SCHEME_PRIMARY] }),
+    BUTTON_ON_FILL("button_on_fill", RoleSection.BUTTONS, "Primary label", "Text on the main action", {
+        val fill = this[BUTTON_FILL]
         if (fill == this[SCHEME_PRIMARY]) this[SCHEME_ON_PRIMARY] else on(fill)
     }),
-    BUTTON_FRAME("button_frame", RoleSection.BUTTONS, "Tonal button", "Background of secondary actions", { this[SCHEME_SECONDARY_CONTAINER] }),
-    BUTTON_LABEL("button_label", RoleSection.BUTTONS, "Tonal label", "Text on secondary actions", {
-        val fill = this[BUTTON_FRAME]
+    BUTTON_TONAL("button_tonal", RoleSection.BUTTONS, "Tonal button", "Background of secondary actions", { this[SCHEME_SECONDARY_CONTAINER] }),
+    BUTTON_ON_TONAL("button_on_tonal", RoleSection.BUTTONS, "Tonal label", "Text on secondary actions", {
+        val fill = this[BUTTON_TONAL]
         if (fill == this[SCHEME_SECONDARY_CONTAINER]) this[SCHEME_ON_SECONDARY_CONTAINER] else on(fill)
     }),
-    DELETE("delete", RoleSection.BUTTONS, "Delete", "Frame and label of an action that deletes, and the icon of such a menu row", { scheme.error.toArgb() }),
+    DELETE("delete", RoleSection.BUTTONS, "Delete", "Label and icon of a destructive action", { scheme.error.toArgb() }),
     FAB_RING("fab_ring", RoleSection.BUTTONS, "Floating button · outline", "Optional outline around the add button", { 0 }),
     FAB_GLYPH("fab_glyph", RoleSection.BUTTONS, "Floating button · glyph", "The + inside the round button", { scheme.onPrimaryContainer.toArgb() }),
     FAB_GROUND("fab_ground", RoleSection.BUTTONS, "Floating button · ground", "What shows inside the ring", { scheme.primaryContainer.toArgb() }),

@@ -17,8 +17,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DataObject
 import androidx.compose.material.icons.filled.Delete
@@ -27,9 +27,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.FilledTonalIconToggleButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +42,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
@@ -52,7 +49,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
@@ -60,6 +56,9 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,8 +83,10 @@ import com.sysadmindoc.ruledeck.ui.utils.expandCollapseToggle
 
 private val SENSITIVE_NAMES = setOf("password", "token", "secret", "key", "credential", "auth")
 
-private fun isSensitive(name: String): Boolean =
-    SENSITIVE_NAMES.any { name.lowercase().contains(it) }
+private fun Variable.isSensitive(): Boolean =
+    isSecret || SENSITIVE_NAMES.any { name.contains(it, ignoreCase = true) }
+
+private fun Variable.displayValue(): String = if (isSensitive()) "***" else value
 
 /** Stable selection key for a variable (name alone isn't unique across scopes). */
 fun variableKey(v: Variable): String = "${v.projectId}:${v.name}"
@@ -120,7 +121,7 @@ fun VariablesScreen(
     }
     var searchQuery by remember { mutableStateOf("") }
     var editTarget by remember { mutableStateOf<Variable?>(null) }
-    var cleanupExpanded by rememberSaveable { mutableStateOf(false) }
+    var cleanupExpanded by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val selectionActive = selectedKeys.isNotEmpty()
 
@@ -128,7 +129,7 @@ fun VariablesScreen(
         if (searchQuery.isBlank()) variables
         else variables.filter {
             it.name.contains(searchQuery, ignoreCase = true) ||
-                it.value.contains(searchQuery, ignoreCase = true)
+                (!it.isSensitive() && it.value.contains(searchQuery, ignoreCase = true))
         }
     }
 
@@ -143,17 +144,18 @@ fun VariablesScreen(
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val searchColor = MaterialTheme.colorScheme.surfaceContainerHigh
             val searchHint = tr("Search variables")
+            val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
             TextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 modifier = Modifier.weight(1f).semantics { contentDescription = searchHint },
-                placeholder = { Text(searchHint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                placeholder = { Text(if (compact) tr("Search") else searchHint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = if (searchQuery.isNotEmpty()) {
@@ -172,32 +174,16 @@ fun VariablesScreen(
                 ),
             )
             val dead = deadGlobals.deadCount
-            BadgedBox(
-                badge = {
-                    if (dead > 0) {
-                        Badge(
-                            modifier = Modifier.clearAndSetSemantics {},
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        ) {
-                            Text(dead.toString())
-                        }
-                    }
+            val cleanupLabel = tr("Clean up dead globals (%1\$s)", dead)
+            FilterChip(
+                selected = cleanupExpanded,
+                onClick = {
+                    cleanupExpanded = !cleanupExpanded
+                    if (cleanupExpanded) listState.requestScrollToItem(0)
                 },
-            ) {
-                FilledTonalIconToggleButton(
-                    checked = cleanupExpanded,
-                    onCheckedChange = {
-                        cleanupExpanded = it
-                        if (it) listState.requestScrollToItem(0)
-                    },
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(
-                        Icons.Filled.CleaningServices,
-                        contentDescription = if (dead > 0) tr("Clean up dead globals (%1\$s)", dead) else tr("Clean up dead globals"),
-                    )
-                }
-            }
+                label = { Text(tr("Clean up (%1\$s)", dead)) },
+                modifier = Modifier.semantics { contentDescription = cleanupLabel },
+            )
         }
         if (projects.isNotEmpty()) {
             ProjectFilterChips(projects, projectFilter, onSelectProject, onReorderProjects)
@@ -284,9 +270,9 @@ private fun DeadGlobalsSection(
     onCleanup: () -> Unit,
     onCollapse: () -> Unit,
 ) {
-    var showShadow by rememberSaveable { mutableStateOf(false) }
-    var showOrphan by rememberSaveable { mutableStateOf(false) }
-    var showDangling by rememberSaveable { mutableStateOf(false) }
+    var showShadow by remember { mutableStateOf(false) }
+    var showOrphan by remember { mutableStateOf(false) }
+    var showDangling by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     val dead = report.deadCount
     Surface(
@@ -315,15 +301,15 @@ private fun DeadGlobalsSection(
                 if (showShadow) {
                     val projName = remember(projects) { projects.associate { it.id to it.name } }
                     report.shadowCopies.forEach { s ->
-                        DeadItemRow("%${s.variable.name}", "→ ${projName[s.twinProjectId] ?: tr("project #%1\$s", s.twinProjectId)}", s.variable.value)
+                        DeadItemRow(s.variable, "→ ${projName[s.twinProjectId] ?: tr("project #%1\$s", s.twinProjectId)}")
                     }
                 }
                 DeadCatRow(tr("Orphans (referenced nowhere)"), report.orphans.size, tr("delete"),
                     report.orphans.isNotEmpty(), showOrphan) { showOrphan = !showOrphan }
-                if (showOrphan) report.orphans.forEach { v -> DeadItemRow("%${v.name}", "", v.value) }
+                if (showOrphan) report.orphans.forEach { v -> DeadItemRow(v, "") }
                 DeadCatRow(tr("Dangling project-globals (dead project)"), report.dangling.size, tr("delete"),
                     report.dangling.isNotEmpty(), showDangling) { showDangling = !showDangling }
-                if (showDangling) report.dangling.forEach { v -> DeadItemRow("%${v.name}", tr("✗ proj #%1\$s", v.projectId), v.value) }
+                if (showDangling) report.dangling.forEach { v -> DeadItemRow(v, tr("✗ proj #%1\$s", v.projectId)) }
                 DeadCatRow(tr("Proper globals (in use)"), report.proper.size, tr("keep"), false, false, null)
                 Button(
                     onClick = { confirm = true },
@@ -371,7 +357,7 @@ private fun DeadCatRow(label: String, count: Int, action: String, highlight: Boo
 
 /** One dead variable's detail line: `%name` · where (twin project, for a shadow) · value. */
 @Composable
-private fun DeadItemRow(name: String, where: String, value: String) {
+private fun DeadItemRow(variable: Variable, where: String) {
     // A variable's name wears the colour it has in the list below — the settable "variable name" colour.
     val themePrefs by ThemeStore.state.collectAsState()
     Row(
@@ -379,12 +365,12 @@ private fun DeadItemRow(name: String, where: String, value: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(name, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
+        Text("%${variable.name}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold, color = Color(themePrefs.varNameColor), maxLines = 1)
         if (where.isNotEmpty()) {
             Text(where, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
-        Text(value, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
+        Text(variable.displayValue(), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
     }
 }
@@ -443,11 +429,7 @@ private fun VariableRow(
     val themePrefs by ThemeStore.state.collectAsState()
     // The protection of this NAME on this phone (VariableGuard); kept on the phone only.
     var guardLevel by remember(variable.name) { mutableStateOf(VariableGuard.level(variable.name)) }
-    val value = when {
-        isSensitive(variable.name) -> "***"
-        expanded -> variable.value
-        else -> variable.value.ifBlank { "—" }
-    }
+    val value = variable.displayValue()
     Surface(
         shape = shape,
         color = when {
@@ -463,8 +445,8 @@ private fun VariableRow(
                 onLongPress = onLongPress,
                 onToggleSelect = onToggleSelect,
                 onTapNormal = onToggleExpanded,
-            ).padding(horizontal = 16.dp, vertical = 10.dp + themePrefs.varRowPadDp.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            ).heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = themePrefs.varRowPadDp.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -480,7 +462,7 @@ private fun VariableRow(
                 }
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(themePrefs.varRowPadDp.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
                         text = "%${variable.name}",
@@ -500,7 +482,7 @@ private fun VariableRow(
                         },
                     )
                     Text(
-                        text = value,
+                        text = if (expanded) value else value.ifBlank { "—" },
                         style = MaterialTheme.typography.bodyLarge,
                         fontSize = themePrefs.varValueSizeSp.sp,
                         color = Color(themePrefs.varValueColor),
@@ -583,6 +565,7 @@ private fun EditVariableDialog(
     onDismiss: () -> Unit,
     onSave: (String) -> Unit,
 ) {
+    val sensitive = variable.isSensitive()
     var value by remember { mutableStateOf(variable.value) }
 
     AlertDialog(
@@ -592,6 +575,8 @@ private fun EditVariableDialog(
             OutlinedTextField(
                 value = value,
                 onValueChange = { value = it },
+                visualTransformation = if (sensitive) PasswordVisualTransformation() else VisualTransformation.None,
+                keyboardOptions = if (sensitive) KeyboardOptions(keyboardType = KeyboardType.Password) else KeyboardOptions.Default,
                 label = { Text(stringResource(R.string.variables_value_label, variable.name)) },
                 modifier = Modifier.fillMaxWidth(),
             )

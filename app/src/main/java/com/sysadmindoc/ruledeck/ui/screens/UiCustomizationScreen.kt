@@ -833,8 +833,14 @@ fun UiCustomizationScreen(
             }
             "flash" -> {
             item { FlashPreview(level = 1, prefs = prefs) }
-            item { ColorRow(1, tr("Background"), prefs.flashBackground, ColorTarget.FlashBackground) { colorTarget = it } }
-            item { ColorRow(1, tr("Text"), prefs.flashText, ColorTarget.FlashText) { colorTarget = it } }
+            item {
+                ColorRow(1, tr("Background"), prefs.flashBackground, ColorTarget.FlashBackground,
+                    isDefault = prefs.flashBackgroundOverride == null) { colorTarget = it }
+            }
+            item {
+                ColorRow(1, tr("Text"), prefs.flashText, ColorTarget.FlashText,
+                    isDefault = prefs.flashTextOverride == null) { colorTarget = it }
+            }
             item { ColorRow(1, tr("Border color"), prefs.flashBorder, ColorTarget.FlashBorder) { colorTarget = it } }
             item {
                 SliderRow(
@@ -843,7 +849,7 @@ fun UiCustomizationScreen(
                     value = prefs.flashBorderWidthDp,
                     valueText = "${prefs.flashBorderWidthDp} dp",
                     range = 0f..ThemePrefs.FLASH_BORDER_WIDTH_MAX.toFloat(),
-                    onChange = { v -> ThemeStore.update { it.copy(flashBorderWidthDp = v) } },
+                    onChange = { v -> ThemeStore.update { it.copy(flashBorderWidthOverrideDp = v) } },
                 )
             }
             item {
@@ -870,8 +876,7 @@ fun UiCustomizationScreen(
                 WeightRow(
                     level = 1,
                     weight = prefs.flashFontWeight,
-                    // Flash weight must stay 100..900 (FontWeight(0) is invalid); map "Default" to Bold.
-                    onPick = { w -> ThemeStore.update { it.copy(flashFontWeight = if (w == 0) 700 else w) } },
+                    onPick = { w -> ThemeStore.update { it.copy(flashFontWeight = if (w == 0) ThemeStore.defaults.flashFontWeight else w) } },
                 )
             }
 
@@ -1674,7 +1679,7 @@ fun UiCustomizationScreen(
                     onClick = {
                         // One update: the page's own colour table back to its defaults, and no role set apart.
                         ThemeStore.update { p ->
-                            ColorTarget.entries.fold(p) { acc, target -> target.set(acc, target.get(ThemeStore.defaults)) }
+                            ColorTarget.entries.fold(p) { acc, target -> target.reset(acc) }
                                 .copy(roleOverrides = emptyMap())
                         }
                         confirmResetColours = false
@@ -1724,7 +1729,7 @@ fun UiCustomizationScreen(
             initial = target.get(prefs),
             onDismiss = { colorTarget = null },
             onDefault = {
-                ThemeStore.update { target.set(it, target.get(ThemeStore.defaults)) }
+                ThemeStore.update { target.reset(it) }
                 colorTarget = null
             },
             onConfirm = { argb ->
@@ -2284,13 +2289,14 @@ private fun ColorRow(
     target: ColorTarget,
     icon: ImageVector = Icons.Filled.Palette,
     iconRole: IconRole = IconRole.VIEW,
+    isDefault: Boolean = value == target.get(ThemeStore.defaults),
     onPick: (ColorTarget) -> Unit,
 ) {
     RowScaffold(level, onClick = { onPick(target) }, icon = icon, iconRole = iconRole) {
         Column(Modifier.weight(1f)) {
             RowLabel(label)
             RowValue(
-                if (value == target.get(ThemeStore.defaults)) tr("Default - %1\$s", hex6(value)) else hex6(value),
+                if (isDefault) tr("Default - %1\$s", hex6(value)) else hex6(value),
                 style = MaterialTheme.typography.labelSmall,
             )
         }
@@ -3093,6 +3099,12 @@ private enum class ColorTarget(val label: String) {
         VarValue -> p.varValueColor
     }
 
+    fun reset(p: ThemePrefs): ThemePrefs = when (this) {
+        FlashBackground -> p.copy(flashBackgroundOverride = null)
+        FlashText -> p.copy(flashTextOverride = null)
+        else -> set(p, get(ThemeStore.defaults))
+    }
+
     fun set(p: ThemePrefs, value: Int): ThemePrefs = when (this) {
         Background -> p.copy(background = value)
         Text -> p.copy(text = value)
@@ -3100,8 +3112,8 @@ private enum class ColorTarget(val label: String) {
         Accent -> p.copy(accent = value)
         Surface -> p.copy(surface = value)
         Border -> p.copy(border = value)
-        FlashBackground -> p.copy(flashBackground = value)
-        FlashText -> p.copy(flashText = value)
+        FlashBackground -> p.copy(flashBackgroundOverride = value)
+        FlashText -> p.copy(flashTextOverride = value)
         FlashBorder -> p.copy(flashBorder = value)
         ImportConflict -> p.copy(importConflictColor = value)
         OvalBarBorder -> p.copy(ovalBarBorderColor = value)

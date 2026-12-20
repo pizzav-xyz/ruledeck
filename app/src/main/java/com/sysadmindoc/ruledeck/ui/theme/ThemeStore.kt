@@ -8,6 +8,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.expressiveLightColorScheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import com.sysadmindoc.ruledeck.core.ocr.OcrTuning
 import com.sysadmindoc.ruledeck.i18n.tr
@@ -45,10 +47,11 @@ data class ThemePrefs(
     val uiSectionOrder: String = "",
     val uiSectionsOpen: String = "",
     // ---- Flash / toast (the transient snackbar that reports task results) -----------------------
-    val flashBackground: Int = scheme.inverseSurface.toArgb(),
-    val flashText: Int = scheme.inverseOnSurface.toArgb(),
+    // Keep only explicit choices in copy() and backups, not their derived counterparts.
+    val flashBackgroundOverride: Int? = null,
+    val flashTextOverride: Int? = null,
     val flashBorder: Int = scheme.inversePrimary.toArgb(),
-    val flashBorderWidthDp: Int = 0,
+    val flashBorderWidthOverrideDp: Int? = null,
     val flashCornerRadiusDp: Int = 16,
     val flashTextSizeSp: Int = 14,
     val flashFontWeight: Int = 500,
@@ -180,6 +183,14 @@ data class ThemePrefs(
     val chartColorSleepRem: Int = 0xFF3987E5.toInt(),       // REM
     val chartColorSleepAwake: Int = 0xFFD95926.toInt(),     // 覚醒
 ) {
+    val flashBackground = flashColor(flashBackgroundOverride, flashTextOverride, scheme.inverseSurface.toArgb())
+    val flashText = flashColor(flashTextOverride, flashBackgroundOverride, scheme.inverseOnSurface.toArgb())
+    val flashBorderWidthDp get() = flashBorderWidthOverrideDp ?: 0
+
+    // An action can request a border, but an explicit global zero still turns it off.
+    internal fun flashActionBorderWidthDp(borderColor: Int?): Int =
+        flashBorderWidthOverrideDp ?: if (borderColor != null) 1 else 0
+
     companion object {
         const val BLACK = 0xFF000000.toInt()
         const val NEAR_BLACK = 0xFF0D0D0D.toInt()  // card/surface, subtly above the background
@@ -271,6 +282,16 @@ data class ThemePrefs(
 
         val DEFAULT = ThemePrefs()
     }
+}
+
+/** Preserve explicit pairs. For a single override, keep the inherited color only if it still reads. */
+internal fun flashColor(chosen: Int?, opposite: Int?, inherited: Int): Int {
+    if (chosen != null) return chosen
+    if (opposite == null) return inherited
+    val a = Color(opposite).luminance()
+    val b = Color(inherited).luminance()
+    if (maxOf(a, b) + 0.05f >= 4.5f * (minOf(a, b) + 0.05f)) return inherited
+    return if (a > 0.179f) ThemePrefs.BLACK else Color.White.toArgb()
 }
 
 /** One option in the font picker. [fileName] is "" (system), [ThemeStore.MONOSPACE], or a file. */
@@ -511,7 +532,7 @@ object ThemeStore {
     private fun ThemePrefs.normalized(): ThemePrefs = copy(
         borderWidthDp = borderWidthDp.coerceIn(0, ThemePrefs.BORDER_WIDTH_MAX),
         fontScalePct = fontScalePct.coerceIn(ThemePrefs.SCALE_MIN, ThemePrefs.SCALE_MAX),
-        flashBorderWidthDp = flashBorderWidthDp.coerceIn(0, ThemePrefs.FLASH_BORDER_WIDTH_MAX),
+        flashBorderWidthOverrideDp = flashBorderWidthOverrideDp?.coerceIn(0, ThemePrefs.FLASH_BORDER_WIDTH_MAX),
         flashCornerRadiusDp = flashCornerRadiusDp.coerceIn(0, ThemePrefs.FLASH_CORNER_MAX),
         flashTextSizeSp = flashTextSizeSp.coerceIn(ThemePrefs.FLASH_TEXT_MIN, ThemePrefs.FLASH_TEXT_MAX),
         flashFontWeight = flashFontWeight.coerceIn(ThemePrefs.FONT_WEIGHT_MIN, ThemePrefs.FONT_WEIGHT_MAX),
@@ -578,6 +599,7 @@ object ThemeStore {
     private fun load(): ThemePrefs {
         val d = defaults
         val seeded = prefs.getBoolean(K_SEEDED, false)
+        fun overrideInt(key: String): Int? = if (prefs.contains(key)) prefs.getInt(key, 0) else null
         fun color(key: String, fallback: Int, legacy: Int): Int {
             val value = prefs.getInt(key, fallback)
             return if (seeded && value == legacy) fallback else value
@@ -599,10 +621,10 @@ object ThemeStore {
             roleOverrides = UiRoles.decode(prefs.getString(K_ROLE_OVERRIDES, "").orEmpty()),
             uiSectionOrder = prefs.getString(K_UI_SECTION_ORDER, "").orEmpty(),
             uiSectionsOpen = prefs.getString(K_UI_SECTIONS_OPEN, "").orEmpty(),
-            flashBackground = color(K_FLASH_BACKGROUND, d.flashBackground, ThemePrefs.BLACK),
-            flashText = color(K_FLASH_TEXT, d.flashText, ThemePrefs.YELLOW),
+            flashBackgroundOverride = overrideInt(K_FLASH_BACKGROUND)?.takeUnless { seeded && it == ThemePrefs.BLACK },
+            flashTextOverride = overrideInt(K_FLASH_TEXT)?.takeUnless { seeded && it == ThemePrefs.YELLOW },
             flashBorder = color(K_FLASH_BORDER, d.flashBorder, ThemePrefs.YELLOW),
-            flashBorderWidthDp = prefs.getInt(K_FLASH_BORDER_WIDTH, d.flashBorderWidthDp),
+            flashBorderWidthOverrideDp = overrideInt(K_FLASH_BORDER_WIDTH),
             flashCornerRadiusDp = prefs.getInt(K_FLASH_CORNER, d.flashCornerRadiusDp),
             flashTextSizeSp = prefs.getInt(K_FLASH_TEXT_SIZE, d.flashTextSizeSp),
             flashFontWeight = prefs.getInt(K_FLASH_FONT_WEIGHT, d.flashFontWeight),
@@ -718,6 +740,9 @@ object ThemeStore {
             fun color(key: String, value: Int, fallback: Int) {
                 if (value == fallback) remove(key) else putInt(key, value)
             }
+            fun overrideInt(key: String, value: Int?) {
+                if (value == null) remove(key) else putInt(key, value)
+            }
             color(K_BACKGROUND, p.background, d.background)
             color(K_TEXT, p.text, d.text)
             color(K_TEXT_SECONDARY, p.textSecondary, d.textSecondary)
@@ -733,10 +758,10 @@ object ThemeStore {
             putString(K_ROLE_OVERRIDES, UiRoles.encode(p.roleOverrides))
             putString(K_UI_SECTION_ORDER, p.uiSectionOrder)
             putString(K_UI_SECTIONS_OPEN, p.uiSectionsOpen)
-            color(K_FLASH_BACKGROUND, p.flashBackground, d.flashBackground)
-            color(K_FLASH_TEXT, p.flashText, d.flashText)
+            overrideInt(K_FLASH_BACKGROUND, p.flashBackgroundOverride)
+            overrideInt(K_FLASH_TEXT, p.flashTextOverride)
             color(K_FLASH_BORDER, p.flashBorder, d.flashBorder)
-            putInt(K_FLASH_BORDER_WIDTH, p.flashBorderWidthDp)
+            overrideInt(K_FLASH_BORDER_WIDTH, p.flashBorderWidthOverrideDp)
             putInt(K_FLASH_CORNER, p.flashCornerRadiusDp)
             putInt(K_FLASH_TEXT_SIZE, p.flashTextSizeSp)
             putInt(K_FLASH_FONT_WEIGHT, p.flashFontWeight)

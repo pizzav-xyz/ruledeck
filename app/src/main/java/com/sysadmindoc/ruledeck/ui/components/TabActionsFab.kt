@@ -6,6 +6,7 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,24 +41,36 @@ private fun TabAction.iconRole(): IconRole = role ?: when {
     else -> IconRole.VIEW
 }
 
-/**
- * The uniform per-tab "+" button: tapping it opens a menu of [actions] (New <item>, Import JSON,
- * Import Tasker, Export, …). Same prominent entry point on every list tab.
- */
 @Composable
-fun TabActionsFab(actions: List<TabAction>) {
+internal fun TabActionsFab(actions: List<TabAction>) {
     if (actions.isEmpty()) return
-    var open by remember { mutableStateOf(false) }
-    Box {
+    TabActionsMenu(actions) { open ->
         val ring = role(UiRole.FAB_RING)
         FloatingActionButton(
-            onClick = { open = true },
+            onClick = open,
             containerColor = role(UiRole.FAB_GROUND),
             contentColor = role(UiRole.FAB_GLYPH),
             modifier = if (ring.alpha == 0f) Modifier else Modifier.border(1.dp, ring, FloatingActionButtonDefaults.shape),
         ) {
             Icon(Icons.Filled.Add, contentDescription = tr("Add / import / export"))
         }
+    }
+}
+
+@Composable
+internal fun TabActionsToolbarButton(actions: List<TabAction>, label: String) {
+    TabActionsMenu(actions) { open ->
+        FilledTonalIconButton(onClick = open) {
+            Icon(Icons.Filled.Add, contentDescription = label)
+        }
+    }
+}
+
+@Composable
+private fun TabActionsMenu(actions: List<TabAction>, anchor: @Composable (() -> Unit) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        anchor { open = true }
         ThemedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             actions.forEach { action ->
                 if (action.dividerBefore) MenuDivider()

@@ -94,6 +94,8 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
+import com.sysadmindoc.ruledeck.ui.utils.expandCollapseToggle
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
@@ -260,7 +262,7 @@ internal fun TaskEditorDialog(
 ) {
     var name by rememberSaveable(task?.id) { mutableStateOf(task?.name.orEmpty()) }
     var priority by rememberSaveable(task?.id) { mutableStateOf((task?.priority ?: 5).toString()) }
-    var freezeBubble by rememberSaveable(task?.id) { mutableStateOf(task?.freezeBubble ?: false) }
+    var showOptions by rememberSaveable(task?.id) { mutableStateOf(task != null) }
     val parsedPriority = priority.toIntOrNull()
     // Names are unique within a project (siblingNames = other tasks in the same project, lowercased).
     val nameClash = name.isNotBlank() && name.trim().lowercase() in siblingNames
@@ -302,34 +304,34 @@ internal fun TaskEditorDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                TextField(
-                    value = priority,
-                    onValueChange = { priority = it.filter(Char::isDigit).take(2) },
-                    label = { Text(stringResource(R.string.task_priority_label)) },
-                    supportingText = {
-                        Text(
-                            if (parsedPriority == null || parsedPriority !in 0..10) {
-                                stringResource(R.string.task_priority_invalid)
-                            } else {
-                                stringResource(R.string.task_priority_helper)
-                            }
-                        )
-                    },
-                    isError = parsedPriority == null || parsedPriority !in 0..10,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                // Freeze bubble: running this task pops a re-freeze bubble for the app it launches,
-                // shown on the Desktop launcher.
-                // The "Freeze bubble" row was removed on 2026-09-13: which apps pop a bubble is
-                // %Toketsu_Bubbles now, ticked in 泡を選ぶ and published by 凍結融解's 01. The field
-                // below is kept only so a task edited here round-trips its stored value unchanged.
-                TaskIconEditorRow(iconPath = iconPath, onStage = { stageIcon(it) })
+                Row(
+                    Modifier.fillMaxWidth().expandCollapseToggle(showOptions) { showOptions = !showOptions }.heightIn(min = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(tr("Priority and icon"), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Icon(if (showOptions) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+                }
+                if (showOptions) {
+                    TextField(
+                        value = priority,
+                        onValueChange = { priority = it.filter(Char::isDigit).take(2) },
+                        label = { Text(stringResource(R.string.task_priority_label)) },
+                        supportingText = {
+                            Text(stringResource(if (parsedPriority == null || parsedPriority !in 0..10) R.string.task_priority_invalid else R.string.task_priority_helper))
+                        },
+                        isError = parsedPriority == null || parsedPriority !in 0..10,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    TaskIconEditorRow(iconPath = iconPath, onStage = { stageIcon(it) })
+                } else if (parsedPriority == null || parsedPriority !in 0..10) {
+                    Text(stringResource(R.string.task_priority_invalid), color = MaterialTheme.colorScheme.error)
+                }
             }
         },
         confirmButton = {
-            Button(enabled = canSave, onClick = { onSave(name, parsedPriority ?: 5, iconPath, freezeBubble) }) {
+            Button(enabled = canSave, onClick = { onSave(name, parsedPriority ?: 5, iconPath, task?.freezeBubble ?: false) }) {
                 Text(stringResource(R.string.action_save))
             }
         },
@@ -922,19 +924,9 @@ internal fun ContentLoadingState(contentPadding: PaddingValues) {
 internal fun EmptyState(
     title: String,
     body: String,
-    actionLabel: String?,
-    onAction: (() -> Unit)?,
-    contentPadding: PaddingValues,
-    actionEnabled: Boolean = true,
-    secondaryActionLabel: String? = null,
-    onSecondaryAction: (() -> Unit)? = null,
-    secondaryActionEnabled: Boolean = true,
-    tertiaryActionLabel: String? = null,
-    onTertiaryAction: (() -> Unit)? = null,
-    tertiaryActionEnabled: Boolean = true,
-    quaternaryActionLabel: String? = null,
-    onQuaternaryAction: (() -> Unit)? = null,
-    quaternaryActionEnabled: Boolean = true,
+    actionLabel: String,
+    onAction: () -> Unit,
+    extraActions: (@Composable () -> Unit)? = null,
 ) {
     val actionWidth = Modifier
         .widthIn(max = 420.dp)
@@ -943,11 +935,8 @@ internal fun EmptyState(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(contentPadding)
-            // An empty state can carry up to five actions; at large font scale the last of them
-            // fell off-screen on a compact device with no way to reach it.
             .verticalScroll(rememberScrollState())
-            .padding(28.dp),
+            .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -985,83 +974,12 @@ internal fun EmptyState(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        if (actionLabel != null && onAction != null) {
-            Spacer(Modifier.height(28.dp))
-            Button(
-                onClick = onAction,
-                enabled = actionEnabled,
-                modifier = actionWidth.heightIn(min = 56.dp),
-            ) {
+        Spacer(Modifier.height(24.dp))
+        Column(actionWidth, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onAction, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(actionLabel, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             }
-        }
-        if (
-            secondaryActionLabel != null &&
-            onSecondaryAction != null &&
-            tertiaryActionLabel != null &&
-            onTertiaryAction != null
-        ) {
-            Spacer(Modifier.height(8.dp))
-            Row(
-                modifier = actionWidth,
-                horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm),
-            ) {
-                OutlinedButton(
-                    onClick = onSecondaryAction,
-                    enabled = secondaryActionEnabled,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(DesignSystem.Radii.lg),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                ) {
-                    Text(secondaryActionLabel, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                }
-                OutlinedButton(
-                    onClick = onTertiaryAction,
-                    enabled = tertiaryActionEnabled,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(DesignSystem.Radii.lg),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                ) {
-                    Text(tertiaryActionLabel, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                }
-            }
-        } else if (secondaryActionLabel != null && onSecondaryAction != null) {
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = onSecondaryAction,
-                enabled = secondaryActionEnabled,
-                modifier = actionWidth
-                    .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(DesignSystem.Radii.lg),
-            ) {
-                Text(secondaryActionLabel, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            }
-        } else if (tertiaryActionLabel != null && onTertiaryAction != null) {
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = onTertiaryAction,
-                enabled = tertiaryActionEnabled,
-                modifier = actionWidth
-                    .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(DesignSystem.Radii.lg),
-            ) {
-                Text(tertiaryActionLabel, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            }
-        }
-        if (quaternaryActionLabel != null && onQuaternaryAction != null) {
-            Spacer(Modifier.height(6.dp))
-            TextButton(
-                onClick = onQuaternaryAction,
-                enabled = quaternaryActionEnabled,
-                modifier = actionWidth
-                    .heightIn(min = 48.dp),
-            ) {
-                Text(quaternaryActionLabel, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            }
+            extraActions?.invoke()
         }
     }
 }

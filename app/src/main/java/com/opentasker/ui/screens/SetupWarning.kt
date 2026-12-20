@@ -8,23 +8,21 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
+import androidx.compose.material3.Surface
+import com.sysadmindoc.ruledeck.ui.components.TextButton
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +32,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -51,7 +48,6 @@ import com.sysadmindoc.ruledeck.ui.theme.RuleDeckTheme
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 import com.sysadmindoc.ruledeck.ui.theme.UiRole
 import com.sysadmindoc.ruledeck.ui.theme.UiRoles
-import com.sysadmindoc.ruledeck.ui.theme.role
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -59,15 +55,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * The check for setup items that have been switched off behind the app's back.
- *
- * A reboot, a force-stop or an EMUI clean-up can take the accessibility service or a permission
- * away without a word; the first sign used to be a task failing with a ✕ (画面切, 2026-11-16).
- * So the Setup page's own list is walked after every boot and every time the app is opened, and
- * anything off raises [SetupWarningActivity] — a near page-size list with the same shortcuts as
- * Setup. Dismissing it leaves an ongoing notification, and a tap on that brings the list back.
- */
+/** Only interrupt the user for newly missing access, not permissions they declined. */
 object SetupWarning {
     private const val TAG = "RuleDeck"
     private const val CHANNEL_ID = "opentasker.setup_warning"
@@ -77,30 +65,22 @@ object SetupWarning {
     /** Long enough for the system to bind the accessibility service and for Shizuku to come up. */
     private const val BOOT_SETTLE_MS = 45_000L
 
-    /** After 「後で」 an app open stays quiet this long — the way to Setup leads through the app. */
-    private const val SNOOZE_MS = 5 * 60_000L
-
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
-    @Volatile
-    private var dismissedAt = 0L
-
-    /** After a reboot: wait for the system to settle, then check and always raise the list. */
+    private fun preferences(app: Context) = app.getSharedPreferences("setup_warning", Context.MODE_PRIVATE)
     fun scheduleAfterBoot(app: Context) {
         scope.launch {
             delay(BOOT_SETTLE_MS)
-            check(app.applicationContext, fromAppOpen = false)
+            check(app.applicationContext)
         }
     }
 
-    /** The app was opened. Quiet for [SNOOZE_MS] after a dismissal, so Setup can be reached. */
     fun onAppOpened(app: Context) {
-        scope.launch { check(app.applicationContext, fromAppOpen = true) }
+        scope.launch { check(app.applicationContext) }
     }
 
-    /** The list was dismissed: the notification stays, the next app opens are left alone a while. */
-    fun dismissed() {
-        dismissedAt = SystemClock.elapsedRealtime()
+    fun dismissed(app: Context, off: List<String>, remind: Boolean) {
+        preferences(app).edit().putStringSet("dismissed", off.toSet()).putBoolean("remind", remind).apply()
+        if (remind && off.isNotEmpty()) notify(app, off) else clear(app)
     }
 
     /**
@@ -117,25 +97,21 @@ object SetupWarning {
         return withContext(Dispatchers.Main) { switchedOffSetupItems(app).map { it.title } }
     }
 
-    private suspend fun check(app: Context, fromAppOpen: Boolean) {
+    private suspend fun check(app: Context) {
         val off = runCatching { switchedOff(app) }
             .onFailure { AppLogger.warn(TAG, "Setup check failed: ${it.message}") }
             .getOrNull() ?: return
-        if (off.isEmpty()) {
-            clear(app)
-            return
-        }
-        AppLogger.warn(TAG, "Setup items switched off: ${off.joinToString()}")
-        notify(app, off)
-        val snoozed = fromAppOpen && dismissedAt != 0L &&
-            SystemClock.elapsedRealtime() - dismissedAt < SNOOZE_MS
-        if (snoozed) return
-        // From the background this needs the overlay permission; without it the notification stands.
+        val prefs = preferences(app)
+        val dismissed = prefs.getStringSet("dismissed", emptySet()).orEmpty()
+        // Once restored, access lost again should trigger a fresh warning.
+        if (!off.containsAll(dismissed)) prefs.edit().putStringSet("dismissed", dismissed.intersect(off)).apply()
+        if (off.isNotEmpty() && prefs.getBoolean("remind", false)) notify(app, off) else clear(app)
+        if (dismissed.containsAll(off)) return
         runCatching { app.startActivity(SetupWarningActivity.intent(app)) }
             .onFailure { AppLogger.warn(TAG, "Setup warning could not be opened: ${it.message}") }
     }
 
-    fun notify(app: Context, off: List<String>) {
+    private fun notify(app: Context, off: List<String>) {
         runCatching {
             val nm = app.getSystemService(NotificationManager::class.java) ?: return
             nm.createNotificationChannel(
@@ -163,32 +139,32 @@ object SetupWarning {
                 .setOngoing(true)
                 .setAutoCancel(false)
                 .setOnlyAlertOnce(true)
-                .setCategory(NotificationCompat.CATEGORY_ERROR)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setContentIntent(open)
                 .build()
             nm.notify(NOTIFICATION_ID, notification)
         }.onFailure { AppLogger.warn(TAG, "Setup warning notification could not be shown: ${it.message}") }
     }
 
-    fun clear(app: Context) {
+    private fun clear(app: Context) {
         runCatching { app.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID) }
     }
 }
 
-/** The near page-size list of switched-off setup items. Closes itself once everything is back on. */
 class SetupWarningActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             RuleDeckTheme(prefs = themePrefs) {
                 SetupWarningPanel(
-                    onLater = {
-                        SetupWarning.dismissed()
+                    onLater = { off, remind ->
+                        SetupWarning.dismissed(applicationContext, off, remind)
                         finish()
                     },
                     onAllReady = {
-                        SetupWarning.clear(applicationContext)
+                        SetupWarning.dismissed(applicationContext, emptyList(), false)
                         Toast.makeText(this, tr("All setup items are on"), Toast.LENGTH_SHORT).show()
                         finish()
                     },
@@ -204,17 +180,19 @@ class SetupWarningActivity : ComponentActivity() {
 }
 
 @Composable
-private fun SetupWarningPanel(onLater: () -> Unit, onAllReady: () -> Unit) {
+private fun SetupWarningPanel(onLater: (List<String>, Boolean) -> Unit, onAllReady: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext
     val lifecycleOwner = LocalLifecycleOwner.current
     var items by remember { mutableStateOf(switchedOffSetupItems(app)) }
+    val notifications = remember { app.getSystemService(NotificationManager::class.java) }
+    var canRemind by remember { mutableStateOf(notifications?.areNotificationsEnabled() == true) }
     val refresh = {
         val now = switchedOffSetupItems(app)
         if (now.isEmpty()) {
             onAllReady()
         } else {
-            if (now.map { it.title } != items.map { it.title }) SetupWarning.notify(app, now.map { it.title })
+            canRemind = notifications?.areNotificationsEnabled() == true
             items = now
         }
     }
@@ -232,51 +210,40 @@ private fun SetupWarningPanel(onLater: () -> Unit, onAllReady: () -> Unit) {
             }
         }
     }
-    BackHandler(onBack = onLater)
+    fun leave(remind: Boolean) = onLater(items.map { it.title }, remind)
+    BackHandler { leave(false) }
 
-    // No Surface stands behind this window, so nothing else sets the colour of plain text — it came
-    // out black on black (the card titles, the sentence under the heading).
-    androidx.compose.runtime.CompositionLocalProvider(
-        androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onBackground,
-    ) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(role(UiRole.SCHEME_SCRIM).copy(alpha = 0.42f))
-            .systemBarsPadding(),
-        contentAlignment = Alignment.Center,
-    ) {
+    Surface(Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth(0.92f)
-                .fillMaxHeight(0.88f)
-                .background(role(UiRole.DIALOG_GROUND), RoundedCornerShape(28.dp))
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.systemBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                tr("Set up RuleDeck"),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Medium,
-                color = role(UiRole.DIALOG_TITLE),
-            )
-            Text(
-                tr("Enable only what your tasks need. You can change these permissions later in More → Setup."),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                item {
+                    Text(tr("Set up RuleDeck"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Medium)
+                }
+                item {
+                    Text(
+                        tr("Enable only what your tasks use. You can return in More → Setup."),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 items(items, key = { it.title }) { item ->
                     PermissionSetupCard(item = item, onRunAction = { runAction(item) })
                 }
             }
-            Button(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
-                Text(tr("Later — keep as a notification"))
+            if (canRemind) {
+                TextButton(onClick = { leave(true) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(tr("Continue with a reminder notification"))
+                }
+            }
+            Button(onClick = { leave(false) }, modifier = Modifier.fillMaxWidth()) {
+                Text(tr("Continue without a reminder"))
             }
         }
-    }
     }
 }

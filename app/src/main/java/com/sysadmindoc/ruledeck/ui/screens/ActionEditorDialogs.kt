@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -118,6 +119,7 @@ internal fun filterActionPickerItems(
 
 @Composable
 internal fun ActionPickerDialog(
+    taskName: String,
     onDismiss: () -> Unit,
     onSelect: (ActionMetadata) -> Unit,
 ) {
@@ -137,7 +139,7 @@ internal fun ActionPickerDialog(
         modifier = Modifier.fillMaxWidth(PAGE_DIALOG_WIDTH).fillMaxHeight(PAGE_DIALOG_HEIGHT),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_add_action)) },
+        title = { ActionPickerTitle(taskName) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm)) {
                 ActionSearchField(
@@ -304,10 +306,10 @@ internal fun languageVariantHint(baseLabel: String, language: String): String =
 /** The pill that reveals the empty fields for the other languages — the action and the scene element editor share it. */
 @Composable
 internal fun OtherLanguagesPill(onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick) {
+    TextButton(onClick = onClick) {
         Icon(Icons.Filled.Language, contentDescription = null)
         Spacer(Modifier.width(6.dp))
-        Text(tr("Texts in other languages"))
+        Text(tr("Add translations for export"))
     }
 }
 
@@ -333,7 +335,7 @@ internal fun ActionConfigDialog(
             } + ownedVariantKeys.mapNotNull { key -> state.existing?.args?.get(key)?.let { key to it } }
         )
     }
-    // The empty fields for the other languages, shown once “Texts in other languages” was tapped.
+    // Reveal empty translation fields only on request.
     var allLanguages by rememberSaveable(state.existing?.id, state.metadata.id) { mutableStateOf(false) }
     val rows = actionFormRows(state.metadata, values.keys, allLanguages)
     val capability = remember(state.metadata.id) { ActionCapabilityRegistry.get(state.metadata.id) }
@@ -351,12 +353,26 @@ internal fun ActionConfigDialog(
         )
     }
 
+    val editing = state.existing != null
+    val wideForm = isRunTask || state.metadata.fields.size > 4 || state.metadata.fields.any {
+        it.fieldType == FieldType.MULTILINE || it.fieldType == FieldType.WIDGET_LAYOUT
+    }
+    val labelInput: @Composable () -> Unit = {
+        TextField(
+            value = label,
+            onValueChange = { label = it },
+            label = { Text(stringResource(R.string.action_label_field)) },
+            supportingText = { Text(stringResource(R.string.action_label_hint)) },
+            maxLines = 12,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+
     AlertDialog(
-        // Let short forms wrap their content. Safe drawing insets constrain the scrolling form
-        // above the keyboard while the title and actions stay in reach.
+        // Keep short forms at the standard dialog width and the scrolling body above the keyboard.
         modifier = Modifier
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .fillMaxWidth(PAGE_DIALOG_WIDTH)
+            .then(if (wideForm) Modifier.widthIn(max = 560.dp).fillMaxWidth(PAGE_DIALOG_WIDTH) else Modifier)
             .padding(vertical = 12.dp),
         onDismissRequest = onDismiss,
         // Back and Cancel still dismiss in one tap; only a stray tap on the scrim is refused.
@@ -364,7 +380,7 @@ internal fun ActionConfigDialog(
         // saved yet.
         properties = DialogProperties(
             dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false,
+            usePlatformDefaultWidth = !wideForm,
             decorFitsSystemWindows = false,
         ),
         title = {
@@ -373,7 +389,10 @@ internal fun ActionConfigDialog(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 ActionCategoryBadge(state.metadata.category)
-                Text(tr(state.metadata.name))
+                Column(Modifier.weight(1f)) {
+                    Text(tr(state.metadata.name))
+                    ActionDestination(state.task.name)
+                }
             }
         },
         text = {
@@ -401,21 +420,12 @@ internal fun ActionConfigDialog(
                         }
                     }
                 }
-                item {
-                    TextField(
-                        value = label,
-                        onValueChange = { label = it },
-                        label = { Text(stringResource(R.string.action_label_field)) },
-                        supportingText = { Text(stringResource(R.string.action_label_hint)) },
-                        // Keep short labels compact, but let bilingual notes grow as they are typed.
-                        maxLines = 12,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                if (editing) item { labelInput() }
                 items(rows, key = { it.first.key }) { (field, language) ->
                     if (language == null) {
                         ActionFieldInput(
                             field = field,
+                            actionId = state.metadata.id,
                             value = values[field.key].orEmpty(),
                             onChange = { newValue -> values = values + (field.key to newValue) },
                         )
@@ -438,6 +448,7 @@ internal fun ActionConfigDialog(
                         RunTaskParametersSection(params = params, onChange = { params = it })
                     }
                 }
+                if (!editing) item { labelInput() }
                 if (!allLanguages && ownedVariantKeys.isNotEmpty()) {
                     item(key = "\u0000languages") {
                         OtherLanguagesPill(onClick = { allLanguages = true })
@@ -472,7 +483,7 @@ internal fun ActionConfigDialog(
                     )
                 },
             ) {
-                Text(stringResource(R.string.action_save))
+                Text(stringResource(if (editing) R.string.action_save else R.string.dialog_add_action))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
@@ -542,6 +553,7 @@ internal fun ActionFieldInput(
     onChange: (String) -> Unit,
     /** The label and the hint are already in the app's language (a text in another language). */
     translated: Boolean = false,
+    actionId: String? = null,
 ) {
     val shown: (String) -> String = { text -> if (translated) text else tr(text) }
     val label = shown(field.label) + if (field.required) " *" else ""
@@ -604,7 +616,6 @@ internal fun ActionFieldInput(
             onValueChange = onChange,
             label = { Text(label) },
             placeholder = field.hint?.let { { Text(shown(it)) } },
-            supportingText = if (field.required) {{ Text(stringResource(R.string.label_required)) }} else null,
             minLines = 3,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -614,7 +625,6 @@ internal fun ActionFieldInput(
             onValueChange = { onChange(it.filter { ch -> ch.isDigit() || ch == '-' || ch == '.' }) },
             label = { Text(label) },
             placeholder = field.hint?.let { { Text(tr(it)) } },
-            supportingText = if (field.required) {{ Text(stringResource(R.string.label_required)) }} else null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -670,7 +680,6 @@ internal fun ActionFieldInput(
                     onValueChange = onChange,
                     label = { Text(tr("Layout JSON (advanced)")) },
                     placeholder = field.hint?.let { { Text(tr(it)) } },
-                    supportingText = if (field.required) {{ Text(stringResource(R.string.label_required)) }} else null,
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -701,7 +710,6 @@ internal fun ActionFieldInput(
                     onValueChange = onChange,
                     label = { Text(label) },
                     placeholder = field.hint?.let { { Text(tr(it)) } },
-                    supportingText = if (field.required) {{ Text(stringResource(R.string.label_required)) }} else null,
                     singleLine = true,
                     trailingIcon = if (field.options.isEmpty()) null else {
                         {
@@ -729,7 +737,6 @@ internal fun ActionFieldInput(
                 onValueChange = onChange,
                 label = { Text(label) },
                 placeholder = field.hint?.let { { Text(tr(it)) } },
-                supportingText = if (field.required) {{ Text(stringResource(R.string.label_required)) }} else null,
                 singleLine = true,
                 trailingIcon = {
                     IconButton(onClick = { showPicker = true }) {
@@ -746,23 +753,41 @@ internal fun ActionFieldInput(
             }
         }
 
-        FieldType.TEXT -> TextField(
-            value = value,
-            onValueChange = onChange,
-            label = { Text(label) },
-            placeholder = field.hint?.let { { Text(shown(it)) } },
-            supportingText = if (field.required) {{ Text(stringResource(R.string.label_required)) }} else null,
-            // Not single-line: short values stay compact but long ones (a font name, a path, a message)
-            // wrap and grow so they stay fully editable rather than scrolling inside one hidden line.
-            maxLines = 8,
-            // Opt-in directory icon that fills the field from the system directory/file picker.
-            trailingIcon = if (field.pathPicker) {
-                { PathPickerTrailingIcon(onPath = onChange) }
-            } else {
-                null
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        FieldType.TEXT -> {
+            // TaskRunner expands names too. Never strip a typed % or store the decorative prefix.
+            val variableName = actionId == "var.set" && field.key == "name"
+            val variableValue = actionId == "var.set" && field.key == "value"
+            val dynamicTarget = variableName && ('%' in value || "{{" in value)
+            val guide = when {
+                dynamicTarget -> tr("Dynamic target: the task fills in the name when it runs. For a fixed name, enter just the name without %.")
+                variableName -> tr("Enter the name without %. Use all caps to keep the value across runs.")
+                variableValue -> tr("Enter text or use %SOURCE to copy another variable’s value. The folder button fills in a path.")
+                translated -> field.hint
+                else -> null
+            }
+            val hint = when {
+                variableName -> "FOCUSSTATUS"
+                variableValue -> "Ready"
+                translated -> null
+                else -> field.hint
+            }
+            TextField(
+                value = value,
+                onValueChange = onChange,
+                label = { Text(label) },
+                prefix = if (variableName && !dynamicTarget) {{ Text("%") }} else null,
+                placeholder = hint?.let { { Text(shown(it)) } },
+                supportingText = guide?.let { { Text(it) } },
+                // Let paths and messages wrap instead of scrolling inside a single hidden line.
+                maxLines = 8,
+                trailingIcon = if (field.pathPicker) {
+                    { PathPickerTrailingIcon(onPath = onChange) }
+                } else {
+                    null
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -781,18 +806,18 @@ private fun PathPickerTrailingIcon(onPath: (String) -> Unit) {
         documentUriToFsPath(uri, isTree = false)?.let(onPath)
     }
     IconButton(onClick = { menu = true }) {
-        Icon(Icons.Filled.Folder, contentDescription = tr("Pick a directory or file"))
+        Icon(Icons.Filled.Folder, contentDescription = tr("Use a file or folder path"))
     }
     ThemedDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
         DropdownMenuItem(
-            text = { Text(tr("Pick directory…")) },
+            text = { Text(tr("Use folder path…")) },
             onClick = { menu = false; treeLauncher.launch(null) },
             icon = Icons.Filled.Folder,
             role = IconRole.VIEW,
             opens = true,
         )
         DropdownMenuItem(
-            text = { Text(tr("Pick file…")) },
+            text = { Text(tr("Use file path…")) },
             onClick = { menu = false; fileLauncher.launch(arrayOf("*/*")) },
             icon = Icons.Filled.InsertDriveFile,
             role = IconRole.VIEW,

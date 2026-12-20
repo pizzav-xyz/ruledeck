@@ -2,7 +2,6 @@ package com.sysadmindoc.ruledeck.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountTree
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.Bedtime
@@ -73,10 +71,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sysadmindoc.ruledeck.R
 import com.sysadmindoc.ruledeck.core.actions.ActionMetadata
@@ -91,6 +88,7 @@ import com.sysadmindoc.ruledeck.ui.components.IconRole
 import com.sysadmindoc.ruledeck.ui.components.RoleIcon
 import com.sysadmindoc.ruledeck.ui.theme.UiRole
 import com.sysadmindoc.ruledeck.ui.theme.role
+import com.sysadmindoc.ruledeck.ui.utils.expandCollapseToggle
 
 /**
  * The icon of an action category and the role that colours it — shared by both action pickers, so a
@@ -171,6 +169,25 @@ internal fun ActionCategoryBadge(category: String) {
     }
 }
 
+@Composable
+internal fun ActionDestination(taskName: String) {
+    Text(
+        "For $taskName",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+internal fun ActionPickerTitle(taskName: String) {
+    Column {
+        Text(tr("Choose an action"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        ActionDestination(taskName)
+    }
+}
+
 /**
  * Full-screen action picker (advanced mode). Actions are foldable by category; expanding a category
  * rolls out its actions, and expanding an action shows its full description and fields before adding.
@@ -178,6 +195,7 @@ internal fun ActionCategoryBadge(category: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdvancedActionPickerScreen(
+    taskName: String,
     onDismiss: () -> Unit,
     onSelect: (ActionMetadata) -> Unit,
 ) {
@@ -211,7 +229,7 @@ fun AdvancedActionPickerScreen(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(tr("Add action")) },
+                title = { ActionPickerTitle(taskName) },
                 navigationIcon = {
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Back"))
@@ -261,7 +279,7 @@ fun AdvancedActionPickerScreen(
                             capability = ActionCapabilityRegistry.get(metadata.id),
                             expanded = expandedActions[metadata.id] == true,
                             onToggle = { expandedActions[metadata.id] = expandedActions[metadata.id] != true },
-                            onAdd = { onSelect(metadata) },
+                            onConfigure = { onSelect(metadata) },
                         )
                     }
                 }
@@ -284,7 +302,7 @@ internal fun ActionCategoryHeader(
     } else {
         Modifier.clip(MaterialTheme.shapes.large)
             .background(if (expanded) colors.secondaryContainer else colors.surfaceContainerLow)
-            .disclosure(expanded, onToggle)
+            .expandCollapseToggle(expanded, onToggle)
             .padding(12.dp)
     }
     Row(
@@ -317,22 +335,12 @@ internal fun ActionCategoryHeader(
 }
 
 @Composable
-private fun Modifier.disclosure(expanded: Boolean, onToggle: () -> Unit): Modifier {
-    val state = stringResource(if (expanded) R.string.a11y_expanded else R.string.a11y_collapsed)
-    return semantics { stateDescription = state }.clickable(
-        role = Role.Button,
-        onClickLabel = stringResource(if (expanded) R.string.action_collapse else R.string.action_expand),
-        onClick = onToggle,
-    )
-}
-
-@Composable
 private fun ActionAccordionItem(
     metadata: ActionMetadata,
     capability: ActionCapability,
     expanded: Boolean,
     onToggle: () -> Unit,
-    onAdd: () -> Unit,
+    onConfigure: () -> Unit,
 ) {
     // Live capability state — same checks the Setup tab uses — so the note is red+fix only when the
     // requirement is genuinely not met, and a yellow FYI when it is.
@@ -346,7 +354,7 @@ private fun ActionAccordionItem(
             .background(if (expanded) colors.surfaceContainerHigh else colors.surfaceContainerLow),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().disclosure(expanded, onToggle).padding(16.dp),
+            modifier = Modifier.fillMaxWidth().expandCollapseToggle(expanded, onToggle).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -383,27 +391,32 @@ private fun ActionAccordionItem(
                         shape = MaterialTheme.shapes.medium,
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(tr("Fields"), style = MaterialTheme.typography.titleSmall, color = colors.primary)
-                            metadata.fields.forEach { field ->
-                                Column {
-                                    Text(tr(field.label), style = MaterialTheme.typography.titleMedium)
-                                    Text(
-                                        buildString {
-                                            append(field.fieldType.name.lowercase())
-                                            if (field.required) append(" · ").append(tr("required"))
-                                            field.hint?.let { append(" · ").append(tr(it)) }
-                                        },
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = colors.onSurfaceVariant,
-                                    )
+                            if (metadata.id == "var.set") {
+                                Text(tr("Example: %FOCUSSTATUS = Ready"), style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    tr("An all-caps name keeps the value across runs. To copy another variable’s value, enter its name with %, like %SOURCE."),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.onSurfaceVariant,
+                                )
+                            } else {
+                                Text(tr("What to enter"), style = MaterialTheme.typography.titleSmall, color = colors.primary)
+                                metadata.fields.forEach { field ->
+                                    Column {
+                                        Text(
+                                            tr(field.label) + if (field.required) " *" else "",
+                                            style = MaterialTheme.typography.titleMedium,
+                                        )
+                                        field.hint?.let {
+                                            Text(tr(it), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
-                Button(onClick = onAdd, enabled = capability.canAdd, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Text(tr("Add to task"), modifier = Modifier.padding(start = 8.dp))
+                Button(onClick = onConfigure, enabled = capability.canAdd, modifier = Modifier.fillMaxWidth()) {
+                    Text(tr("Configure"))
                 }
             }
         }

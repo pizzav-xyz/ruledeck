@@ -88,6 +88,11 @@ const val GROUP_INDENT_NARROW_DP = 14
 fun groupIndentDp(): Int =
     if (com.sysadmindoc.ruledeck.ui.theme.isNarrowScreen()) GROUP_INDENT_NARROW_DP else GROUP_INDENT_DP
 
+/** Deep nesting must still leave space for the item and its drag handle. */
+@Composable
+private fun groupInset(depth: Int) =
+    (depth * groupIndentDp()).coerceAtMost(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp / 5).dp
+
 /** Sentinel "groupId" for the Ungrouped drop zone — means remove from group (real ids are >= 1). */
 const val UNGROUP_TARGET = 0L
 
@@ -331,7 +336,7 @@ fun <T> LazyListScope.groupedItems(
                     if (showTopIndicator) DropIndicator(row.depth)
                     Row(
                         modifier = Modifier
-                            .padding(start = (row.depth * groupIndentDp()).dp)
+                            .padding(start = groupInset(row.depth))
                             // Record untranslated window bounds (this sits BEFORE graphicsLayer, so the lifted
                             // row's drag offset doesn't corrupt the geometry used to pick the drop slot).
                             .onGloballyPositioned {
@@ -404,7 +409,7 @@ private fun DropIndicator(depth: Int) {
     Box(
         Modifier
             .fillMaxWidth()
-            .padding(start = (depth * groupIndentDp()).dp, top = 2.dp, bottom = 2.dp)
+            .padding(start = groupInset(depth), top = 2.dp, bottom = 2.dp)
             .height(3.dp)
             .clip(RoundedCornerShape(2.dp))
             .background(MaterialTheme.colorScheme.primary),
@@ -446,7 +451,7 @@ fun GroupHeaderRow(
     val haptic = LocalHapticFeedback.current
     Row(
         modifier = modifier
-            .padding(start = (depth * groupIndentDp()).dp)
+            .padding(start = groupInset(depth))
             .fillMaxWidth()
             // The lift rides above the background/clip so the header visibly leaves the list while held.
             .graphicsLayer {

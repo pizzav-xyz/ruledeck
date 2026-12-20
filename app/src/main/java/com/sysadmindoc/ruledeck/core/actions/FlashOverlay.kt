@@ -45,7 +45,7 @@ internal object FlashOverlay {
             this.background = GradientDrawable().apply {
                 setColor(backgroundColor)
                 cornerRadius = cornerRadiusDp * density
-                if (borderWidthDp > 0) setStroke((borderWidthDp * density).toInt(), borderColor)
+                if (borderWidthDp > 0) setStroke((borderWidthDp * density).toInt().coerceAtLeast(1), borderColor)
             }
         }
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -75,12 +75,14 @@ internal object FlashOverlay {
     }
 }
 
-/** Parse a "#RRGGBB"/"#AARRGGBB" colour, or fall back to [default] when blank/invalid. */
-internal fun parseColorOr(hex: String?, default: Int): Int {
+/** Blank or malformed action fields do not override the inherited style. */
+internal fun parseColorOrNull(hex: String?): Int? {
     val value = hex?.trim().orEmpty()
-    if (value.isEmpty()) return default
-    return runCatching { Color.parseColor(if (value.startsWith("#")) value else "#$value") }.getOrDefault(default)
+    if (value.isEmpty()) return null
+    return runCatching { Color.parseColor(if (value.startsWith("#")) value else "#$value") }.getOrNull()
 }
+
+internal fun parseColorOr(hex: String?, default: Int): Int = parseColorOrNull(hex) ?: default
 
 /** Map a position name to a Gravity. Defaults to bottom-centre (toast-like). */
 internal fun flashGravity(position: String?): Int = when (position?.trim()?.lowercase()?.replace(" ", "")?.replace("_", "")) {

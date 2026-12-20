@@ -171,7 +171,7 @@ internal fun lastEditedKey(entityType: String, entityId: Long): String = EditHis
 internal fun LibrarySortButton(
     control: LibrarySortControl,
     modifier: Modifier = Modifier,
-    defaultLabel: String = "Manual",
+    defaultLabel: String = "Manual order",
     offerName: Boolean = true,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -183,9 +183,11 @@ internal fun LibrarySortButton(
     val current = options.firstOrNull { it.first == control.order } ?: options.first()
     Box(modifier) {
         OutlinedButton(onClick = { open = true }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
-            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = tr("Sort order"), modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(current.second, maxLines = 1)
+            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = tr("Sort order: %1\$s", current.second), modifier = Modifier.size(20.dp))
+            if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 400) {
+                Spacer(Modifier.width(6.dp))
+                Text(current.second, maxLines = 1)
+            }
         }
         ThemedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { (order, label) ->
@@ -207,7 +209,7 @@ internal fun LibrarySortButton(
 
 /** Says, above a sorted list, that the order is a view and how to get the arranged list back. */
 @Composable
-internal fun LibrarySortNotice(order: LibrarySortOrder, defaultLabel: String = "Manual") {
+internal fun LibrarySortNotice(order: LibrarySortOrder, defaultLabel: String = "Manual order") {
     Text(
         text = if (order == LibrarySortOrder.Name) {
             tr("Sorted by name — a view only. Groups and your own order are untouched; “%1\$s” shows them again.", tr(defaultLabel))

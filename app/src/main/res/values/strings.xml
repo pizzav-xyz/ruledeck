@@ -308,13 +308,13 @@
     <string name="task_priority_label">Priority</string>
     <string name="task_priority_helper">0–10. Higher priorities run first.</string>
     <string name="task_collision_label">When this task is already running</string>
-    <string name="collision_mode_abort_new_title">Abort new</string>
+    <string name="collision_mode_abort_new_title">Ignore new runs</string>
     <string name="collision_mode_abort_new_body">Keep the active run and log the new request as skipped.</string>
-    <string name="collision_mode_abort_existing_title">Abort existing</string>
+    <string name="collision_mode_abort_existing_title">Restart the task</string>
     <string name="collision_mode_abort_existing_body">Cancel the active run, then start the new request.</string>
-    <string name="collision_mode_run_both_title">Run both</string>
+    <string name="collision_mode_run_both_title">Run in parallel</string>
     <string name="collision_mode_run_both_body">Allow this task to overlap across profiles and manual or external requests.</string>
-    <string name="collision_mode_wait_title">Wait</string>
+    <string name="collision_mode_wait_title">Queue new runs</string>
     <string name="collision_mode_wait_body">Queue each request and run one at a time in arrival order.</string>
     <string name="task_new">New task</string>
     <string name="task_delete">Delete task</string>
@@ -1125,9 +1125,9 @@
     <string name="context_sms_received_android_17_note">On Android 17 and later, texts with one-time codes can be held back for up to three hours from apps that aren\'t the default SMS app. Connected-device apps and other exempt apps get them sooner. Use SMS Retriever or User Consent when the code\'s timing matters.</string>
 
     <string name="empty_first_automation_title">Build your first automation</string>
-    <string name="empty_first_automation_body">Choose a template, import a routine, or start with a blank task.</string>
+    <string name="empty_first_automation_body">A task is a series of actions. A profile decides when to run it.</string>
     <string name="empty_first_profile_title">Create your first profile</string>
-    <string name="empty_first_profile_body">Profiles decide when a task runs. Use a template for the fastest path, import existing workflows, or connect a blank profile to your task.</string>
+    <string name="empty_first_profile_body">Choose when your task runs. Start with a template or create a profile for your task.</string>
     <string name="empty_tasks_create_body">Group actions into a task to run them in order with a tap or a trigger.</string>
     <string name="empty_scene_elements">No elements</string>
 
@@ -1173,9 +1173,9 @@
     <string name="workspace_no_matching_profiles_body">Clear search or switch groups to see more automations.</string>
     <string name="workspace_no_matching_tasks">No matching tasks</string>
     <string name="workspace_no_matching_tasks_body">Clear search to return to the full task library.</string>
-    <string name="workspace_search_profiles">Search profiles…</string>
+    <string name="workspace_search_profiles">Search profiles</string>
     <string name="workspace_actions_content_description">Workspace tools</string>
-    <string name="workspace_search_tasks">Search tasks…</string>
+    <string name="workspace_search_tasks">Search tasks</string>
 
     <string name="flow_empty_content_description">Flow view empty</string>
     <string name="flow_empty_profile_graph_title">No profile graph yet</string>
@@ -2153,7 +2153,7 @@
     <string name="workspace_review_readiness_templates">Review readiness before enabling profiles. Templates stay disabled until you approve them.</string>
     <string name="workspace_review_run_log_details">Review the run log for details.</string>
     <string name="workspace_task_library_ready_body">Build reusable action sequences, then attach them to profiles when the order and permissions are ready.</string>
-    <string name="workspace_task_priority">Priority %1$d · %2$s</string>
+    <string name="workspace_task_priority">Priority %1$d · If already running: %2$s</string>
     <string name="workspace_templates_body">Start from a ready-made profile. You fill in the parts it asks for, read what it will be allowed to do, and it stays off until you turn it on.</string>
     <plurals name="setup_snapshots_status_refused_deletes">
         <item quantity="one">The folder wouldn\'t delete %1$d old snapshot. Delete it there yourself.</item>

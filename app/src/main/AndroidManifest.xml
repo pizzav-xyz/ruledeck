@@ -445,15 +445,14 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
-        <!-- The list of setup items switched off behind the app's back (after a reboot, a force-stop):
-             a translucent near page-size window in its own task, raised at boot and on app open. -->
+        <!-- Setup can open independently from its reminder notification. -->
         <activity
             android:name="com.opentasker.ui.screens.SetupWarningActivity"
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity=".setup.warning"
             android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:theme="@style/Theme.RuleDeck"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden" />
 
         <!-- 言語島's progress window: translucent, over whatever app is in front, reopened from the

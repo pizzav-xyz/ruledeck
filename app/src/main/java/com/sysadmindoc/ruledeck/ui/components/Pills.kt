@@ -27,8 +27,8 @@ fun Button(
 ) = androidx.compose.material3.Button(
     onClick, modifier, enabled, shape,
     colors = colors ?: ButtonDefaults.buttonColors(
-        containerColor = role(UiRole.BUTTON_MAIN_FRAME),
-        contentColor = role(UiRole.BUTTON_MAIN_LABEL),
+        containerColor = role(UiRole.BUTTON_FILL),
+        contentColor = role(UiRole.BUTTON_ON_FILL),
     ),
     border = border,
     contentPadding = contentPadding,
@@ -47,8 +47,8 @@ fun OutlinedButton(
 ) = FilledTonalButton(
     onClick, modifier, enabled, shape,
     colors = colors ?: ButtonDefaults.filledTonalButtonColors(
-        containerColor = role(UiRole.BUTTON_FRAME),
-        contentColor = role(UiRole.BUTTON_LABEL),
+        containerColor = role(UiRole.BUTTON_TONAL),
+        contentColor = role(UiRole.BUTTON_ON_TONAL),
     ),
     border = border,
     contentPadding = contentPadding,

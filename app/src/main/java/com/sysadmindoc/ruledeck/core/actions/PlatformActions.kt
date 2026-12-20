@@ -15,6 +15,7 @@ import com.sysadmindoc.ruledeck.core.engine.Action
 import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
+import com.sysadmindoc.ruledeck.ui.theme.flashColor
 
 // ---------------------------------------------------------------------------------------------
 // Wave 2 — easy platform actions (clean intents / framework APIs, no elevated privileges).
@@ -39,14 +40,17 @@ class FlashAction : Action {
             raw
         }
         val gravity = flashGravity(args["position"])
+        val background = parseColorOrNull(args["background_color"])
+        val foreground = parseColorOrNull(args["text_color"])
+        val border = parseColorOrNull(args["border_color"])
         onMain {
             FlashOverlay.show(
                 context = ctx.app,
                 text = text,
-                backgroundColor = parseColorOr(args["background_color"], prefs.flashBackground),
-                textColor = parseColorOr(args["text_color"], prefs.flashText),
-                borderColor = parseColorOr(args["border_color"], prefs.flashBorder),
-                borderWidthDp = prefs.flashBorderWidthDp,
+                backgroundColor = flashColor(background, foreground, prefs.flashBackground),
+                textColor = flashColor(foreground, background, prefs.flashText),
+                borderColor = border ?: prefs.flashBorder,
+                borderWidthDp = prefs.flashActionBorderWidthDp(border),
                 cornerRadiusDp = prefs.flashCornerRadiusDp,
                 textSizeSp = prefs.flashTextSizeSp,
                 fontWeight = prefs.flashFontWeight,

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,7 +38,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
 import androidx.compose.material3.Surface
@@ -52,7 +50,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -161,10 +158,6 @@ fun PermissionOnboardingScreen(
     val orderedItems = remember(items) {
         items.sortedWith(compareBy<PermissionSetupItem> { it.optional }.thenBy { it.granted }.thenBy { it.title })
     }
-    val requiredItems = remember(items) { items.filterNot { it.optional } }
-    val grantedCount = requiredItems.count { it.granted }
-    val pendingCount = requiredItems.size - grantedCount
-    val progress = if (requiredItems.isEmpty()) 0f else grantedCount.toFloat() / requiredItems.size.toFloat()
 
     LazyColumn(
         modifier = Modifier
@@ -223,46 +216,12 @@ fun PermissionOnboardingScreen(
             }
         }
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.66f)),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.52f)),
-                shape = RoundedCornerShape(com.sysadmindoc.ruledeck.ui.theme.DesignSystem.Radii.xxl),
-            ) {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            Text(tr("Setup checklist"), style = MaterialTheme.typography.headlineSmall)
-                            Text(
-                                tr("RuleDeck can run with missing access, but affected automations stay gated until setup is complete."),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        PermissionStatusPill(
-                            if (pendingCount == 0) tr("Ready") else tr("%1\$s pending", pendingCount),
-                            if (pendingCount == 0) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(6.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        PermissionMetric("$grantedCount", stringResource(R.string.status_ready), Modifier.weight(1f))
-                        PermissionMetric("$pendingCount", stringResource(R.string.status_needs_setup), Modifier.weight(1f))
-                    }
-                    Text(
-                        stringResource(R.string.setup_status_order),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            Text(tr("Permissions and services"), style = MaterialTheme.typography.titleLarge)
+            Text(
+                tr("Enable only what your tasks use. Unused permissions can stay off."),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         items(orderedItems, key = { it.title }) { item ->
@@ -400,14 +359,9 @@ internal fun PermissionSetupCard(
         item.optional && item.granted -> stringResource(R.string.status_detected)
         item.optional -> stringResource(R.string.status_optional)
         item.granted -> stringResource(R.string.status_ready)
-        else -> stringResource(R.string.status_needs_setup)
+        else -> tr("Not enabled")
     }
-    val stateColor = when {
-        item.optional && item.granted -> MaterialTheme.colorScheme.tertiary
-        item.optional -> MaterialTheme.colorScheme.secondary
-        item.granted -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.error
-    }
+    val stateColor = if (item.granted) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -423,16 +377,8 @@ internal fun PermissionSetupCard(
                 ) {
                     Box(modifier = Modifier.padding(9.dp), contentAlignment = Alignment.Center) {
                         Icon(
-                            when {
-                                item.granted -> Icons.Filled.CheckCircle
-                                item.optional -> Icons.Filled.Info
-                                else -> Icons.Filled.Error
-                            },
-                            contentDescription = when {
-                                item.granted -> stringResource(R.string.status_granted)
-                                item.optional -> stringResource(R.string.status_optional)
-                                else -> stringResource(R.string.status_required)
-                            },
+                            if (item.granted) Icons.Filled.CheckCircle else Icons.Filled.Info,
+                            contentDescription = null,
                             tint = stateColor,
                             modifier = Modifier.size(22.dp),
                         )
@@ -448,7 +394,9 @@ internal fun PermissionSetupCard(
                 }
             }
             Text(item.body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            PermissionRequirement(label = if (item.optional) stringResource(R.string.setup_optional_requirement, item.requiredFor) else item.requiredFor)
+            if (item.requiredFor.isNotBlank()) {
+                PermissionRequirement(label = if (item.optional) stringResource(R.string.setup_optional_requirement, item.requiredFor) else item.requiredFor)
+            }
             if (!item.granted && item.action !is PermissionAction.None) {
                 OutlinedButton(onClick = onRunAction, modifier = Modifier.align(Alignment.End)) {
                     Text(item.actionLabel)
@@ -460,37 +408,6 @@ internal fun PermissionSetupCard(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun PermissionMetric(value: String, label: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.62f),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)),
-    ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(value, style = MaterialTheme.typography.titleMedium)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-@Composable
-private fun PermissionStatusPill(label: String, color: Color) {
-    Surface(
-        color = color.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, color.copy(alpha = 0.32f)),
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = color,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-        )
     }
 }
 
@@ -527,23 +444,23 @@ internal fun buildPermissionItems(
     return listOfNotNull(
         PermissionSetupItem(
             title = tr("Notifications"),
-            body = tr("Required for foreground-service visibility and user-facing notification actions on Android 13 and newer."),
+            body = tr("Show task notifications and controls while RuleDeck runs in the background."),
             granted = Build.VERSION.SDK_INT < 33 || hasPermission(context, Manifest.permission.POST_NOTIFICATIONS),
-            actionLabel = tr("Request"),
+            actionLabel = tr("Allow notifications"),
             action = if (Build.VERSION.SDK_INT >= 33) {
                 PermissionAction.RuntimePermission(Manifest.permission.POST_NOTIFICATIONS)
             } else {
                 PermissionAction.None
             },
-            requiredFor = tr("Foreground service, notification actions"),
+            requiredFor = "",
         ),
         PermissionSetupItem(
             title = tr("Microphone"),
-            body = tr("Required for voice recording, including recording when you press a hardware key."),
+            body = tr("Record audio when a task starts a recording, including from a hardware key."),
             granted = hasPermission(context, Manifest.permission.RECORD_AUDIO),
-            actionLabel = tr("Request"),
+            actionLabel = tr("Allow microphone access"),
             action = PermissionAction.RuntimePermission(Manifest.permission.RECORD_AUDIO),
-            requiredFor = tr("Voice recording (audio.record.*)"),
+            requiredFor = "",
         ),
         PermissionSetupItem(
             title = tr("Device admin (lockdown)"),
@@ -553,9 +470,9 @@ internal fun buildPermissionItems(
                 val admin = android.content.ComponentName(context, com.opentasker.core.admin.DeviceAdmin::class.java)
                 dpm?.isAdminActive(admin) == true
             },
-            actionLabel = tr("Enable"),
+            actionLabel = tr("Enable device admin"),
             action = PermissionAction.DeviceAdmin,
-            requiredFor = tr("Hardware key lockdown (screen.lockdown)"),
+            requiredFor = "",
         ),
         PermissionSetupItem(
             title = tr("Exact alarms"),

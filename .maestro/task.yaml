@@ -8,8 +8,10 @@ name: Create a task, run it and verify its saved result in both themes
     permissions:
       all: deny
 - assertVisible: Set up RuleDeck
+- assertVisible: Allow notifications
+- assertNotVisible: Continue with a reminder notification
 - takeScreenshot: setup
-- tapOn: 'Later .* keep as a notification'
+- tapOn: Continue without a reminder
 - assertVisible: RuleDeck
 - assertVisible: Build your first automation
 - takeScreenshot: 00-workspace
@@ -22,11 +24,15 @@ name: Create a task, run it and verify its saved result in both themes
 - tapOn: Tasks
 - assertVisible: No tasks yet
 - takeScreenshot: 01-empty-tasks
+- tapOn: Task actions
+- assertVisible: New task
+- back
 - tapOn: Create task
 - tapOn: Task name
 - inputText: Set focus status
 - hideKeyboard
 - takeScreenshot: 02-create-task
+- tapOn: Priority and icon
 - tapOn: Shortcut icon
 - assertVisible: Icon pack
 - back
@@ -39,30 +45,36 @@ name: Create a task, run it and verify its saved result in both themes
 - tapOn: Set Variable
 - assertVisible: Set a variable to a new value
 - takeScreenshot: 03-action-picker
-- tapOn: Add to task
+- assertVisible: For Set focus status
+- tapOn: Configure
+- assertVisible: For Set focus status
 - tapOn: 'Variable name \*'
-# Only all-caps variable names persist beyond the running task.
+# All caps makes this variable visible across projects.
 - inputText: FOCUSSTATUS
 - hideKeyboard
 - tapOn: 'Value \*'
 - inputText: Ready
 - hideKeyboard
 - takeScreenshot: 04-configure-action
-- tapOn: Save
+- tapOn: Add action
 - assertVisible: Set Variable
-- assertVisible: FOCUSSTATUS
+- assertVisible: '%FOCUSSTATUS'
 - takeScreenshot: 05-task-light
 - tapOn: Task menu
 - assertVisible: Task icon
+- assertVisible: Pin to home screen
 - assertVisible: Delete task
 - takeScreenshot: task-menu
+- tapOn: Task icon
+- assertVisible: Shortcut icon
 - back
 - tapOn: Variables
 - assertVisible: Search variables
 - assertNotVisible: '%FOCUSSTATUS'
 - tapOn: Tasks
 - tapOn: Run
-- assertVisible: 'Set focus status succeeded .*'
+- assertVisible: 'Set focus status succeeded .*%FOCUSSTATUS'
+- takeScreenshot: run-feedback
 - tapOn: Variables
 - assertVisible: '%FOCUSSTATUS'
 - assertVisible: Ready
@@ -71,15 +83,16 @@ name: Create a task, run it and verify its saved result in both themes
 - launchApp:
     permissions:
       all: deny
-- tapOn: 'Later .* keep as a notification'
-- tapOn: Variables
+# Relaunch restores the last open tab, not the empty Profiles screen.
+- assertVisible: Search variables
+- assertNotVisible: Set up RuleDeck
 - assertVisible: '%FOCUSSTATUS'
 - assertVisible: Ready
 - takeScreenshot: 07-result-dark
 - tapOn: Tasks
 - tapOn: Set focus status
 - assertVisible: Set Variable
-- assertVisible: FOCUSSTATUS
+- assertVisible: '%FOCUSSTATUS'
 - assertVisible: Ready
 - takeScreenshot: 08-task-dark
 - setDarkMode: disabled
