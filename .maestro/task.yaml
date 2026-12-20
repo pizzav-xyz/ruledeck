@@ -1,0 +1,69 @@
+appId: shiroikuma.jiyusagyoban.debug
+name: Create a task, run it and verify its saved result in both themes
+---
+# Use a disposable emulator: this resets the debug workspace.
+- setDarkMode: disabled
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- tapOn: 'Later .* keep as a notification'
+- assertVisible: RuleDeck
+- assertVisible: Build your first automation
+- takeScreenshot: 00-workspace
+- tapOn: Tasks
+- assertVisible: No tasks yet
+- takeScreenshot: 01-empty-tasks
+- tapOn: Create task
+- tapOn: Task name
+- inputText: Set focus status
+- hideKeyboard
+- takeScreenshot: 02-create-task
+- tapOn: Save
+- tapOn: Set focus status
+- tapOn: Add action
+- tapOn: Search actions
+- inputText: Set Var
+- hideKeyboard
+- tapOn: Set Variable
+- assertVisible: Set a variable to a new value
+- takeScreenshot: 03-action-picker
+- tapOn: Add to task
+- tapOn: 'Variable name \*'
+# Only all-caps variable names persist beyond the running task.
+- inputText: FOCUSSTATUS
+- hideKeyboard
+- tapOn: 'Value \*'
+- inputText: Ready
+- hideKeyboard
+- takeScreenshot: 04-configure-action
+- tapOn: Save
+- assertVisible: Set Variable
+- assertVisible: FOCUSSTATUS
+- takeScreenshot: 05-task-light
+- tapOn: Variables
+- assertVisible: Search variables
+- assertNotVisible: '%FOCUSSTATUS'
+- tapOn: Tasks
+- tapOn: Run
+- assertVisible: 'Set focus status succeeded .*'
+- tapOn: Variables
+- assertVisible: '%FOCUSSTATUS'
+- assertVisible: Ready
+- takeScreenshot: 06-result-light
+- setDarkMode: enabled
+- launchApp:
+    permissions:
+      all: deny
+- tapOn: 'Later .* keep as a notification'
+- tapOn: Variables
+- assertVisible: '%FOCUSSTATUS'
+- assertVisible: Ready
+- takeScreenshot: 07-result-dark
+- tapOn: Tasks
+- tapOn: Set focus status
+- assertVisible: Set Variable
+- assertVisible: FOCUSSTATUS
+- assertVisible: Ready
+- takeScreenshot: 08-task-dark
+- setDarkMode: disabled
